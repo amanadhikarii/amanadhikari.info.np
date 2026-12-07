@@ -1,470 +1,189 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aman Adhikari — Network Operations &amp; Cybersecurity</title>
-<meta name="description" content="Aman Adhikari — BSc (Hons) Computer Networking & IT Security graduate. Networking, cybersecurity, and SOC-focused portfolio.">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f9fc">
+  <meta name="description" content="Aman Adhikari — Networking & Cybersecurity Enthusiast. Explore networking, security projects, technical experience and practical labs.">
+  <meta property="og:title" content="Aman Adhikari | Networking & Cybersecurity">
+  <meta property="og:description" content="Portfolio, technical projects and cybersecurity labs by Aman Adhikari.">
+  <meta property="og:type" content="website">
+  <title>Aman Adhikari | Networking & Cybersecurity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-
-<!-- ============ NAV ============ -->
-<header class="nav" id="top">
-  <div class="nav__inner">
-    <a href="#top" class="nav__logo" aria-label="Home">AA<span class="nav__logo-dot">.</span></a>
-    <nav class="nav__links" id="navLinks" aria-label="Primary">
-      <a href="#about">about</a>
-      <a href="#experience">experience</a>
-      <a href="#skills">skills</a>
-      <a href="#projects">projects</a>
-      <a href="#certs">certs</a>
-      <a href="#contact">contact</a>
-    </nav>
-    <a href="assets/resume.pdf" class="btn btn--primary nav__resume" download>résumé</a>
-    <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-</header>
-
-<!-- ============ HERO ============ -->
-<section class="hero">
-  <div class="hero__blobs" aria-hidden="true">
-    <span class="blob blob--1"></span>
-    <span class="blob blob--2"></span>
-    <span class="blob blob--3"></span>
-    <svg class="hero__mesh" viewBox="0 0 800 600" aria-hidden="true">
-      <g class="mesh-lines">
-        <line x1="80" y1="120" x2="260" y2="200"/>
-        <line x1="260" y1="200" x2="460" y2="110"/>
-        <line x1="260" y1="200" x2="220" y2="380"/>
-        <line x1="460" y1="110" x2="620" y2="220"/>
-        <line x1="220" y1="380" x2="120" y2="470"/>
-        <line x1="220" y1="380" x2="420" y2="450"/>
-        <line x1="620" y1="220" x2="700" y2="360"/>
-        <line x1="420" y1="450" x2="620" y2="220"/>
-      </g>
-      <g class="mesh-nodes">
-        <circle cx="80" cy="120" r="4"/>
-        <circle cx="260" cy="200" r="6" class="mesh-node--a"/>
-        <circle cx="460" cy="110" r="5" class="mesh-node--b"/>
-        <circle cx="620" cy="220" r="6" class="mesh-node--c"/>
-        <circle cx="220" cy="380" r="5" class="mesh-node--a"/>
-        <circle cx="120" cy="470" r="4"/>
-        <circle cx="420" cy="450" r="5" class="mesh-node--b"/>
-        <circle cx="700" cy="360" r="4"/>
-      </g>
-    </svg>
-  </div>
-
-  <div class="hero__grid">
-    <div class="hero__avatar-wrap">
-      <div class="hero__avatar-ring">
-        <img src="assets/profile.jpg" alt="Aman Adhikari" class="hero__avatar">
-      </div>
-      <span class="hero__badge">🟢 open to work</span>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Aman Adhikari home"><span class="brand-mark">AA</span><span class="brand-dot">.</span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primaryNav">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primaryNav" aria-label="Main navigation">
+        <a class="nav-link active" href="index.html" aria-current="page">Portfolio</a>
+        <a class="nav-link" href="blogs/index.html">Blogs</a>
+        <a class="nav-link" href="lab/index.html">Lab</a>
+        <a class="nav-cv" href="assets/resume.pdf" download>Download CV <span aria-hidden="true">↓</span></a>
+      </nav>
     </div>
+  </header>
 
-    <div class="hero__text">
-      <p class="eyebrow">// network operations · cybersecurity · soc</p>
-      <h1 class="hero__title">Aman <span class="grad-text">Adhikari</span></h1>
-      <p class="hero__lede">
-        BSc (Hons) Computer Networking &amp; IT Security graduate with
-        hands-on infrastructure experience and a cybersecurity-focused final
-        year project. I bridge real-world network operations with security
-        analysis — from hardware installs to phishing detection systems.
-      </p>
-
-      <div class="hero__cta">
-        <a href="#projects" class="btn btn--primary">view projects</a>
-        <a href="#contact" class="btn btn--ghost">get in touch</a>
-      </div>
-
-      <div class="hero__social">
-        <a href="mailto:amanadhikari373@gmail.com">✉ Email</a>
-        <a href="tel:9849610767">☎ 9849610767</a>
-        <a href="https://www.linkedin.com/in/amanadhikari767/" target="_blank" rel="noopener">in LinkedIn</a>
-        <a href="https://github.com/amanadhikarii" target="_blank" rel="noopener">⌥ GitHub</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ TARGET ROLES STRIP ============ -->
-<section class="roles" aria-label="Target roles">
-  <div class="roles__inner">
-    <p class="roles__label">open to</p>
-    <div class="roles__track">
-      <span class="role-pill">SOC Analyst</span>
-      <span class="role-pill">Security Operations Executive</span>
-      <span class="role-pill">Network Security Analyst</span>
-      <span class="role-pill">NOC Engineer</span>
-      <span class="role-pill">Cybersecurity Analyst</span>
-      <span class="role-pill">Network Operations Executive</span>
-    </div>
-  </div>
-</section>
-
-<!-- ============ ABOUT ============ -->
-<section class="section" id="about">
-  <div class="section__inner about">
-    <p class="eyebrow">01 / about</p>
-    <div class="about__grid">
-      <h2 class="section__title">Career <span class="grad-text">objective</span></h2>
-      <div class="about__body">
-        <p>
-          I'm a Computer Networking &amp; IT Security graduate who has spent
-          as much time working hands-on with real hardware and infrastructure
-          as studying protocols in a classroom. During my internship I
-          worked directly with networking, CCTV, and access-control systems;
-          in my final year project I built a full phishing-detection system
-          from the ground up using Python and machine learning.
-        </p>
-        <p>
-          That combination — production network operations plus applied
-          cybersecurity — is what I bring to a team. I want to work
-          alongside experienced security and network professionals, keep
-          pace with emerging threats, and turn academic knowledge into
-          dependable, on-the-ground defense.
-        </p>
-        <div class="about__stats">
-          <div class="stat stat--violet">
-            <p class="stat__num">21+</p>
-            <p class="stat__label">TryHackMe rooms completed</p>
+  <main id="main">
+    <section class="hero section-pad">
+      <div class="hero-grid container">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot"></span> NETWORKING · CYBERSECURITY · IT OPERATIONS</p>
+          <h1>Hi, I'm <span class="gradient-text">Aman Adhikari.</span></h1>
+          <h2 class="hero-role">Networking &amp; Cybersecurity Enthusiast</h2>
+          <p class="hero-intro">I work across network infrastructure and cybersecurity, combining hands-on IT support experience with practical security projects. I enjoy understanding how systems connect, how they fail, and how to make them more reliable and secure.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="assets/resume.pdf" download>Download my CV <span aria-hidden="true">↓</span></a>
+            <a class="button button-secondary" href="#projects">Explore my work <span aria-hidden="true">↗</span></a>
           </div>
-          <div class="stat stat--blue">
-            <p class="stat__num">1</p>
-            <p class="stat__label">hands-on technical internship</p>
+          <div class="social-links" aria-label="Social links">
+            <a href="https://www.linkedin.com/in/amanadhikari767/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <a href="https://github.com/amanadhikarii" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a href="mailto:amanadhikari373@gmail.com">Email ↗</a>
           </div>
-          <div class="stat stat--pink">
-            <p class="stat__num">5</p>
-            <p class="stat__label">languages spoken</p>
+        </div>
+        <div class="hero-visual">
+          <div class="photo-frame">
+            <img src="assets/profile.jpg" alt="Portrait of Aman Adhikari" class="profile-photo">
+            <span class="photo-corner photo-corner-one"></span>
+            <span class="photo-corner photo-corner-two"></span>
+          </div>
+          <div class="floating-note note-top"><span class="note-icon">⌘</span><span><strong>Network</strong><small>Connect · Configure · Troubleshoot</small></span></div>
+          <div class="floating-note note-bottom"><span class="note-icon note-icon-blue">⌁</span><span><strong>Security</strong><small>Analyze · Detect · Improve</small></span></div>
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        </div>
+      </div>
+      <div class="hero-grid-pattern" aria-hidden="true"></div>
+    </section>
+
+    <section class="role-band" aria-label="Career interests">
+      <div class="container role-band-inner">
+        <span class="band-label">CAREER INTERESTS</span>
+        <div class="role-list"><span>SOC Analyst</span><i></i><span>Security Engineer</span><i></i><span>Networking Professional</span></div>
+      </div>
+    </section>
+
+    <section class="section-pad" id="about">
+      <div class="container two-column">
+        <div class="section-heading">
+          <p class="eyebrow">01 / ABOUT ME</p>
+          <h2>Curious about systems.<br><span class="gradient-text">Focused on making them safer.</span></h2>
+        </div>
+        <div class="section-body">
+          <p class="lead">My background is in Computer Networking and IT Security, with practical exposure to enterprise IT support and infrastructure.</p>
+          <p>I've worked with CCTV and NVR systems, biometric and RFID access control, structured cabling, and basic network configuration. Alongside that hands-on work, I've developed my cybersecurity skills through networking labs, security learning platforms, and a Python-based phishing detection project.</p>
+          <p>I’m building toward roles where I can contribute to dependable network operations and effective security monitoring while continuing to learn from real-world environments.</p>
+          <div class="quick-facts">
+            <div class="fact"><strong>21+</strong><span>TryHackMe rooms completed</span></div>
+            <div class="fact"><strong>2026</strong><span>Degree completion year</span></div>
+            <div class="fact"><strong>01</strong><span>Hands-on IT internship</span></div>
           </div>
         </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<!-- ============ EXPERIENCE & EDUCATION ============ -->
-<section class="section section--alt" id="experience">
-  <div class="section__inner">
-    <p class="eyebrow">02 / experience &amp; education</p>
-    <h2 class="section__title">Where I've <span class="grad-text">worked &amp; studied</span></h2>
-
-    <div class="timeline">
-      <div class="tl-item tl-item--amber">
-        <div class="tl-dot"></div>
-        <div class="tl-card">
-          <p class="tl-date">2019</p>
-          <h3>SEE</h3>
-          <p class="tl-org">Shree Janta Banbali MA.VI · National Examinations Board</p>
+    <section class="section-pad section-tint" id="experience">
+      <div class="container">
+        <div class="section-heading section-heading-wide">
+          <p class="eyebrow">02 / EXPERIENCE &amp; EDUCATION</p>
+          <h2>Learning by <span class="gradient-text">doing.</span></h2>
+          <p class="section-description">A mix of formal study, practical installations and technical troubleshooting.</p>
+        </div>
+        <div class="timeline">
+          <article class="timeline-item">
+            <div class="timeline-marker"></div>
+            <div class="timeline-card">
+              <div class="timeline-meta"><span>Aug 2025 – Present</span><span class="meta-tag">PROFESSIONAL EXPERIENCE</span></div>
+              <h3>Enterprise IT Support Intern</h3>
+              <p class="organization">Planet Infosys Pvt. Ltd. · Kathmandu, Nepal</p>
+              <ul class="detail-list">
+                <li>Assist with installation, configuration and troubleshooting of CCTV, DVR/NVR and surveillance systems.</li>
+                <li>Work with biometric, RFID and MiFare access-control devices and related support systems.</li>
+                <li>Support RJ45 cabling and cable testing, basic router configuration, device setup and user guidance.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="timeline-item">
+            <div class="timeline-marker marker-blue"></div>
+            <div class="timeline-card">
+              <div class="timeline-meta"><span>2023 – 2026</span><span class="meta-tag">EDUCATION</span></div>
+              <h3>BSc (Hons) Computer Networking &amp; IT Security</h3>
+              <p class="organization">Islington College · Affiliated with London Metropolitan University</p>
+              <p class="timeline-note">Coursework includes networking, routing and switching, cybersecurity fundamentals, ethical hacking, digital investigation, cloud computing and security management.</p>
+            </div>
+          </article>
         </div>
       </div>
+    </section>
 
-      <div class="tl-item tl-item--cyan">
-        <div class="tl-dot"></div>
-        <div class="tl-card">
-          <p class="tl-date">2019 — 2021</p>
-          <h3>SLC</h3>
-          <p class="tl-org">Trinity International College · National Examinations Board</p>
+    <section class="section-pad" id="skills">
+      <div class="container">
+        <div class="section-heading section-heading-wide">
+          <p class="eyebrow">03 / TECHNICAL SKILLS</p>
+          <h2>Tools and technologies <span class="gradient-text">I work with.</span></h2>
+        </div>
+        <div class="skills-grid">
+          <article class="skill-card"><div class="skill-icon purple">⌘</div><h3>Networking</h3><p>TCP/IP, IPv4, subnetting, VLAN, routing and switching, DHCP, DNS, NAT/PAT, ACL, OSPF, STP, WLAN and network troubleshooting.</p></article>
+          <article class="skill-card"><div class="skill-icon blue">⌁</div><h3>Cybersecurity</h3><p>Phishing analysis, reconnaissance, vulnerability scanning, network security, web security fundamentals and security monitoring concepts.</p></article>
+          <article class="skill-card"><div class="skill-icon teal">⌘</div><h3>Tools &amp; Platforms</h3><p>Wireshark, Nmap, Cisco Packet Tracer, Linux CLI, Windows, Git, GitHub, TryHackMe and basic Grafana.</p></article>
+          <article class="skill-card"><div class="skill-icon amber">⌬</div><h3>Development</h3><p>Python, FastAPI, HTML, CSS, JavaScript fundamentals, Scikit-learn, Pandas, BeautifulSoup and Playwright.</p></article>
+          <article class="skill-card"><div class="skill-icon rose">▦</div><h3>IT Infrastructure</h3><p>CCTV and NVR systems, biometric and RFID access control, PoE devices, RJ45 cabling, cable testing and basic router configuration.</p></article>
+          <article class="skill-card"><div class="skill-icon slate">◎</div><h3>Professional Skills</h3><p>Technical troubleshooting, documentation, communication, teamwork, user support and continuous learning.</p></article>
         </div>
       </div>
+    </section>
 
-      <div class="tl-item tl-item--violet">
-        <div class="tl-dot"></div>
-        <div class="tl-card">
-          <p class="tl-date">2023 — 2026</p>
-          <h3>BSc (Hons) Computer Networking &amp; IT Security</h3>
-          <p class="tl-org">Islington College · affiliated with London Metropolitan University</p>
+    <section class="section-pad section-tint" id="projects">
+      <div class="container">
+        <div class="section-heading section-heading-wide heading-row">
+          <div><p class="eyebrow">04 / SELECTED PROJECTS</p><h2>Building, testing <span class="gradient-text">&amp; learning.</span></h2></div>
+          <a class="text-link" href="lab/index.html">Explore the Lab <span aria-hidden="true">↗</span></a>
+        </div>
+        <article class="featured-project">
+          <div class="project-number">FEATURED PROJECT / 01</div>
+          <div class="featured-project-content">
+            <div><span class="project-label">FINAL YEAR PROJECT</span><h3>Phishing Detection System</h3></div>
+            <p>A Python-based application designed to assess suspicious websites using URL and domain features, page content analysis, browser-based capture, OCR and machine-learning classification. The project combines several signals to produce an understandable risk assessment.</p>
+            <div class="tag-list"><span>Python</span><span>FastAPI</span><span>Scikit-learn</span><span>Playwright</span><span>Tesseract OCR</span></div>
+          </div>
+          <a class="project-arrow" href="lab/index.html" aria-label="Explore the phishing detection project in the Lab">↗</a>
+        </article>
+        <div class="project-grid">
+          <article class="project-card"><div class="project-card-top"><span class="project-index">02</span><span class="project-type">IOT / EMBEDDED</span></div><h3>Smart IoT Dustbin</h3><p>An automated dustbin prototype using ESP32, ultrasonic sensing, a servo motor and a DHT11 sensor.</p><div class="tag-list"><span>ESP32</span><span>Arduino</span><span>C++</span></div><a href="https://github.com/amanadhikarii/smart-dustbin" target="_blank" rel="noopener noreferrer" class="text-link">View source ↗</a></article>
+          <article class="project-card"><div class="project-card-top"><span class="project-index">03</span><span class="project-type">PROGRAMMING</span></div><h3>Java OOP Tutor–Lecturer–Teacher System</h3><p>An object-oriented programming project exploring class relationships, program structure and testing.</p><div class="tag-list"><span>Java</span><span>OOP</span><span>BlueJ</span></div><a href="https://github.com/amanadhikarii/Java-OOP-Tutor-Lecturer-Teacher-System" target="_blank" rel="noopener noreferrer" class="text-link">View source ↗</a></article>
+          <article class="project-card"><div class="project-card-top"><span class="project-index">04</span><span class="project-type">NETWORK SECURITY</span></div><h3>SYN Flood Attack Simulation</h3><p>A controlled lab simulation with traffic observation and analysis using Wireshark to understand TCP behaviour.</p><div class="tag-list"><span>Hping3</span><span>Wireshark</span><span>TCP/IP</span></div><a href="https://github.com/amanadhikarii/SYN-Flood-Attack-Simulation" target="_blank" rel="noopener noreferrer" class="text-link">View source ↗</a></article>
         </div>
       </div>
+    </section>
 
-      <div class="tl-item tl-item--blue">
-        <div class="tl-dot"></div>
-        <div class="tl-card">
-          <p class="tl-date">CDL Internship</p>
-          <h3>Technical Intern</h3>
-          <p class="tl-org">Planet Infosys Pvt. Ltd. — authorized ZKTeco distributor, Nepal</p>
-          <ul class="tl-list">
-            <li>Exposure to networking, CCTV, NVR, and access-control systems</li>
-            <li>Worked hands-on with ZKTeco biometric &amp; RFID product lines</li>
-            <li>Technical installation, configuration, and troubleshooting</li>
-          </ul>
+    <section class="section-pad" id="certifications">
+      <div class="container two-column credentials-layout">
+        <div class="section-heading"><p class="eyebrow">05 / LEARNING &amp; CREDENTIALS</p><h2>Always <span class="gradient-text">learning.</span></h2></div>
+        <div class="credential-list">
+          <div class="credential"><span class="credential-symbol">01</span><div><h3>Introduction to Cybersecurity</h3><p>Cisco · 2023 · <a href="https://www.credly.com/badges/9f4015ea-d5ae-46af-ba81-4f99d7694a15/linked_in?t=shdtp4" target="_blank" rel="noopener noreferrer">Verify badge ↗</a></p></div></div>
+          <div class="credential"><span class="credential-symbol">02</span><div><h3>Introduction to Networking</h3><p>Cisco / Islington College learning</p></div></div>
+          <div class="credential"><span class="credential-symbol">03</span><div><h3>TryHackMe</h3><p>21+ learning rooms completed</p></div></div>
+          <div class="credential"><span class="credential-symbol">04</span><div><h3>Volunteer Recognition</h3><p>Futurama · ING Skill Academy</p></div></div>
         </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<!-- ============ SKILLS ============ -->
-<section class="section" id="skills">
-  <div class="section__inner">
-    <p class="eyebrow">03 / skills</p>
-    <h2 class="section__title">What I <span class="grad-text">work with</span></h2>
-
-    <div class="skillcat">
-      <h3 class="skillcat__title"><span class="dot dot--violet"></span>Networking</h3>
-      <div class="chips">
-        <span class="chip chip--violet">TCP/IP · IPv4 · Subnetting</span>
-        <span class="chip chip--violet">DNS · DHCP · NAT</span>
-        <span class="chip chip--violet">Routing &amp; Switching</span>
-        <span class="chip chip--violet">LAN / WAN · VLAN concepts</span>
-        <span class="chip chip--violet">MAC addressing</span>
-        <span class="chip chip--violet">GPON · EPON · OLT · ONU/ONT</span>
-        <span class="chip chip--violet">Fiber optics</span>
-        <span class="chip chip--violet">PPPoE · IPoE</span>
-        <span class="chip chip--violet">Wi-Fi troubleshooting</span>
-        <span class="chip chip--violet">Network diagnostics</span>
+    <section class="contact-section section-pad" id="contact">
+      <div class="container contact-panel">
+        <div><p class="eyebrow">06 / GET IN TOUCH</p><h2>Have a project or opportunity<br><span class="gradient-text">in mind?</span></h2><p class="contact-copy">I'm interested in networking, security operations and IT infrastructure opportunities. Let's connect.</p></div>
+        <div class="contact-actions"><a class="button button-primary" href="mailto:amanadhikari373@gmail.com">Send me an email ↗</a><a class="contact-detail" href="https://www.linkedin.com/in/amanadhikari767/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn ↗</a><a class="contact-detail" href="https://github.com/amanadhikarii" target="_blank" rel="noopener noreferrer">Explore my GitHub ↗</a></div>
       </div>
-    </div>
+    </section>
+  </main>
 
-    <div class="skillcat">
-      <h3 class="skillcat__title"><span class="dot dot--pink"></span>Cybersecurity</h3>
-      <div class="chips">
-        <span class="chip chip--pink">Phishing detection</span>
-        <span class="chip chip--pink">Malicious URL analysis</span>
-        <span class="chip chip--pink">Passive &amp; active reconnaissance</span>
-        <span class="chip chip--pink">DNS / WHOIS analysis</span>
-        <span class="chip chip--pink">Google Dorking</span>
-        <span class="chip chip--pink">Vulnerability scanning</span>
-        <span class="chip chip--pink">Web security fundamentals</span>
-        <span class="chip chip--pink">SQL injection concepts</span>
-        <span class="chip chip--pink">Network security</span>
-        <span class="chip chip--pink">Security monitoring</span>
-      </div>
-    </div>
-
-    <div class="skillcat">
-      <h3 class="skillcat__title"><span class="dot dot--cyan"></span>Tools &amp; Frameworks</h3>
-      <div class="chips">
-        <span class="chip chip--cyan">Grafana</span>
-        <span class="chip chip--cyan">Wireshark</span>
-        <span class="chip chip--cyan">Nmap</span>
-        <span class="chip chip--cyan">Shodan</span>
-        <span class="chip chip--cyan">Netcraft</span>
-        <span class="chip chip--cyan">theHarvester</span>
-        <span class="chip chip--cyan">Python · FastAPI</span>
-        <span class="chip chip--cyan">Scikit-learn · Pandas</span>
-        <span class="chip chip--cyan">BeautifulSoup · Playwright</span>
-        <span class="chip chip--cyan">Git / GitHub</span>
-        <span class="chip chip--cyan">Cisco Packet Tracer</span>
-      </div>
-    </div>
-
-    <div class="skillcat">
-      <h3 class="skillcat__title"><span class="dot dot--amber"></span>Field &amp; Hardware</h3>
-      <div class="chips">
-        <span class="chip chip--amber">CCTV &amp; NVR systems</span>
-        <span class="chip chip--amber">Access control (RFID/biometric)</span>
-        <span class="chip chip--amber">PoE devices</span>
-        <span class="chip chip--amber">RJ45 cabling &amp; testing</span>
-        <span class="chip chip--amber">Router configuration</span>
-      </div>
-    </div>
-
-    <div class="skillcat">
-      <h3 class="skillcat__title"><span class="dot dot--green"></span>Soft Skills</h3>
-      <div class="chips">
-        <span class="chip chip--green">Communication</span>
-        <span class="chip chip--green">Time management</span>
-        <span class="chip chip--green">Teamwork</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ PROJECTS ============ -->
-<section class="section section--alt" id="projects">
-  <div class="section__inner">
-    <p class="eyebrow">04 / projects</p>
-    <h2 class="section__title">Selected <span class="grad-text">work</span></h2>
-
-    <article class="feature-project">
-      <div class="feature-project__glow" aria-hidden="true"></div>
-      <div class="feature-project__body">
-        <span class="feature-project__eyebrow">★ final year project</span>
-        <h3>Phishing Detection System</h3>
-        <p>
-          A full-stack cybersecurity application that analyzes URLs and
-          websites to classify them as safe, suspicious, or phishing. It
-          combines domain &amp; DNS intelligence, HTML/script analysis, SSL
-          certificate checks, and visual/logo comparison with a trained
-          machine-learning classifier for a final risk score.
-        </p>
-        <ul class="feature-project__points">
-          <li>URL, domain &amp; DNS intelligence with WHOIS lookups</li>
-          <li>HTML/script analysis, SSL certificate validation</li>
-          <li>Screenshot capture, OCR, and visual/logo analysis</li>
-          <li>ML classification (Random Forest, Logistic Regression, Decision Tree) with risk scoring</li>
-          <li>Whitelist support and prediction-history tracking</li>
-        </ul>
-        <div class="feature-project__stack">
-          <span class="chip chip--pink">Python</span>
-          <span class="chip chip--pink">FastAPI</span>
-          <span class="chip chip--pink">Uvicorn</span>
-          <span class="chip chip--pink">Jinja2</span>
-          <span class="chip chip--pink">Scikit-learn</span>
-          <span class="chip chip--pink">Pandas</span>
-          <span class="chip chip--pink">BeautifulSoup</span>
-          <span class="chip chip--pink">Playwright</span>
-        </div>
-        <div class="project__links">
-          <a href="#" target="_blank" rel="noopener">code →</a>
-        </div>
-      </div>
-    </article>
-
-    <div class="projects">
-      <article class="project project--violet">
-        <div class="project__head">
-          <h3>Smart IoT Dustbin</h3>
-          <span class="project__tag">Arduino · C++</span>
-        </div>
-        <p>
-          Automated dustbin built with ESP32, ultrasonic sensors, a servo
-          motor, and a DHT11 sensor — the lid opens automatically as someone
-          approaches, and it monitors temperature and humidity.
-        </p>
-        <div class="project__links">
-          <a href="https://github.com/amanadhikarii/smart-dustbin.git" target="_blank" rel="noopener">code →</a>
-        </div>
-      </article>
-
-      <article class="project project--blue">
-        <div class="project__head">
-          <h3>Java OOP Tutor–Lecturer–Teacher System</h3>
-          <span class="project__tag">Java · BlueJ</span>
-        </div>
-        <p>
-          Built with pseudocode, class diagrams, and testing in BlueJ — three
-          interrelated classes designed to demonstrate core object-oriented
-          programming principles.
-        </p>
-        <div class="project__links">
-          <a href="https://github.com/amanadhikarii/Java-OOP-Tutor-Lecturer-Teacher-System.git" target="_blank" rel="noopener">code →</a>
-        </div>
-      </article>
-
-      <article class="project project--pink">
-        <div class="project__head">
-          <h3>SYN Flood Attack Simulation</h3>
-          <span class="project__tag">CLI · Security</span>
-        </div>
-        <p>
-          Simulated a SYN flood attack with Hping3 to flood a target with TCP
-          requests, then monitored and analyzed the traffic in real time with
-          Wireshark to study its impact.
-        </p>
-        <div class="project__links">
-          <a href="https://github.com/amanadhikarii/SYN-Flood-Attack-Simulation.git" target="_blank" rel="noopener">code →</a>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ============ CERTIFICATIONS & AWARDS ============ -->
-<section class="section" id="certs">
-  <div class="section__inner">
-    <p class="eyebrow">05 / certifications &amp; awards</p>
-    <h2 class="section__title">Credentials &amp; <span class="grad-text">recognition</span></h2>
-
-    <div class="certs">
-      <a class="cert cert--violet" href="https://www.credly.com/badges/9f4015ea-d5ae-46af-ba81-4f99d7694a15/linked_in?t=shdtp4" target="_blank" rel="noopener">
-        <span class="cert__icon">🛡</span>
-        <span>
-          <p class="cert__name">Introduction to Cybersecurity</p>
-          <p class="cert__meta">Cisco · 2023 · verify badge →</p>
-        </span>
-      </a>
-      <div class="cert cert--blue">
-        <span class="cert__icon">🌐</span>
-        <span>
-          <p class="cert__name">Introduction to Networking (CCNA)</p>
-          <p class="cert__meta">Islington College</p>
-        </span>
-      </div>
-      <div class="cert cert--cyan">
-        <span class="cert__icon">🚩</span>
-        <span>
-          <p class="cert__name">TryHackMe</p>
-          <p class="cert__meta">21+ rooms completed</p>
-        </span>
-      </div>
-      <div class="cert cert--amber">
-        <span class="cert__icon">🏆</span>
-        <span>
-          <p class="cert__name">Volunteer Award</p>
-          <p class="cert__meta">Futurama 2023 · ING Skill Academy</p>
-        </span>
-      </div>
-      <div class="cert cert--pink">
-        <span class="cert__icon">⭐</span>
-        <span>
-          <p class="cert__name">Skill Ambassador</p>
-          <p class="cert__meta">ING Skill Academy · 2023</p>
-        </span>
-      </div>
-    </div>
-
-    <div class="languages">
-      <p class="languages__label">languages —</p>
-      <div class="chips">
-        <span class="chip chip--violet">Nepali</span>
-        <span class="chip chip--blue">English</span>
-        <span class="chip chip--cyan">Maithili</span>
-        <span class="chip chip--amber">Bhojpuri</span>
-        <span class="chip chip--pink">Hindi</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ CONTACT ============ -->
-<section class="section section--alt contact" id="contact">
-  <div class="section__inner">
-    <p class="eyebrow">06 / contact</p>
-    <h2 class="section__title">Let's <span class="grad-text">talk</span></h2>
-    <p class="section__sub">
-      Open to SOC, network security, and network operations roles — NOC or
-      cybersecurity analyst positions.
-    </p>
-    <div class="contact__grid">
-      <a href="mailto:amanadhikari373@gmail.com" class="contact__card contact__card--violet">
-        <span class="contact__label">email</span>
-        <span class="contact__value">amanadhikari373@gmail.com</span>
-      </a>
-      <a href="tel:9849610767" class="contact__card contact__card--blue">
-        <span class="contact__label">phone</span>
-        <span class="contact__value">9849610767</span>
-      </a>
-      <div class="contact__card contact__card--cyan">
-        <span class="contact__label">address</span>
-        <span class="contact__value">Pepsicola, Kathmandu</span>
-      </div>
-      <a href="https://www.linkedin.com/in/amanadhikari767/" target="_blank" rel="noopener" class="contact__card contact__card--pink">
-        <span class="contact__label">linkedin</span>
-        <span class="contact__value">/in/amanadhikari767</span>
-      </a>
-      <a href="https://github.com/amanadhikarii" target="_blank" rel="noopener" class="contact__card contact__card--amber">
-        <span class="contact__label">github</span>
-        <span class="contact__value">/amanadhikarii</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<footer class="footer">
-  <p>© 2026 Aman Adhikari. All ports closed after hours.</p>
-</footer>
-
-<script src="js/script.js"></script>
+  <footer class="site-footer"><div class="container footer-inner"><a class="brand footer-brand" href="index.html">AA<span class="brand-dot">.</span></a><p>Designed and built by Aman Adhikari.</p><a href="#main">Back to top ↑</a></div></footer>
+  <script src="js/script.js"></script>
 </body>
 </html>
