@@ -85,7 +85,7 @@ async function handle(request, env) {
     authorize.searchParams.set("redirect_uri", callback);
     authorize.searchParams.set("scope", "public_repo");
     authorize.searchParams.set("state", state);
-    return Response.redirect(authorize.toString(), 302, { headers: { "Set-Cookie": cookie("aa_blog_oauth_state", state, STATE_TTL) } });
+    return new Response(null, { status: 302, headers: { "Location": authorize.toString(), "Set-Cookie": cookie("aa_blog_oauth_state", state, STATE_TTL) } });
   }
 
   if (path === "/auth/callback" && request.method === "GET") {
@@ -109,7 +109,7 @@ async function handle(request, env) {
     const sessionId = randomToken();
     const csrf = randomToken();
     await env.BLOG_SESSIONS.put(`session:${sessionId}`, JSON.stringify({ token: tokenData.access_token, login: profile.login, name: profile.name || profile.login, avatar: profile.avatar_url || "", csrf }), { expirationTtl: SESSION_TTL });
-    return new Response(null, { status: 302, headers: { "Location": `${env.SITE_ORIGIN}/blogs/admin.html`, "Set-Cookie": [cookie(COOKIE_NAME, sessionId, SESSION_TTL, "Lax"), cookie("aa_blog_oauth_state", "", 0)] } });
+    return new Response(null, { status: 302, headers: { "Location": `${env.SITE_ORIGIN}/blogs/admin.html`, "Set-Cookie": [cookie(COOKIE_NAME, sessionId, SESSION_TTL, "None"), cookie("aa_blog_oauth_state", "", 0)] } });
   }
 
   if (path === "/api/me" && request.method === "GET") {
@@ -120,7 +120,7 @@ async function handle(request, env) {
 
   if (path === "/api/logout" && request.method === "POST") {
     const session = await getSession(request, env);
-    if (!session) return json({ ok: true }, 200, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, "", 0) });
+    if (!session) return json({ ok: true }, 200, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, "", 0, "None") });
     if (request.headers.get("X-CSRF-Token") !== session.csrf) return json({ error: "Invalid request token." }, 403, headers);
     await env.BLOG_SESSIONS.delete(`session:${session.id}`);
     return json({ ok: true }, 200, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, "", 0) });
