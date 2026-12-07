@@ -1,0 +1,185 @@
+const COOKIE_NAME = "aa_blog_session";
+const SESSION_TTL = 60 * 60 * 24 * 7;
+const STATE_TTL = 600;
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers }
+  });
+}
+function randomToken(bytes = 32) {
+  const data = new Uint8Array(bytes);
+  crypto.getRandomValues(data);
+  return [...data].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function cookies(request) {
+  return Object.fromEntries((request.headers.get("Cookie") || "").split(";").map((part) => {
+    const i = part.indexOf("=");
+    return i < 0 ? ["", ""] : [part.slice(0, i).trim(), decodeURIComponent(part.slice(i + 1).trim())];
+  }));
+}
+function cookie(name, value, maxAge, sameSite = "Lax") {
+  return `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=${sameSite}; Max-Age=${maxAge}`;
+}
+function allowedOrigin(request, env) {
+  const origin = request.headers.get("Origin") || "";
+  const allowed = (env.ALLOWED_ORIGINS || "https://amanadhikari.info.np").split(",").map((x) => x.trim());
+  return allowed.includes(origin) ? origin : "";
+}
+function corsHeaders(origin) {
+  return origin ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "Content-Type, X-CSRF-Token", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin" } : {};
+}
+function base64Utf8(value) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+}
+function decodeBase64Utf8(value) {
+  const binary = atob(value.replace(/\n/g, ""));
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+async function githubFetch(path, token, options = {}) {
+  return fetch(`https://api.github.com${path}`, {
+    ...options,
+    headers: {
+      "Accept": "application/vnd.github+json",
+      "Authorization": `Bearer ${token}`,
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "Aman-Blog-Admin",
+      ...(options.headers || {})
+    }
+  });
+}
+async function getSession(request, env) {
+  const id = cookies(request)[COOKIE_NAME];
+  if (!id) return null;
+  const raw = await env.BLOG_SESSIONS.get(`session:${id}`);
+  if (!raw) return null;
+  try { return { id, ...JSON.parse(raw) }; } catch { return null; }
+}
+function slugify(value) {
+  return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
+}
+async function handle(request, env) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const origin = allowedOrigin(request, env);
+  if (request.method === "OPTIONS") {
+    if (!origin) return new Response(null, { status: 403 });
+    return new Response(null, { status: 204, headers: corsHeaders(origin) });
+  }
+  const headers = corsHeaders(origin);
+  if (request.headers.get("Origin") && !origin) return json({ error: "Origin not allowed." }, 403);
+
+  if (path === "/health" && request.method === "GET") return json({ ok: true, service: "aman-blog-admin-api" });
+
+  if (path === "/auth/login" && request.method === "GET") {
+    const state = randomToken();
+    await env.BLOG_SESSIONS.put(`state:${state}`, "1", { expirationTtl: STATE_TTL });
+    const callback = `${url.origin}/auth/callback`;
+    const authorize = new URL("https://github.com/login/oauth/authorize");
+    authorize.searchParams.set("client_id", env.GITHUB_CLIENT_ID);
+    authorize.searchParams.set("redirect_uri", callback);
+    authorize.searchParams.set("scope", "public_repo");
+    authorize.searchParams.set("state", state);
+    return Response.redirect(authorize.toString(), 302, { headers: { "Set-Cookie": cookie("aa_blog_oauth_state", state, STATE_TTL) } });
+  }
+
+  if (path === "/auth/callback" && request.method === "GET") {
+    const state = url.searchParams.get("state") || "";
+    const stateCookie = cookies(request).aa_blog_oauth_state;
+    const validState = state && stateCookie && state === stateCookie && await env.BLOG_SESSIONS.get(`state:${state}`);
+    if (!validState || url.searchParams.has("error")) return new Response("GitHub login could not be verified. Please try again.", { status: 400 });
+    await env.BLOG_SESSIONS.delete(`state:${state}`);
+    const code = url.searchParams.get("code");
+    if (!code) return new Response("GitHub did not return an authorization code.", { status: 400 });
+    const tokenResponse = await fetch("https://github.com/login/oauth/access_token", {
+      method: "POST",
+      headers: { "Accept": "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ client_id: env.GITHUB_CLIENT_ID, client_secret: env.GITHUB_CLIENT_SECRET, code, redirect_uri: `${url.origin}/auth/callback` })
+    });
+    const tokenData = await tokenResponse.json();
+    if (!tokenResponse.ok || !tokenData.access_token) return new Response("GitHub token exchange failed.", { status: 502 });
+    const profileResponse = await fetch("https://api.github.com/user", { headers: { "Authorization": `Bearer ${tokenData.access_token}`, "Accept": "application/vnd.github+json", "User-Agent": "Aman-Blog-Admin" } });
+    const profile = await profileResponse.json();
+    if (!profileResponse.ok || profile.login !== env.ALLOWED_GITHUB_LOGIN) return new Response("This GitHub account is not authorized to use the blog dashboard.", { status: 403 });
+    const sessionId = randomToken();
+    const csrf = randomToken();
+    await env.BLOG_SESSIONS.put(`session:${sessionId}`, JSON.stringify({ token: tokenData.access_token, login: profile.login, name: profile.name || profile.login, avatar: profile.avatar_url || "", csrf }), { expirationTtl: SESSION_TTL });
+    return new Response(null, { status: 302, headers: { "Location": `${env.SITE_ORIGIN}/blogs/admin.html`, "Set-Cookie": [cookie(COOKIE_NAME, sessionId, SESSION_TTL, "Lax"), cookie("aa_blog_oauth_state", "", 0)] } });
+  }
+
+  if (path === "/api/me" && request.method === "GET") {
+    const session = await getSession(request, env);
+    if (!session) return json({ authenticated: false }, 401, headers);
+    return json({ authenticated: true, user: { login: session.login, name: session.name, avatar: session.avatar }, csrf: session.csrf }, 200, headers);
+  }
+
+  if (path === "/api/logout" && request.method === "POST") {
+    const session = await getSession(request, env);
+    if (!session) return json({ ok: true }, 200, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, "", 0) });
+    if (request.headers.get("X-CSRF-Token") !== session.csrf) return json({ error: "Invalid request token." }, 403, headers);
+    await env.BLOG_SESSIONS.delete(`session:${session.id}`);
+    return json({ ok: true }, 200, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, "", 0) });
+  }
+
+  if (path === "/api/posts" && request.method === "POST") {
+    const session = await getSession(request, env);
+    if (!session) return json({ error: "Please sign in again." }, 401, headers);
+    if (request.headers.get("X-CSRF-Token") !== session.csrf) return json({ error: "Invalid request token. Refresh and try again." }, 403, headers);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "Invalid JSON request." }, 400, headers); }
+    const title = String(body.title || "").trim();
+    const summary = String(body.summary || "").trim();
+    const markdown = String(body.markdown || "").trim();
+    const tags = Array.isArray(body.tags) ? body.tags.map((tag) => String(tag).trim()).filter(Boolean).slice(0, 8) : [];
+    if (title.length < 4 || title.length > 120 || summary.length < 20 || summary.length > 300 || markdown.length < 50 || markdown.length > 50000) {
+      return json({ error: "Check the title (4–120 chars), summary (20–300 chars), and article (50–50,000 chars)." }, 400, headers);
+    }
+    const slug = slugify(title);
+    if (!slug) return json({ error: "Please use a title containing letters or numbers." }, 400, headers);
+    const owner = env.GITHUB_REPO_OWNER;
+    const repo = env.GITHUB_REPO_NAME;
+    const branch = env.GITHUB_BRANCH || "redesign";
+    const filePath = `blogs/posts/${slug}.md`;
+    const token = session.token;
+    const existing = await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}`, token);
+    if (existing.status !== 404) return json({ error: "An article with this title may already exist. Change the title and try again." }, 409, headers);
+    const createResponse = await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`, token, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: `Add blog: ${title}`, content: base64Utf8(markdown + "\n"), branch })
+    });
+    const created = await createResponse.json();
+    if (!createResponse.ok) return json({ error: created.message || "Could not save the article to GitHub." }, 502, headers);
+
+    const manifestPath = "blogs/posts/index.json";
+    const manifestResponse = await githubFetch(`/repos/${owner}/${repo}/contents/${manifestPath}?ref=${encodeURIComponent(branch)}`, token);
+    if (!manifestResponse.ok) return json({ error: "Article file was saved, but the article list could not be read. Contact the site administrator before retrying." }, 502, headers);
+    const manifestFile = await manifestResponse.json();
+    let posts;
+    try { posts = JSON.parse(decodeBase64Utf8(manifestFile.content)); } catch { return json({ error: "Article file was saved, but the article list JSON could not be parsed." }, 502, headers); }
+    const wordCount = markdown.split(/\s+/).filter(Boolean).length;
+    const post = { slug, title, summary, date: new Date().toISOString().slice(0, 10), readingTime: `${Math.max(1, Math.ceil(wordCount / 200))} min read`, tags, file: `posts/${slug}.md` };
+    posts.push(post);
+    const updateResponse = await githubFetch(`/repos/${owner}/${repo}/contents/${manifestPath}`, token, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: `Publish blog: ${title}`, content: base64Utf8(JSON.stringify(posts, null, 2) + "\n"), sha: manifestFile.sha, branch })
+    });
+    const updated = await updateResponse.json();
+    if (!updateResponse.ok) return json({ error: "The article file was saved, but updating the blog index failed. Please check GitHub before retrying." }, 502, headers);
+    return json({ ok: true, post, branch, commit: updated.commit?.sha || created.commit?.sha }, 201, headers);
+  }
+
+  return json({ error: "Not found." }, 404, headers);
+}
+export default {
+  async fetch(request, env) {
+    try { return await handle(request, env); }
+    catch (error) { return json({ error: "The server encountered an error. Check Worker logs." }, 500); }
+  }
+};
