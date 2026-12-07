@@ -109,7 +109,7 @@ async function handle(request, env) {
     const sessionId = randomToken();
     const csrf = randomToken();
     await env.BLOG_SESSIONS.put(`session:${sessionId}`, JSON.stringify({ token: tokenData.access_token, login: profile.login, name: profile.name || profile.login, avatar: profile.avatar_url || "", csrf }), { expirationTtl: SESSION_TTL });
-    return new Response(null, { status: 302, headers: { "Location": `${env.SITE_ORIGIN}/blogs/admin.html`, "Set-Cookie": [cookie(COOKIE_NAME, sessionId, SESSION_TTL, "None"), cookie("aa_blog_oauth_state", "", 0)] } });
+    const redirectHeaders = new Headers({ "Location": `${env.SITE_ORIGIN}/blogs/admin.html` });\n    redirectHeaders.append("Set-Cookie", cookie(COOKIE_NAME, sessionId, SESSION_TTL, "None"));\n    redirectHeaders.append("Set-Cookie", cookie("aa_blog_oauth_state", "", 0));\n    return new Response(null, { status: 302, headers: redirectHeaders });
   }
 
   if (path === "/api/me" && request.method === "GET") {
