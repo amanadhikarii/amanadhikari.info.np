@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f7f9fc">
+  <title>Blog Admin | Aman Adhikari</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+  <main class="admin-shell">
+    <a class="admin-back" href="index.html">← Back to blogs</a>
+    <section class="admin-card">
+      <p class="eyebrow">PRIVATE AUTHOR AREA</p>
+      <h1>Blog dashboard</h1>
+      <p class="admin-lead">Sign in with your authorized GitHub account to write and publish an article.</p>
+      <div id="loginPanel">
+        <button class="button button-primary" id="loginButton" type="button">Continue with GitHub</button>
+      </div>
+      <div id="dashboard" hidden>
+        <div class="admin-user" id="adminUser"></div>
+        <form id="postForm">
+          <label for="postTitle">Article title</label>
+          <input id="postTitle" name="title" maxlength="120" required placeholder="e.g. Understanding VLANs">
+          <label for="postSummary">Short summary</label>
+          <textarea id="postSummary" name="summary" rows="3" maxlength="300" required placeholder="What will readers learn from this article?"></textarea>
+          <label for="postTags">Topics (comma-separated)</label>
+          <input id="postTags" name="tags" placeholder="Networking, VLAN, Learning">
+          <label for="postMarkdown">Article content (Markdown)</label>
+          <textarea id="postMarkdown" name="markdown" rows="16" required placeholder="# Introduction&#10;&#10;Write your article here. Markdown headings, lists, links and code blocks are supported."></textarea>
+          <div class="admin-actions">
+            <button class="button button-primary" id="publishButton" type="submit">Publish to redesign branch</button>
+            <button class="button button-secondary" id="logoutButton" type="button">Sign out</button>
+          </div>
+        </form>
+      </div>
+      <p class="admin-status" id="adminStatus" role="status" aria-live="polite"></p>
+      <p class="admin-footnote">Publishing currently saves to the <code>redesign</code> branch. It will not change your live website on <code>main</code>.</p>
+    </section>
+  </main>
+  <script src="admin.js"></script>
+</body>
+</html>
