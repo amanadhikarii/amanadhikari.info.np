@@ -1,30 +1,18 @@
-// ---- Mobile nav toggle ----
-const burger = document.getElementById('burger');
-const navLinks = document.getElementById('navLinks');
+const menuToggle = document.getElementById('menuToggle');
+const primaryNav = document.getElementById('primaryNav');
 
-if(burger && navLinks){
-  burger.addEventListener('click', () => {
-    const isOpen = navLinks.classList.toggle('is-open');
-    burger.setAttribute('aria-expanded', String(isOpen));
+if (menuToggle && primaryNav) {
+  menuToggle.addEventListener('click', () => {
+    const isOpen = primaryNav.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded', String(isOpen));
+    menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
   });
 
-  navLinks.querySelectorAll('a').forEach(link => {
+  primaryNav.querySelectorAll('a').forEach((link) => {
     link.addEventListener('click', () => {
-      navLinks.classList.remove('is-open');
-      burger.setAttribute('aria-expanded', 'false');
+      primaryNav.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', 'Open navigation');
     });
   });
 }
-
-// ---- Scroll-reveal for sections ----
-const revealTargets = document.querySelectorAll('.section');
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if(entry.isIntersecting){
-      entry.target.classList.add('is-visible');
-      observer.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.1 });
-
-revealTargets.forEach(el => observer.observe(el));
