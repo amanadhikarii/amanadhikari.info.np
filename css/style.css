@@ -292,3 +292,53 @@ a{transition:color .2s ease}
 .map-disclaimer{margin:9px 2px 0;font-size:.65rem;line-height:1.6;color:#9eabc0}
 @media(max-width:900px){.contact-map-wrap{min-height:0}.map-visual,.contact-map,.contact-map iframe{min-height:340px;height:340px}}
 @media(max-width:520px){.contact-map-wrap{padding:12px}.map-topline{font-size:.54rem}.map-visual,.contact-map,.contact-map iframe{min-height:300px;height:300px}.map-coordinate{top:9px;left:9px;padding:8px 9px}.map-location-stamp{right:9px;bottom:9px;padding:9px 11px}.map-caption{align-items:flex-start;flex-direction:column;gap:7px}}
+
+
+/* Contact section — compact profile card with circular location map */
+.contact-section{background:radial-gradient(ellipse at 8% 8%,rgba(111,92,230,.09),transparent 34%),#f5f7fc}
+.contact-card{position:relative;padding:clamp(24px,4.5vw,58px);border:1px solid #e2e7f1;border-radius:28px;background:linear-gradient(135deg,#fff 0%,#fbfcff 68%,#f3f4ff 100%);box-shadow:0 28px 80px rgba(34,46,83,.09);overflow:hidden}
+.contact-card:before{content:"";position:absolute;right:-115px;top:-145px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(111,92,230,.11),transparent 68%);pointer-events:none}
+.contact-card .contact-heading{position:relative;z-index:1;max-width:760px;margin-bottom:30px}
+.contact-card .contact-heading h2{font-size:clamp(2.35rem,5vw,4.25rem);line-height:1.04}
+.contact-layout{position:relative;z-index:1;grid-template-columns:minmax(0,1.25fr) minmax(230px,.75fr);gap:clamp(22px,4vw,54px);align-items:center}
+.contact-information{border-top:1px solid #e7eaf2}
+.contact-method{grid-template-columns:42px minmax(0,1fr) 18px;gap:13px;padding:14px 4px}
+.contact-method-icon{width:40px;height:40px;border-radius:12px}
+.contact-method-copy strong{font-size:.91rem}
+.contact-method-copy em{font-size:.7rem}
+.contact-address{padding:18px 4px 14px}
+.address-pin{width:40px;height:40px;flex-basis:40px;border-radius:12px}
+.contact-languages{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:15px 4px 2px;border-top:1px solid #e7eaf2}
+.contact-languages-label{padding-top:7px;font:600 .58rem var(--mono);letter-spacing:.12em;color:#8994a8}
+.contact-language-list{display:flex;gap:7px;flex-wrap:wrap}
+.contact-language-list span{padding:6px 11px;border:1px solid #e0e5f0;border-radius:999px;background:#fff;color:#424b61;font-size:.68rem;font-weight:650}
+.contact-map-wrap{align-self:center;justify-self:center;width:100%;max-width:330px;padding:18px 10px 12px;background:transparent;border:0;box-shadow:none;color:var(--ink);overflow:visible}
+.map-topline{padding:0 5px 16px;color:#8791a5;font-size:.58rem}
+.map-live{color:#58647b;font-size:.56rem}
+.map-live i{background:#36a878;box-shadow:0 0 0 4px rgba(54,168,120,.12)}
+.map-visual{min-height:0;width:min(100%,250px);aspect-ratio:1;margin:0 auto;border:8px solid #fff;border-radius:50%;overflow:hidden;box-shadow:0 18px 45px rgba(35,48,83,.17),0 0 0 1px #e5e9f2}
+.contact-map,.contact-map iframe{display:block;width:100%;height:100%;min-height:0;border:0}
+.contact-map iframe{filter:saturate(.8) contrast(.97)}
+.map-location-stamp{right:4px;bottom:10px;gap:7px;padding:8px 10px;border:2px solid #fff;border-radius:12px;background:rgba(17,24,39,.94);box-shadow:0 8px 22px rgba(0,0,0,.2)}
+.map-location-stamp>span{width:26px;height:26px;font-size:1rem}
+.map-location-stamp small{font-size:.45rem}
+.map-location-stamp strong{font-size:.75rem}
+.map-location-stamp em{font-size:.58rem}
+.map-caption{justify-content:center;padding:15px 0 0;color:#4c5870;font-size:.7rem}
+.map-caption a{color:var(--purple)}
+.map-disclaimer{text-align:center;max-width:270px;margin:8px auto 0;color:#8a93a6;font-size:.59rem;line-height:1.5}
+@media(max-width:760px){
+ .contact-card{padding:26px 20px;border-radius:22px}
+ .contact-layout{grid-template-columns:1fr;gap:22px}
+ .contact-card .contact-heading{margin-bottom:24px}
+ .contact-map-wrap{max-width:300px;margin:0 auto;padding:10px 0 0}
+ .map-visual{width:220px}
+}
+@media(max-width:420px){
+ .contact-card{padding:22px 15px}
+ .contact-method{grid-template-columns:36px minmax(0,1fr) 14px;gap:10px}
+ .contact-method-icon{width:35px;height:35px}
+ .contact-method-copy strong{font-size:.82rem}
+ .map-visual{width:195px}
+ .contact-languages{gap:9px}
+}
