@@ -847,3 +847,8 @@ a{transition:color .2s ease}
   #certifications .credentials-layout > .section-heading,
   #achievements .credentials-layout > .section-heading{text-align:center!important}
 }
+
+
+/* Nudge the academic timeline slightly to the right */
+#education .timeline{margin-left:28px}
+@media(max-width:680px){#education .timeline{margin-left:8px}}
