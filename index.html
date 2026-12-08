@@ -81,17 +81,7 @@
 <a class="contact-social-link" href="https://www.linkedin.com/in/amanadhikari767/" target="_blank" rel="noopener noreferrer" aria-label="Visit LinkedIn profile"><span class="contact-social-icon social-in" aria-hidden="true">in</span><span>LinkedIn</span></a>
 <a class="contact-social-link" href="https://github.com/amanadhikarii" target="_blank" rel="noopener noreferrer" aria-label="Visit GitHub profile"><span class="contact-social-icon social-gh" aria-hidden="true">GH</span><span>GitHub</span></a>
 </div>
-<form class="contact-message-form" id="contactMessageForm">
-<div class="contact-form-heading"><h3>Send a message</h3><p>Leave a note and I'll get back to you.</p></div>
-<label for="contactName">Your name</label>
-<input id="contactName" name="name" type="text" maxlength="80" autocomplete="name" required placeholder="Your name">
-<label for="contactEmail">Email address</label>
-<input id="contactEmail" name="email" type="email" maxlength="120" autocomplete="email" required placeholder="you@example.com">
-<label for="contactMessage">Message</label>
-<textarea id="contactMessage" name="message" rows="4" maxlength="3000" required placeholder="How can I help?"></textarea>
-<div class="contact-form-trap" aria-hidden="true"><label for="contactWebsite">Leave this field empty</label><input id="contactWebsite" name="website" tabindex="-1" autocomplete="off"></div>
-<div class="contact-form-bottom"><button class="contact-submit" type="submit">Send message <span aria-hidden="true">↗</span></button><p id="contactFormStatus" class="contact-form-status" role="status" aria-live="polite"></p></div>
-</form>
+<button class="contact-open-message" id="contactOpenMessage" type="button">Send a message <span aria-hidden="true">↗</span></button>
 <div class="contact-languages"><span class="contact-languages-label">LANGUAGES</span><div class="contact-language-list"><span>Nepali</span><span>English</span><span>Maithili</span><span>Bhojpuri</span><span>Hindi</span></div></div>
 </div>
 <div class="contact-map-wrap">
@@ -105,6 +95,19 @@
 </div>
 </div>
 </div>
+<dialog class="contact-message-dialog" id="contactMessageDialog" aria-labelledby="contactDialogTitle">
+<form class="contact-message-form" id="contactMessageForm">
+<div class="contact-dialog-top"><div class="contact-form-heading"><p class="eyebrow">GET IN TOUCH</p><h3 id="contactDialogTitle">Send a message</h3><p>Leave a note and I'll get back to you.</p></div><button class="contact-dialog-close" id="contactDialogClose" type="button" aria-label="Close message form">×</button></div>
+<label for="contactName">Your name</label>
+<input id="contactName" name="name" type="text" maxlength="80" autocomplete="name" required placeholder="Your name">
+<label for="contactEmail">Email address</label>
+<input id="contactEmail" name="email" type="email" maxlength="120" autocomplete="email" required placeholder="you@example.com">
+<label for="contactMessage">Message</label>
+<textarea id="contactMessage" name="message" rows="4" maxlength="3000" required placeholder="How can I help?"></textarea>
+<div class="contact-form-trap" aria-hidden="true"><label for="contactWebsite">Leave this field empty</label><input id="contactWebsite" name="website" tabindex="-1" autocomplete="off"></div>
+<div class="contact-form-bottom"><button class="contact-submit" type="submit">Send message <span aria-hidden="true">↗</span></button><p id="contactFormStatus" class="contact-form-status" role="status" aria-live="polite"></p></div>
+</form>
+</dialog>
 </div>
 </section>
 </main>
