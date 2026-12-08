@@ -606,3 +606,32 @@ a{transition:color .2s ease}
   margin-right:auto;
 }
 #skills .container > .skills-heading .section-description{max-width:620px}
+
+
+/* Tighter overall section rhythm */
+.section-pad {
+  padding-top: 48px !important;
+  padding-bottom: 48px !important;
+}
+.hero.section-pad {
+  padding-top: 30px !important;
+  padding-bottom: 44px !important;
+}
+.contact-section.section-pad {
+  padding-top: 48px !important;
+  padding-bottom: 0 !important;
+}
+@media (max-width: 680px) {
+  .section-pad {
+    padding-top: 34px !important;
+    padding-bottom: 34px !important;
+  }
+  .hero.section-pad {
+    padding-top: 22px !important;
+    padding-bottom: 30px !important;
+  }
+  .contact-section.section-pad {
+    padding-top: 34px !important;
+    padding-bottom: 0 !important;
+  }
+}
