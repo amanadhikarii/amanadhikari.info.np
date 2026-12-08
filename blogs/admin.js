@@ -40,45 +40,73 @@ document.getElementById("draftList").addEventListener("click",async e=>{const ed
 const mediaFile=document.getElementById("mediaFile");
 const mediaAlt=document.getElementById("mediaAlt");
 const uploadMediaButton=document.getElementById("uploadMediaButton");
+const inlineImageFiles=document.getElementById("inlineImageFiles");
+async function readFileBase64(file){
+  return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=()=>reject(new Error("Could not read "+file.name));reader.readAsDataURL(file);});
+}
+async function uploadBlogAsset(file,title){
+  const base64=await readFileBase64(file);
+  return api("/api/upload",{method:"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify({title,filename:Date.now()+"-"+file.name,mimeType:file.type,contentBase64:base64})});
+}
+document.getElementById("insertImageButton").addEventListener("click",()=>inlineImageFiles.click());
+inlineImageFiles.addEventListener("change",async()=>{
+  const files=Array.from(inlineImageFiles.files||[]);
+  if(!files.length)return;
+  const title=document.getElementById("postTitle").value.trim();
+  if(title.length<4){showStatus("Enter the article title before adding pictures.","error");inlineImageFiles.value="";return;}
+  const quill=window.blogQuill;
+  if(!quill){showStatus("The article editor is still loading. Please try again.","error");inlineImageFiles.value="";return;}
+  const button=document.getElementById("insertImageButton");
+  button.disabled=true;let inserted=0;
+  try{
+    for(const file of files){
+      if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>2*1024*1024){
+        showStatus(file.name+" was skipped. Use JPG, PNG, WEBP or GIF up to 2 MB each.","error");continue;
+      }
+      const result=await uploadBlogAsset(file,title);
+      const range=quill.getSelection(true);const index=range?range.index:quill.getLength()-1;
+      quill.insertEmbed(index,result.path.startsWith("http")?result.path:result.path,"image","user");
+      const image=quill.root.querySelector('img[src="'+CSS.escape(result.path)+'"]');
+      if(image)image.setAttribute("alt",file.name.replace(/\.[^.]+$/,""));
+      quill.setSelection(index+1,0,"silent");inserted++;
+    }
+    if(inserted)showStatus(inserted+" picture"+(inserted===1?"":"s")+" inserted into the article. Save your draft or publish to keep them.","success");
+  }catch(error){showStatus(error.message,"error");}
+  finally{button.disabled=false;inlineImageFiles.value="";}
+});
 async function uploadSelectedMedia(){
   const files=Array.from(mediaFile.files||[]);
-  if(!files.length)return showStatus("Choose one or more images or PDF files first.","error");
+  if(!files.length)return showStatus("Choose one or more PDF files first.","error");
   const title=document.getElementById("postTitle").value.trim();
-  if(title.length<4)return showStatus("Enter the article title before uploading media.","error");
+  if(title.length<4)return showStatus("Enter the article title before uploading PDFs.","error");
   const quill=window.blogQuill;
   if(!quill)return showStatus("The article editor is still loading. Please try again.","error");
-  const button=uploadMediaButton;
-  button.disabled=true;button.textContent="Uploading…";
+  const button=uploadMediaButton;button.disabled=true;button.textContent="Uploading PDFs…";
   let inserted=0;
   try{
     for(const file of files){
-      const pdf=file.type==="application/pdf";
-      const limit=pdf?5*1024*1024:2*1024*1024;
-      if((!pdf&&![ "image/jpeg","image/png","image/webp","image/gif" ].includes(file.type))||file.size>limit){
-        showStatus(file.name+" was skipped: "+(pdf?"PDF limit is 5 MB.":"Use JPG, PNG, WEBP or GIF up to 2 MB."),"error");
-        continue;
-      }
-      const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=()=>reject(new Error("Could not read "+file.name));reader.readAsDataURL(file);});
-      const result=await api("/api/upload",{method:"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify({title,filename:Date.now()+"-"+file.name,mimeType:file.type,contentBase64:base64})});
-      let range=quill.getSelection(true);let index=range?range.index:quill.getLength();
-      if(pdf){
-        const label=(mediaAlt.value.trim()||file.name).replace(/[\[\]]/g,"");
-        quill.insertText(index,label,{link:result.path},"user");quill.insertText(index+label.length,"\n","user");index+=label.length+1;
+      if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){showStatus(file.name+" was skipped. Only PDF files are accepted.","error");continue;}
+      if(file.size>5*1024*1024){showStatus(file.name+" was skipped. PDF limit is 5 MB.","error");continue;}
+      const result=await uploadBlogAsset(file,title);
+      const label=(mediaAlt.value.trim()||file.name).replace(/[\[\]]/g,"");
+      let index=Math.max(0,quill.getLength()-1);
+      const hasHeading=quill.getText().includes("PDF attachments");
+      if(!hasHeading){
+        if(index>0&&quill.getText().trim())quill.insertText(index,"\n","user"),index++;
+        quill.insertText(index,"PDF attachments\n",{header:2},"user");index+=("PDF attachments\n").length;
       }else{
-        quill.insertEmbed(index,"image",result.path,"user");
-        const image=quill.root.querySelector('img[src="'+CSS.escape(result.path)+'"]');
-        if(image)image.setAttribute("alt",mediaAlt.value.trim()||file.name);
-        quill.insertText(index+1,"\n","user");index+=2;
+        index=quill.getLength()-1;
+        if(index>0&&!quill.getText().endsWith("\n\n"))quill.insertText(index,"\n","user"),index++;
       }
-      quill.setSelection(index,0,"silent");inserted++;
+      quill.insertText(index,label,{link:result.path},"user");
+      quill.insertText(index+label.length,"\n","user");
+      inserted++;
     }
-    document.getElementById("postMarkdown").value=quill.root.innerHTML;
-    if(inserted)showStatus(inserted+" file"+(inserted===1?"":"s")+" uploaded and inserted into the article. Save your draft or publish to keep the changes.","success");
+    if(inserted)showStatus(inserted+" PDF"+(inserted===1?"":"s")+" added to the end of the article. Save your draft or publish to keep the download links.","success");
   }catch(error){showStatus(error.message,"error");}
-  finally{button.disabled=false;button.textContent="Upload and insert into article";mediaFile.value="";}
+  finally{button.disabled=false;button.textContent="Upload PDFs and add download links";mediaFile.value="";}
 }
 uploadMediaButton.addEventListener("click",uploadSelectedMedia);
-document.getElementById("insertImageButton").addEventListener("click",()=>mediaFile.click());
 document.getElementById("saveDraftButton").addEventListener("click",async()=>{const b=document.getElementById("saveDraftButton");b.disabled=true;b.textContent="Saving…";try{const path=editingDraftSlug?"/api/drafts/"+encodeURIComponent(editingDraftSlug):"/api/drafts",d=await api(path,{method:editingDraftSlug?"PUT":"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify(payload())});editingDraftSlug=d.draft.slug;editingPostSlug="";showStatus("Draft saved to the redesign branch.","success");await loadManagement();}catch(x){showStatus(x.message,"error");}finally{b.disabled=false;b.textContent=editingDraftSlug?"Update saved draft":"Save as draft";}});
 form.addEventListener("submit",async e=>{e.preventDefault();const b=document.getElementById("publishButton");b.disabled=true;b.textContent="Saving…";try{const path=editingPostSlug?"/api/posts/"+encodeURIComponent(editingPostSlug):"/api/posts",d=await api(path,{method:editingPostSlug?"PUT":"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify(payload())});showStatus((editingPostSlug?"Updated ":"Published ")+"“"+d.post.title+"” on the "+d.branch+" branch. The live main site is unchanged.","success");form.reset();editingPostSlug="";editingDraftSlug="";await loadManagement();}catch(x){showStatus(x.message,"error");}finally{b.disabled=false;b.textContent="Publish to redesign branch";}});
 document.getElementById("cancelEditButton").addEventListener("click",()=>{form.reset();editingPostSlug="";editingDraftSlug="";document.getElementById("publishButton").textContent="Publish to redesign branch";document.getElementById("saveDraftButton").textContent="Save as draft";showStatus("Editor cleared.");});
