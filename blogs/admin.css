@@ -103,3 +103,10 @@
 .word-editor .ql-editor img[data-align="left"]{float:left;margin:.35rem 1.2rem 1rem 0}
 .word-editor .ql-editor img[data-align="right"]{float:right;margin:.35rem 0 1rem 1.2rem}
 .word-editor .ql-editor img[data-align="center"],.word-editor .ql-editor img:not([data-align]){float:none;display:block;margin:1.4rem auto}
+
+/* Float the image paragraph itself so nearby text can wrap without a blank row */
+.word-editor .ql-editor p:has(> img[style*="float: left"]){display:contents}
+.word-editor .ql-editor p:has(> img[style*="float: right"]){display:contents}
+.word-editor .ql-editor img[style*="float: left"]{float:left!important;display:block;margin:.25rem 1.2rem .8rem 0!important}
+.word-editor .ql-editor img[style*="float: right"]{float:right!important;display:block;margin:.25rem 0 .8rem 1.2rem!important}
+.word-editor .ql-editor img[style*="float: none"]{float:none!important;display:block;margin:1.4rem auto!important}
