@@ -99,3 +99,7 @@
 .image-controls-hint{flex-basis:100%;color:#858a9b;font-size:.72rem}
 .word-editor .ql-editor img.is-selected-image{outline:2px solid #7773c9;outline-offset:3px}
 @media(max-width:680px){.image-controls{gap:6px;padding:9px}.image-controls-hint{font-size:.68rem}}
+
+.word-editor .ql-editor img[data-align="left"]{float:left;margin:.35rem 1.2rem 1rem 0}
+.word-editor .ql-editor img[data-align="right"]{float:right;margin:.35rem 0 1rem 1.2rem}
+.word-editor .ql-editor img[data-align="center"],.word-editor .ql-editor img:not([data-align]){float:none;display:block;margin:1.4rem auto}
