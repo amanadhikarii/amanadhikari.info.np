@@ -12,6 +12,10 @@ async function loadContactMessages(){
   try{
     const data=await api("/api/contact-messages",{method:"GET",headers:{}});
     const messages=data.messages||[];
+    const messageCount=document.getElementById("overviewMessageCount");
+    const messageUpdate=document.getElementById("overviewMessageUpdate");
+    if(messageCount)messageCount.textContent=String(messages.length);
+    if(messageUpdate){const unread=messages.filter(m=>!m.read).length;messageUpdate.textContent=unread?unread+" unread message"+(unread===1?"":"s"):"All messages are read";}
     list.innerHTML=messages.length?messages.map(m=>'<article class="contact-inbox-item '+(m.read?'is-read':'is-unread')+'"><div class="contact-inbox-meta"><strong>'+esc(m.name)+'</strong><span>'+esc(new Date(m.createdAt).toLocaleString())+'</span></div><a class="contact-inbox-email" href="mailto:'+encodeURIComponent(m.email)+'">'+esc(m.email)+'</a><p>'+esc(m.message).replace(/\n/g,"<br>")+'</p><div class="managed-actions">'+(m.read?'':'<button type="button" data-message-read="'+esc(m.id)+'">Mark read</button>')+'<button type="button" class="danger" data-message-delete="'+esc(m.id)+'">Delete</button></div></article>').join(""):"<p>Your inbox is empty. New contact messages will appear here.</p>";
   }catch(e){list.innerHTML="<p>Could not load contact messages. "+esc(e.message)+"</p>";}
 }
@@ -20,6 +24,10 @@ async function loadManagement(){
   try{
     const results=await Promise.all([api("/api/posts",{method:"GET",headers:{}}),api("/api/drafts",{method:"GET",headers:{}})]);
     const p=results[0].posts,d=results[1].drafts;
+    const postCount=document.getElementById("overviewPostCount");
+    const postUpdate=document.getElementById("overviewPostUpdate");
+    if(postCount)postCount.textContent=String(p.length);
+    if(postUpdate){const latest=p.map(x=>x.date).filter(Boolean).sort().reverse()[0];postUpdate.textContent=latest?"Latest post · "+latest:"No articles published yet";}
     published.innerHTML=p.length?p.map(x=>'<div class="managed-item"><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.date||"")+'</small></div><div class="managed-actions"><button type="button" data-edit-post="'+esc(x.slug)+'">Edit</button><button type="button" class="danger" data-delete-post="'+esc(x.slug)+'">Delete</button></div></div>').join(""):"<p>No published articles yet.</p>";
     drafts.innerHTML=d.length?d.map(x=>'<div class="managed-item"><div><strong>'+esc(x.title)+'</strong><small>Draft · '+esc((x.updatedAt||"").slice(0,10))+'</small></div><div class="managed-actions"><button type="button" data-edit-draft="'+esc(x.slug)+'">Continue editing</button></div></div>').join(""):"<p>No saved drafts yet.</p>";
     await loadContactMessages();
