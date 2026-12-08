@@ -356,3 +356,27 @@ a{transition:color .2s ease}
  .contact-map-wrap{max-width:270px}
  .map-visual{width:210px}
 }
+
+
+/* Contact panel: full-width layout with reduced vertical height */
+.contact-card{width:100%;max-width:none;margin-inline:0;padding:22px clamp(20px,3vw,38px);border-radius:20px}
+.contact-card .contact-heading{margin-bottom:14px}
+.contact-card .contact-heading h2{font-size:clamp(2rem,3.8vw,3.25rem);margin-bottom:10px}
+.contact-card .contact-heading>p:last-child{font-size:.9rem;line-height:1.55}
+.contact-layout{gap:clamp(18px,2.5vw,30px)}
+.contact-method{padding:10px 4px}
+.contact-method-icon{width:36px;height:36px}
+.contact-address{padding:12px 4px 10px}
+.contact-languages{padding-top:10px}
+.contact-map-wrap{max-width:250px;padding:8px 6px}
+.map-topline{padding-bottom:9px}
+.map-visual{width:min(100%,185px)}
+.map-caption{padding-top:10px}
+.map-disclaimer{margin-top:5px}
+@media(max-width:760px){
+ .contact-card{width:100%;padding:20px 16px}
+ .contact-card .contact-heading{margin-bottom:12px}
+ .contact-layout{gap:14px}
+ .contact-map-wrap{max-width:230px}
+ .map-visual{width:180px}
+}
