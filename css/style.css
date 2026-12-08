@@ -635,3 +635,52 @@ a{transition:color .2s ease}
     padding-bottom: 0 !important;
   }
 }
+
+
+/* Full-width contact area with icon links and a compact message form */
+.contact-section{padding-left:0!important;padding-right:0!important;padding-top:42px!important;padding-bottom:0!important}
+.contact-container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+.contact-details{width:100%;max-width:none;border-left:0!important;border-right:0!important;border-radius:0!important;padding:42px max(24px,calc((100vw - 1120px)/2)) 34px!important}
+.contact-details .contact-heading{margin:0 0 24px}
+.contact-details .contact-heading h2{font-size:clamp(2.8rem,6vw,5rem)!important;line-height:1.02!important;letter-spacing:-.065em;margin:0 0 12px!important}
+.contact-details .contact-heading>p:last-child{font-size:.98rem;max-width:650px}
+.contact-details .contact-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(230px,.8fr);align-items:start;gap:clamp(28px,5vw,72px)}
+.contact-details .contact-information{display:flex;flex-direction:column;gap:18px}
+.contact-social-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.contact-social-link{display:flex;align-items:center;gap:13px;min-height:76px;padding:13px 16px;border:1px solid #e3e7f0;border-radius:14px;background:#fff;color:#27324a;font-weight:700;transition:transform .2s,border-color .2s,box-shadow .2s}
+.contact-social-link:hover{transform:translateY(-3px);border-color:#c9c5ef;box-shadow:0 10px 24px rgba(36,45,76,.08)}
+.contact-social-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:12px;background:#f0efff;color:#6159bd;font-size:1.3rem;font-weight:800}
+.contact-social-icon.social-in{font:800 1.05rem Arial,sans-serif;background:#e9f2ff;color:#1769aa}
+.contact-social-icon.social-gh{font:800 .85rem var(--mono);background:#eef1f6;color:#222c40}
+.contact-social-link>span:last-child{font-size:.9rem}
+.contact-message-form{display:grid;gap:8px;padding:20px;border:1px solid #e4e8f0;border-radius:16px;background:rgba(255,255,255,.88)}
+.contact-form-heading h3{font:750 1.12rem var(--display);margin:0 0 3px}
+.contact-form-heading p{font-size:.78rem;color:var(--muted);margin:0 0 8px}
+.contact-message-form label{font-size:.75rem;font-weight:700;color:#45516a;margin-top:3px}
+.contact-message-form input,.contact-message-form textarea{width:100%;min-width:0;padding:10px 12px;border:1px solid #dfe4ee;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:.85rem;resize:vertical}
+.contact-message-form input:focus,.contact-message-form textarea:focus{outline:2px solid #dcd8ff;border-color:#9c92e7}
+.contact-form-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.contact-form-bottom{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:5px}
+.contact-submit{display:inline-flex;align-items:center;gap:12px;padding:11px 17px;border:0;border-radius:999px;background:#202b45;color:#fff;font:700 .82rem var(--body);cursor:pointer;transition:transform .2s,background .2s}
+.contact-submit:hover{transform:translateY(-2px);background:#514b9e}
+.contact-submit:disabled{opacity:.6;cursor:wait;transform:none}
+.contact-form-status{font-size:.76rem;margin:0;color:var(--muted)}
+.contact-form-status.success{color:#167647}
+.contact-form-status.error{color:#b42318}
+.contact-details .contact-languages{padding-top:2px}
+.contact-details .contact-map-wrap{max-width:100%;width:100%;margin:0;padding:4px 0}
+.contact-details .map-visual{width:min(100%,210px)}
+@media(max-width:760px){
+ .contact-section{padding-top:28px!important}
+ .contact-details{padding:30px 20px 28px!important}
+ .contact-details .contact-layout{grid-template-columns:1fr;gap:26px}
+ .contact-details .contact-map-wrap{max-width:100%;margin:0}
+ .contact-details .map-visual{width:190px}
+}
+@media(max-width:460px){
+ .contact-details{padding:26px 16px 24px!important}
+ .contact-social-grid{gap:9px}
+ .contact-social-link{min-height:66px;padding:10px}
+ .contact-social-icon{width:36px;height:36px;flex-basis:36px}
+ .contact-message-form{padding:16px}
+}
