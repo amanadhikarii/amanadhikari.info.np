@@ -74,6 +74,30 @@ async function handle(request, env) {
   const headers = corsHeaders(origin);
   if (request.headers.get("Origin") && !origin) return json({ error: "Origin not allowed." }, 403);
 
+  // Public contact form submission. Messages are stored in the private KV namespace.
+  if (path === "/api/contact" && request.method === "POST") {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "Invalid message request." }, 400, headers); }
+    const name = String(body.name || "").trim();
+    const email = String(body.email || "").trim().toLowerCase();
+    const message = String(body.message || "").trim();
+    const website = String(body.website || "").trim();
+    if (website) return json({ ok: true }, 201, headers);
+    if (name.length < 2 || name.length > 80 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 120 || message.length < 10 || message.length > 3000) {
+      return json({ error: "Please provide a valid name, email address, and message (10–3,000 characters)." }, 400, headers);
+    }
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+    const rateHash = [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
+    const rateKey = "contact-rate:" + rateHash;
+    if (await env.BLOG_SESSIONS.get(rateKey)) return json({ error: "Please wait a little before sending another message." }, 429, headers);
+    await env.BLOG_SESSIONS.put(rateKey, "1", { expirationTtl: 45 });
+    const id = randomToken(12);
+    const record = { id, name, email, message, read: false, createdAt: new Date().toISOString() };
+    await env.BLOG_SESSIONS.put("contact:" + id, JSON.stringify(record));
+    return json({ ok: true, message: "Your message has been received." }, 201, headers);
+  }
+
   if (path === "/health" && request.method === "GET") return json({ ok: true, service: "aman-blog-admin-api" });
 
   if (path === "/auth/login" && request.method === "GET") {
@@ -119,6 +143,40 @@ async function handle(request, env) {
     const session = await getSession(request, env);
     if (!session) return json({ authenticated: false }, 401, headers);
     return json({ authenticated: true, user: { login: session.login, name: session.name, avatar: session.avatar }, csrf: session.csrf }, 200, headers);
+  }
+
+  // Private contact inbox: requires the authenticated GitHub admin session.
+  if (path === "/api/contact-messages" && request.method === "GET") {
+    const session = await getSession(request, env);
+    if (!session) return json({ error: "Please sign in again." }, 401, headers);
+    const keys = await env.BLOG_SESSIONS.list({ prefix: "contact:", limit: 100 });
+    const messages = (await Promise.all(keys.keys.map(async key => {
+      const raw = await env.BLOG_SESSIONS.get(key.name);
+      try { return raw ? JSON.parse(raw) : null; } catch { return null; }
+    }))).filter(Boolean).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return json({ messages }, 200, headers);
+  }
+  if (path.startsWith("/api/contact-messages/") && request.method === "POST" && path.endsWith("/read")) {
+    const session = await getSession(request, env);
+    if (!session) return json({ error: "Please sign in again." }, 401, headers);
+    if (request.headers.get("X-CSRF-Token") !== session.csrf) return json({ error: "Invalid request token." }, 403, headers);
+    const id = path.slice("/api/contact-messages/".length, -"/read".length);
+    if (!/^[a-f0-9]{24}$/.test(id)) return json({ error: "Invalid message identifier." }, 400, headers);
+    const key = "contact:" + id, raw = await env.BLOG_SESSIONS.get(key);
+    if (!raw) return json({ error: "Message not found." }, 404, headers);
+    const record = JSON.parse(raw);
+    record.read = true;
+    await env.BLOG_SESSIONS.put(key, JSON.stringify(record));
+    return json({ ok: true }, 200, headers);
+  }
+  if (path.startsWith("/api/contact-messages/") && request.method === "DELETE") {
+    const session = await getSession(request, env);
+    if (!session) return json({ error: "Please sign in again." }, 401, headers);
+    if (request.headers.get("X-CSRF-Token") !== session.csrf) return json({ error: "Invalid request token." }, 403, headers);
+    const id = path.slice("/api/contact-messages/".length);
+    if (!/^[a-f0-9]{24}$/.test(id)) return json({ error: "Invalid message identifier." }, 400, headers);
+    await env.BLOG_SESSIONS.delete("contact:" + id);
+    return json({ ok: true }, 200, headers);
   }
 
   if (path === "/api/logout" && request.method === "POST") {
