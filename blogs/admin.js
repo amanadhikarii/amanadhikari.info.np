@@ -6,7 +6,25 @@ async function api(path,options={}){const response=await fetch(API_BASE+path,{cr
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function payload(){return{title:document.getElementById("postTitle").value.trim(),summary:document.getElementById("postSummary").value.trim(),tags:document.getElementById("postTags").value.split(",").map(x=>x.trim()).filter(Boolean),markdown:document.getElementById("postMarkdown").value.trim()};}
 function fillEditor(data,kind,slug){document.getElementById("postTitle").value=data.title||"";document.getElementById("postSummary").value=data.summary||"";document.getElementById("postTags").value=(data.tags||[]).join(", ");document.getElementById("postMarkdown").value=data.markdown||"";editingPostSlug=kind==="post"?slug:"";editingDraftSlug=kind==="draft"?slug:"";document.getElementById("publishButton").textContent=editingPostSlug?"Save article changes":"Publish to redesign branch";document.getElementById("saveDraftButton").textContent=editingDraftSlug?"Update saved draft":"Save as draft";form.scrollIntoView({behavior:"smooth",block:"start"});}
-async function loadManagement(){const published=document.getElementById("publishedList"),drafts=document.getElementById("draftList");try{const results=await Promise.all([api("/api/posts",{method:"GET",headers:{}}),api("/api/drafts",{method:"GET",headers:{}})]);const p=results[0].posts,d=results[1].drafts;published.innerHTML=p.length?p.map(x=>'<div class="managed-item"><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.date||"")+'</small></div><div class="managed-actions"><button type="button" data-edit-post="'+esc(x.slug)+'">Edit</button><button type="button" class="danger" data-delete-post="'+esc(x.slug)+'">Delete</button></div></div>').join(""):"<p>No published articles yet.</p>";drafts.innerHTML=d.length?d.map(x=>'<div class="managed-item"><div><strong>'+esc(x.title)+'</strong><small>Draft · '+esc((x.updatedAt||"").slice(0,10))+'</small></div><div class="managed-actions"><button type="button" data-edit-draft="'+esc(x.slug)+'">Continue editing</button></div></div>').join(""):"<p>No saved drafts yet.</p>";}catch(e){published.textContent="Could not load articles.";drafts.textContent="Could not load drafts.";showStatus(e.message,"error");}}
+async function loadContactMessages(){
+  const list=document.getElementById("contactMessagesList");
+  if(!list)return;
+  try{
+    const data=await api("/api/contact-messages",{method:"GET",headers:{}});
+    const messages=data.messages||[];
+    list.innerHTML=messages.length?messages.map(m=>'<article class="contact-inbox-item '+(m.read?'is-read':'is-unread')+'"><div class="contact-inbox-meta"><strong>'+esc(m.name)+'</strong><span>'+esc(new Date(m.createdAt).toLocaleString())+'</span></div><a class="contact-inbox-email" href="mailto:'+encodeURIComponent(m.email)+'">'+esc(m.email)+'</a><p>'+esc(m.message).replace(/\n/g,"<br>")+'</p><div class="managed-actions">'+(m.read?'':'<button type="button" data-message-read="'+esc(m.id)+'">Mark read</button>')+'<button type="button" class="danger" data-message-delete="'+esc(m.id)+'">Delete</button></div></article>').join(""):"<p>Your inbox is empty. New contact messages will appear here.</p>";
+  }catch(e){list.innerHTML="<p>Could not load contact messages. "+esc(e.message)+"</p>";}
+}
+async function loadManagement(){
+  const published=document.getElementById("publishedList"),drafts=document.getElementById("draftList");
+  try{
+    const results=await Promise.all([api("/api/posts",{method:"GET",headers:{}}),api("/api/drafts",{method:"GET",headers:{}})]);
+    const p=results[0].posts,d=results[1].drafts;
+    published.innerHTML=p.length?p.map(x=>'<div class="managed-item"><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.date||"")+'</small></div><div class="managed-actions"><button type="button" data-edit-post="'+esc(x.slug)+'">Edit</button><button type="button" class="danger" data-delete-post="'+esc(x.slug)+'">Delete</button></div></div>').join(""):"<p>No published articles yet.</p>";
+    drafts.innerHTML=d.length?d.map(x=>'<div class="managed-item"><div><strong>'+esc(x.title)+'</strong><small>Draft · '+esc((x.updatedAt||"").slice(0,10))+'</small></div><div class="managed-actions"><button type="button" data-edit-draft="'+esc(x.slug)+'">Continue editing</button></div></div>').join(""):"<p>No saved drafts yet.</p>";
+    await loadContactMessages();
+  }catch(e){published.textContent="Could not load articles.";drafts.textContent="Could not load drafts.";showStatus(e.message,"error");}
+}
 async function loadSession(){try{const data=await api("/api/me",{method:"GET",headers:{}});csrfToken=data.csrf;loginPanel.hidden=true;dashboard.hidden=false;const u=data.user;document.getElementById("adminUser").innerHTML='<img src="'+String(u.avatar||"").replace(/"/g,"&quot;")+'" alt=""><span>Signed in as <strong>'+esc(u.name||u.login)+'</strong> (@'+esc(u.login)+')</span>';await loadManagement();}catch{loginPanel.hidden=false;dashboard.hidden=true;}}
 document.getElementById("loginButton").addEventListener("click",()=>location.href=API_BASE+"/auth/login");
 document.getElementById("publishedList").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-post]"),del=e.target.closest("[data-delete-post]");if(edit){try{const slug=edit.dataset.editPost,d=await api("/api/posts/"+encodeURIComponent(slug),{method:"GET",headers:{}});fillEditor({...d.post,markdown:d.markdown},"post",slug);showStatus("Editing published article: "+d.post.title);}catch(x){showStatus(x.message,"error");}}if(del){const slug=del.dataset.deletePost;if(!confirm("Delete this article from the redesign branch? This cannot be undone here."))return;try{await api("/api/posts/"+encodeURIComponent(slug),{method:"DELETE",headers:{"X-CSRF-Token":csrfToken}});showStatus("Article deleted from redesign branch.","success");await loadManagement();}catch(x){showStatus(x.message,"error");}}});
@@ -18,3 +36,12 @@ form.addEventListener("submit",async e=>{e.preventDefault();const b=document.get
 document.getElementById("cancelEditButton").addEventListener("click",()=>{form.reset();editingPostSlug="";editingDraftSlug="";document.getElementById("publishButton").textContent="Publish to redesign branch";document.getElementById("saveDraftButton").textContent="Save as draft";showStatus("Editor cleared.");});
 document.getElementById("logoutButton").addEventListener("click",async()=>{try{await api("/api/logout",{method:"POST",headers:{"X-CSRF-Token":csrfToken},body:"{}"});csrfToken="";form.reset();showStatus("You have signed out.");await loadSession();}catch(x){showStatus(x.message,"error");}});
 loadSession();
+const messagesList=document.getElementById("contactMessagesList");
+if(messagesList){
+  messagesList.addEventListener("click",async event=>{
+    const read=event.target.closest("[data-message-read]"),del=event.target.closest("[data-message-delete]");
+    if(read){try{await api("/api/contact-messages/"+encodeURIComponent(read.dataset.messageRead)+"/read",{method:"POST",headers:{"X-CSRF-Token":csrfToken},body:"{}"});await loadContactMessages();}catch(e){showStatus(e.message,"error");}}
+    if(del){if(!confirm("Delete this contact message?"))return;try{await api("/api/contact-messages/"+encodeURIComponent(del.dataset.messageDelete),{method:"DELETE",headers:{"X-CSRF-Token":csrfToken}});await loadContactMessages();showStatus("Contact message deleted.","success");}catch(e){showStatus(e.message,"error");}}
+  });
+}
+document.getElementById("refreshMessagesButton")?.addEventListener("click",loadContactMessages);
