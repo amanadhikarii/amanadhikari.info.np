@@ -112,13 +112,29 @@ form.addEventListener("submit",async e=>{e.preventDefault();const b=document.get
 document.getElementById("cancelEditButton").addEventListener("click",()=>{form.reset();editingPostSlug="";editingDraftSlug="";document.getElementById("publishButton").textContent="Publish to redesign branch";document.getElementById("saveDraftButton").textContent="Save as draft";showStatus("Editor cleared.");});
 document.getElementById("logoutButton").addEventListener("click",async()=>{try{await api("/api/logout",{method:"POST",headers:{"X-CSRF-Token":csrfToken},body:"{}"});csrfToken="";form.reset();showStatus("You have signed out.");await loadSession();}catch(x){showStatus(x.message,"error");}});
 
-/* Word-style rich text editor. Article HTML remains compatible with the public Markdown renderer. */
+/* Word-style rich text editor with image formats saved as durable HTML attributes. */
 if(window.Quill){
-  const Parchment=Quill.import("parchment");
-  const ImageWidth=new Parchment.StyleAttributor("width","width",{scope:Parchment.Scope.INLINE,whitelist:["25%","40%","60%","80%","100%"]});
-  const ImageFloat=new Parchment.StyleAttributor("float","float",{scope:Parchment.Scope.INLINE,whitelist:["left","right","none"]});
-  Quill.register(ImageWidth,true);
-  Quill.register(ImageFloat,true);
+  const BaseImage=Quill.import("formats/image");
+  class StyledImage extends BaseImage{
+    static formats(node){
+      const formats=super.formats(node)||{};
+      const width=node.getAttribute("data-image-width")||node.style.width;
+      const align=node.getAttribute("data-image-align");
+      if(width)formats.imageWidth=width;
+      if(align)formats.imageAlign=align;
+      return formats;
+    }
+    format(name,value){
+      if(name==="imageWidth"){
+        if(value){this.domNode.setAttribute("data-image-width",value);this.domNode.style.width=value;}
+        else{this.domNode.removeAttribute("data-image-width");this.domNode.style.removeProperty("width");}
+      }else if(name==="imageAlign"){
+        if(value){this.domNode.setAttribute("data-image-align",value);this.domNode.style.float=value==="center"?"none":value;}
+        else{this.domNode.removeAttribute("data-image-align");this.domNode.style.removeProperty("float");}
+      }else{super.format(name,value);}
+    }
+  }
+  Quill.register(StyledImage,true);
   window.blogQuill=new Quill("#richEditor",{theme:"snow",modules:{toolbar:"#richToolbar"},placeholder:"Start writing your article here…"});
   const quill=window.blogQuill;
   let selectedImage=null;
@@ -128,7 +144,7 @@ if(window.Quill){
     const blot=Quill.find(selectedImage);
     if(!blot)return;
     const index=quill.getIndex(blot);
-    const width=selectedImage.style.width||"100%";
+    const width=selectedImage.getAttribute("data-image-width")||"100%";
     widthControl.value=["25%","40%","60%","80%","100%"].includes(width)?width:"100%";
     quill.setSelection(index,0,"silent");
   }
@@ -141,12 +157,12 @@ if(window.Quill){
   widthControl.addEventListener("change",()=>{
     if(!selectedImage)return;
     const blot=Quill.find(selectedImage);if(!blot)return;
-    quill.formatText(quill.getIndex(blot),1,"width",widthControl.value,"user");
+    quill.formatText(quill.getIndex(blot),1,"imageWidth",widthControl.value,"user");
   });
   document.querySelectorAll("[data-image-align]").forEach(button=>button.addEventListener("click",()=>{
     if(!selectedImage)return;
     const blot=Quill.find(selectedImage);if(!blot)return;
-    quill.formatText(quill.getIndex(blot),1,"float",button.dataset.imageAlign==="center"?"none":button.dataset.imageAlign,"user");
+    quill.formatText(quill.getIndex(blot),1,"imageAlign",button.dataset.imageAlign,"user");
   }));
   quill.on("text-change",()=>{document.getElementById("postMarkdown").value=quill.root.innerHTML;});
   form.addEventListener("reset",()=>{quill.setText("");selectedImage=null;});
