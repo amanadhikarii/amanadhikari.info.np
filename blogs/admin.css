@@ -54,3 +54,13 @@
 @media(max-width:680px){.overview-tiles{grid-template-columns:1fr}.overview-tiles button{padding:16px}.admin-view #postForm{padding:16px}.admin-view>.management-panel{padding:16px}}
 
 #dashboard[hidden]{display:none!important}#dashboard:not([hidden]){display:block!important}
+
+/* Compact, read-only overview statistics */
+.overview-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.overview-stat{display:flex;align-items:center;gap:16px;min-height:116px;padding:22px;border:1px solid #e5e7f0;border-radius:14px;background:#fff}
+.overview-stat-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:12px;background:#eeedff;color:#5b56a8;font-size:1.25rem}
+.overview-stat p{margin:0 0 3px;color:#777d91;font-size:.8rem}
+.overview-stat strong{display:block;color:#252940;font-size:1.8rem;line-height:1.15;font-weight:800}
+.overview-stat small{display:block;margin-top:5px;color:#858a9b;font-size:.75rem}
+.overview-footnote{margin:16px 0 0;color:#858a9b;font-size:.78rem;line-height:1.6}
+@media(max-width:680px){.overview-stats{grid-template-columns:1fr;gap:10px}.overview-stat{min-height:96px;padding:17px}}
