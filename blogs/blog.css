@@ -42,3 +42,8 @@
 @media(max-width:680px){.blog-hero{padding:68px 0 55px}.blog-content{padding-top:55px}.blog-toolbar{grid-template-columns:1fr}.blog-grid{grid-template-columns:1fr}.blog-note{padding:27px;align-items:flex-start;flex-direction:column}.article-hero{padding:55px 0 38px}.article-layout{padding-top:40px}}
 
 .article-content .article-media{margin:1.8rem 0;max-width:100%}.article-content .article-media img{display:block;height:auto;max-width:100%;margin:0 auto;object-fit:contain}.article-content .article-media figcaption{margin-top:9px;text-align:center;color:var(--muted);font-size:.82rem;line-height:1.5}.article-content .article-media-small img{max-width:min(360px,100%)}.article-content .article-media-medium img{max-width:min(620px,100%)}.article-content .article-media-large img{max-width:min(900px,100%)}.article-content .article-media-full img{width:100%}.article-content .article-media-left img{margin-left:0;margin-right:auto}.article-content .article-media-right img{margin-left:auto;margin-right:0}
+
+
+/* Private author dashboard entry point */
+.nav-admin{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border:1px solid #d9dff0;border-radius:5px;color:var(--purple);font-size:.82rem;font-weight:700;transition:.2s}.nav-admin:hover{background:#eeeaff;border-color:#d8d1ff;transform:translateY(-1px)}
+@media(max-width:680px){.nav-admin{justify-content:center;margin-top:12px;padding:11px 14px}}
