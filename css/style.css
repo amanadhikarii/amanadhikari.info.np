@@ -452,3 +452,8 @@ a{transition:color .2s ease}
  .contact-details .contact-map-wrap{max-width:210px;margin:0 auto}
  .contact-details .map-visual{width:165px}
 }
+
+
+/* Remove the excess gap above the footer */
+.contact-section{padding-bottom:0!important}
+.site-footer{margin-top:0!important}
