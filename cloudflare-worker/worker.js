@@ -91,7 +91,7 @@ async function handle(request, env) {
     const rateHash = [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
     const rateKey = "contact-rate:" + rateHash;
     if (await env.BLOG_SESSIONS.get(rateKey)) return json({ error: "Please wait a little before sending another message." }, 429, headers);
-    await env.BLOG_SESSIONS.put(rateKey, "1", { expirationTtl: 45 });
+    await env.BLOG_SESSIONS.put(rateKey, "1", { expirationTtl: 60 });
     const id = randomToken(12);
     const record = { id, name, email, message, read: false, createdAt: new Date().toISOString() };
     await env.BLOG_SESSIONS.put("contact:" + id, JSON.stringify(record));
