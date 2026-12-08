@@ -69,3 +69,9 @@
 .article-content p:has(> img){margin:1.4rem 0}
 .article-content figure{margin:1.8rem 0}
 .article-content figure img{margin:0 auto}
+
+/* Downloadable PDF attachments in published articles */
+.article-content h2{margin-top:2rem}
+.article-content a[href$=".pdf"]{display:inline-flex;align-items:center;gap:8px;margin:8px 0;padding:10px 15px;border:1px solid #dedcf4;border-radius:8px;background:#f7f6ff;color:#514ca2;font-weight:700;text-decoration:none}
+.article-content a[href$=".pdf"]::before{content:"↓";font-size:1.1rem}
+.article-content a[href$=".pdf"]:hover{background:#eeedff}
