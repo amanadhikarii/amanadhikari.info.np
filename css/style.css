@@ -563,3 +563,24 @@ a{transition:color .2s ease}
 @media(max-width:520px){
   #projects .cv-project-grid .project-card{min-height:260px}
 }
+
+
+/* Professional technical skills layout */
+#skills .skills-heading{text-align:center;margin-inline:auto}
+#skills .skills-heading .section-description{margin:12px auto 0}
+#skills .professional-skills{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#skills .pro-skill-card{
+  min-width:0;padding:23px 22px 24px;border:1px solid #e4e7f0;border-radius:16px;
+  background:#fff;box-shadow:0 7px 22px rgba(35,48,80,.055);
+  display:flex;flex-direction:column;align-items:stretch;transition:transform .2s,box-shadow .2s,border-color .2s;
+}
+#skills .pro-skill-card:hover{transform:translateY(-4px);box-shadow:0 13px 28px rgba(35,48,80,.10);border-color:#d6d9ed}
+#skills .pro-skill-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+#skills .pro-skill-number{font:600 .72rem var(--mono);color:#7771c8;background:#f0efff;padding:6px 9px;border-radius:7px}
+#skills .pro-skill-label{font:600 .56rem var(--mono);letter-spacing:.075em;color:#8991a4;text-align:right}
+#skills .pro-skill-card h3{font:700 1.02rem/1.3 var(--display);margin:0 0 8px;color:var(--ink)}
+#skills .pro-skill-card>p{font-size:.78rem;line-height:1.6;color:var(--muted);margin:0 0 17px;min-height:50px}
+#skills .pro-skill-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto}
+#skills .pro-skill-tags span{display:inline-flex;align-items:center;padding:6px 9px;border-radius:7px;background:#f3f5fa;border:1px solid #e9edf4;color:#4e5b72;font:500 .65rem/1.2 var(--mono)}
+@media(max-width:900px){#skills .professional-skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#skills .professional-skills{grid-template-columns:1fr}#skills .pro-skill-card{padding:20px}#skills .pro-skill-card>p{min-height:0}}
