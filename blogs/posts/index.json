@@ -1,17 +1,5 @@
 [
   {
-    "slug": "my-first-blog-post",
-    "title": "My First Blog Post",
-    "summary": "Testing my new blog publishing system.",
-    "date": "2026-12-08",
-    "readingTime": "1 min read",
-    "tags": [
-      "Testing",
-      "Networking"
-    ],
-    "file": "posts/my-first-blog-post.md"
-  },
-  {
     "slug": "media-upload-test-article",
     "title": "Media Upload Test Article",
     "summary": "Testing image and PDF uploads in my blog publishing system, including image alignment, sizing, captions, and document attachments.",
