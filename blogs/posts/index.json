@@ -5,7 +5,23 @@
     "summary": "A practical, beginner-friendly way to investigate connectivity problems instead of guessing at the cause.",
     "date": "2026-12-07",
     "readingTime": "4 min read",
-    "tags": ["Networking", "Troubleshooting", "Learning"],
+    "tags": [
+      "Networking",
+      "Troubleshooting",
+      "Learning"
+    ],
     "file": "posts/understanding-network-troubleshooting.md"
+  },
+  {
+    "slug": "my-first-blog-post",
+    "title": "My First Blog Post",
+    "summary": "Testing my new blog publishing system.",
+    "date": "2026-12-08",
+    "readingTime": "1 min read",
+    "tags": [
+      "Testing",
+      "Networking"
+    ],
+    "file": "posts/my-first-blog-post.md"
   }
 ]
