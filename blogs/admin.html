@@ -10,25 +10,26 @@
   <link rel="stylesheet" href="admin.css">
 </head>
 <body class="admin-body">
-  <main class="admin-workspace"><aside class="admin-sidebar"><a class="admin-brand" href="../index.html"><span class="admin-brand-mark">AA</span><span><strong>AUTHOR STUDIO</strong><small>Blog management</small></span></a><p class="sidebar-label">WORKSPACE</p><nav class="admin-nav" aria-label="Admin sections"><a href="#overview" class="active"><span>⌂</span> Overview</a><a href="#editor"><span>＋</span> Write article</a><a href="#published"><span>▤</span> Published posts</a><a href="#drafts"><span>◷</span> Saved drafts</a><a href="#messages"><span>✉</span> Contact messages</a></nav><div class="sidebar-bottom"><a href="index.html">← View blog page</a><span>Private author area</span></div></aside><section class="admin-main"><header class="admin-topbar"><div><p class="eyebrow">AUTHOR WORKSPACE</p><h1>Blog dashboard</h1></div><div class="admin-top-actions"><a href="index.html" target="_blank" rel="noopener">View public blog ↗</a><span class="admin-live-label">REDESIGN BRANCH</span></div></header><section class="admin-card">
+  <main class="admin-workspace"><aside class="admin-sidebar"><a class="admin-brand" href="../index.html"><span class="admin-brand-mark">AA</span><span><strong>AUTHOR STUDIO</strong><small>Blog management</small></span></a><p class="sidebar-label">WORKSPACE</p><nav class="admin-nav" aria-label="Admin sections"><a href="#overview" class="active" data-nav-view="overview"><span>⌂</span> Overview</a><a href="#editor" data-nav-view="editor"><span>＋</span> Write article</a><a href="#published" data-nav-view="published"><span>▤</span> Published posts</a><a href="#drafts" data-nav-view="drafts"><span>◷</span> Saved drafts</a><a href="#messages" data-nav-view="messages"><span>✉</span> Inbox</a></nav><div class="sidebar-bottom"><a href="index.html">← View blog page</a><span>Private author area</span></div></aside><section class="admin-main"><header class="admin-topbar"><div><p class="eyebrow">AUTHOR WORKSPACE</p><h1>Blog dashboard</h1></div><div class="admin-top-actions"><a href="index.html" target="_blank" rel="noopener">View public blog ↗</a><span class="admin-live-label">REDESIGN BRANCH</span></div></header><section class="admin-card">
       <div id="overview" class="admin-overview"><p class="admin-lead">Manage your writing, published articles, drafts and reader messages from one place.</p></div>
       <div id="loginPanel">
         <button class="button button-primary" id="loginButton" type="button">Continue with GitHub</button>
       </div>
       <div id="dashboard" hidden>
-        <div class="admin-user" id="adminUser"></div>
-        <section id="messages" class="management-panel contact-inbox-panel">
-          <div class="inbox-heading"><div><h2>Contact messages</h2><p>Messages submitted through the portfolio contact form.</p></div><button class="inbox-refresh" id="refreshMessagesButton" type="button">Refresh inbox</button></div>
-          <div id="contactMessagesList" class="managed-list"><p>Loading messages…</p></div>
+        <section class="admin-view is-active" id="view-overview" data-page="overview">
+          <div class="admin-user" id="adminUser"></div>
+          <div class="view-heading"><p class="eyebrow">YOUR WORKSPACE</p><h2>Welcome back</h2><p>Choose a section from the sidebar to manage your blog.</p></div>
+          <div class="overview-tiles">
+            <button type="button" data-open-view="editor"><span>＋</span><strong>Write an article</strong><small>Create and publish a new post</small></button>
+            <button type="button" data-open-view="published"><span>▤</span><strong>Published posts</strong><small>Review and edit your articles</small></button>
+            <button type="button" data-open-view="drafts"><span>◷</span><strong>Saved drafts</strong><small>Continue unfinished writing</small></button>
+            <button type="button" data-open-view="messages"><span>✉</span><strong>Contact inbox</strong><small>Read messages from visitors</small></button>
+          </div>
+          <div class="overview-note"><strong>Publishing safely</strong><p>Changes made here are saved to the <code>redesign</code> branch. Your live website remains unchanged.</p></div>
         </section>
-        <section class="management-panel">
-          <div id="published" class="admin-section-anchor"></div><h2>Published posts</h2>
-          <p>Open a published article to edit it, or delete it from the redesign branch.</p>
-          <div id="publishedList" class="managed-list"><p>Loading published articles…</p></div>
-          <div id="drafts" class="admin-section-anchor"></div><h2>Saved drafts</h2>
-          <div id="draftList" class="managed-list"><p>Loading drafts…</p></div>
-        </section>
-        <form id="postForm"><div id="editor" class="admin-section-anchor"></div><div class="editor-heading"><div><p class="eyebrow">CONTENT STUDIO</p><h2>Write your article</h2><p>Shape your ideas, format your content and preview before publishing.</p></div><span class="editor-status">EDITOR</span></div>
+        <section class="admin-view" id="view-editor" data-page="editor">
+          <div class="view-heading"><p class="eyebrow">CONTENT STUDIO</p><h2>Write an article</h2><p>Create a new post or edit an existing article.</p></div>
+                  <form id="postForm"><div id="editor" class="admin-section-anchor"></div><div class="editor-heading"><div><p class="eyebrow">CONTENT STUDIO</p><h2>Write your article</h2><p>Shape your ideas, format your content and preview before publishing.</p></div><span class="editor-status">EDITOR</span></div>
           <label for="postTitle">Article title</label>
           <input id="postTitle" name="title" maxlength="120" required placeholder="e.g. Understanding VLANs">
           <label for="postSummary">Short summary</label>
@@ -56,7 +57,23 @@
             <button class="button button-secondary" id="cancelEditButton" type="button">Clear editor</button>
             <button class="button button-secondary" id="logoutButton" type="button">Sign out</button>
           </div>
-        </form>
+       
+        </section>
+        <section class="admin-view" id="view-published" data-page="published">
+          <div class="view-heading"><p class="eyebrow">YOUR CONTENT</p><h2>Published posts</h2><p>Review, edit or remove articles from the redesign branch.</p></div>
+          <section class="management-panel"><div id="publishedList" class="managed-list"><p>Loading published articles…</p></div></section>
+        </section>
+        <section class="admin-view" id="view-drafts" data-page="drafts">
+          <div class="view-heading"><p class="eyebrow">IN PROGRESS</p><h2>Saved drafts</h2><p>Continue working on articles that are not published yet.</p></div>
+          <section class="management-panel"><div id="draftList" class="managed-list"><p>Loading drafts…</p></div></section>
+        </section>
+        <section class="admin-view" id="view-messages" data-page="messages">
+          <div class="view-heading"><p class="eyebrow">READER COMMUNICATION</p><h2>Contact inbox</h2><p>Messages sent through the contact form on your portfolio website.</p></div>
+          <section class="management-panel contact-inbox-panel">
+            <div class="inbox-heading"><div><h3>All messages</h3><p>Read, manage and reply to visitors.</p></div><button class="inbox-refresh" id="refreshMessagesButton" type="button">Refresh inbox</button></div>
+            <div id="contactMessagesList" class="managed-list"><p>Loading messages…</p></div>
+          </section>
+        </section>
       </div>
       <p class="admin-status" id="adminStatus" role="status" aria-live="polite"></p>
       <p class="admin-footnote">Publishing, editing and deleting currently affect only the <code>redesign</code> branch. Your live website on <code>main</code> is unchanged.</p>
