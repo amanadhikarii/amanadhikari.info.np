@@ -101,3 +101,14 @@
 .article-content img[data-align="center"],.article-content img:not([data-align]){float:none;display:block;margin:1.4rem auto}
 
 @media(max-width:680px){.article-layout{width:calc(100% - 30px);padding:32px 0 54px}.article-content{font-size:1rem;line-height:1.8}.article-content img[data-align="left"],.article-content img[data-align="right"]{float:none;display:block;width:auto!important;max-width:100%;margin:1.2rem auto}}
+
+/* True text wrapping for floated images saved from the editor */
+.article-content p:has(> img[style*="float: left"]),
+.article-content p:has(> img[style*="float: right"]){display:contents}
+.article-content img[style*="float: left"]{float:left!important;display:block;margin:.25rem 1.35rem .8rem 0!important}
+.article-content img[style*="float: right"]{float:right!important;display:block;margin:.25rem 0 .8rem 1.35rem!important}
+.article-content img[style*="float: none"]{float:none!important;display:block;margin:1.4rem auto!important}
+@media(max-width:680px){
+ .article-content img[style*="float: left"],.article-content img[style*="float: right"]{float:none!important;display:block;max-width:100%;margin:1.2rem auto!important}
+ .article-content p:has(> img[style*="float: left"]),.article-content p:has(> img[style*="float: right"]){display:block}
+}
