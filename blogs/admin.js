@@ -5,7 +5,7 @@ function showStatus(m,t=""){statusBox.textContent=m;statusBox.className="admin-s
 async function api(path,options={}){const response=await fetch(API_BASE+path,{credentials:"include",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Request failed.");return data;}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function payload(){return{title:document.getElementById("postTitle").value.trim(),summary:document.getElementById("postSummary").value.trim(),tags:document.getElementById("postTags").value.split(",").map(x=>x.trim()).filter(Boolean),markdown:document.getElementById("postMarkdown").value.trim()};}
-function fillEditor(data,kind,slug){document.getElementById("postTitle").value=data.title||"";document.getElementById("postSummary").value=data.summary||"";document.getElementById("postTags").value=(data.tags||[]).join(", ");document.getElementById("postMarkdown").value=data.markdown||"";editingPostSlug=kind==="post"?slug:"";editingDraftSlug=kind==="draft"?slug:"";document.getElementById("publishButton").textContent=editingPostSlug?"Save article changes":"Publish to redesign branch";document.getElementById("saveDraftButton").textContent=editingDraftSlug?"Update saved draft":"Save as draft";form.scrollIntoView({behavior:"smooth",block:"start"});}
+function fillEditor(data,kind,slug){document.getElementById("postTitle").value=data.title||"";document.getElementById("postSummary").value=data.summary||"";document.getElementById("postTags").value=(data.tags||[]).join(", ");document.getElementById("postMarkdown").value=data.markdown||"";editingPostSlug=kind==="post"?slug:"";editingDraftSlug=kind==="draft"?slug:"";document.getElementById("publishButton").textContent=editingPostSlug?"Save article changes":"Publish to redesign branch";document.getElementById("saveDraftButton").textContent=editingDraftSlug?"Update saved draft":"Save as draft";showAdminView("editor");}
 async function loadContactMessages(){
   const list=document.getElementById("contactMessagesList");
   if(!list)return;
@@ -54,3 +54,18 @@ document.querySelectorAll("[data-format]").forEach(button=>button.addEventListen
 articleEditor?.addEventListener("input",updateArticlePreview);
 document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{const preview=button.dataset.view==="preview";articleEditor.hidden=preview;articlePreview.hidden=!preview;document.querySelectorAll("[data-view]").forEach(item=>item.classList.toggle("active",item===button));if(preview)updateArticlePreview();}));
 document.querySelectorAll(".admin-nav a").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".admin-nav a").forEach(item=>item.classList.toggle("active",item===link));}));
+
+/* Sidebar navigation: show one workspace page at a time */
+function showAdminView(name){
+  document.querySelectorAll(".admin-view").forEach(view=>view.classList.toggle("is-active",view.dataset.page===name));
+  document.querySelectorAll("[data-nav-view]").forEach(link=>link.classList.toggle("active",link.dataset.navView===name));
+  const titles={overview:"Blog dashboard",editor:"Write article",published:"Published posts",drafts:"Saved drafts",messages:"Contact inbox"};
+  const heading=document.querySelector(".admin-topbar h1");if(heading)heading.textContent=titles[name]||"Blog dashboard";
+  history.replaceState(null,"","#"+name);
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(name==="messages")loadContactMessages();
+}
+document.querySelectorAll("[data-nav-view]").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();showAdminView(link.dataset.navView);}));
+document.querySelectorAll("[data-open-view]").forEach(button=>button.addEventListener("click",()=>showAdminView(button.dataset.openView)));
+const initialView=location.hash.replace("#","");
+if(["overview","editor","published","drafts","messages"].includes(initialView))showAdminView(initialView);
