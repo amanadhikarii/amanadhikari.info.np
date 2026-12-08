@@ -752,3 +752,65 @@ a{transition:color .2s ease}
   .contact-social-link{min-height:50px!important;padding:7px 9px!important}
   .contact-message-dialog .contact-message-form{padding:19px}
 }
+
+
+/* Match the Training & Certifications and Awards sections */
+#certifications .credentials-layout,
+#achievements .credentials-layout{
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+  align-items:start;
+  column-gap:clamp(28px,6vw,80px);
+}
+#certifications .credentials-layout > .section-heading,
+#achievements .credentials-layout > .section-heading{
+  width:100%;
+  margin:0!important;
+  text-align:left!important;
+}
+#certifications .credentials-layout > .section-heading .eyebrow,
+#achievements .credentials-layout > .section-heading .eyebrow{
+  text-align:left!important;
+}
+#certifications .credential-list,
+#achievements .credential-list{
+  width:100%;
+  margin:0;
+  border-top:1px solid var(--line);
+}
+#certifications .credential,
+#achievements .credential{
+  align-items:flex-start;
+  gap:18px;
+  padding:18px 0;
+  border-bottom:1px solid var(--line);
+}
+#certifications .credential:first-child,
+#achievements .credential:first-child{padding-top:18px}
+#certifications .credential-symbol,
+#achievements .credential-symbol{
+  flex:0 0 28px;
+  padding-top:3px;
+  text-align:left;
+}
+#certifications .credential h3,
+#achievements .credential h3{
+  margin:0 0 5px;
+  font-size:1rem;
+  line-height:1.35;
+}
+#certifications .credential p,
+#achievements .credential p{
+  margin:0;
+  line-height:1.55;
+}
+@media(max-width:680px){
+  #certifications .credentials-layout,
+  #achievements .credentials-layout{
+    grid-template-columns:1fr;
+    row-gap:20px;
+  }
+  #certifications .credentials-layout > .section-heading,
+  #achievements .credentials-layout > .section-heading{
+    text-align:left!important;
+  }
+}
