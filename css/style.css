@@ -584,3 +584,25 @@ a{transition:color .2s ease}
 #skills .pro-skill-tags span{display:inline-flex;align-items:center;padding:6px 9px;border-radius:7px;background:#f3f5fa;border:1px solid #e9edf4;color:#4e5b72;font:500 .65rem/1.2 var(--mono)}
 @media(max-width:900px){#skills .professional-skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#skills .professional-skills{grid-template-columns:1fr}#skills .pro-skill-card{padding:20px}#skills .pro-skill-card>p{min-height:0}}
+
+
+/* Center the complete Skills heading block */
+#skills .container > .skills-heading{
+  width:100%;
+  max-width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center !important;
+  margin:0 auto 34px;
+}
+#skills .container > .skills-heading .eyebrow,
+#skills .container > .skills-heading h2,
+#skills .container > .skills-heading .section-description{
+  width:100%;
+  text-align:center !important;
+  margin-left:auto;
+  margin-right:auto;
+}
+#skills .container > .skills-heading .section-description{max-width:620px}
