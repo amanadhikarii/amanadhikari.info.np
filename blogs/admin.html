@@ -43,24 +43,21 @@
             <select class="ql-color" aria-label="Text colour"></select><select class="ql-background" aria-label="Highlight colour"></select>
             <button class="ql-list" value="ordered" type="button" aria-label="Numbered list"></button><button class="ql-list" value="bullet" type="button" aria-label="Bullet list"></button>
             <select class="ql-align" aria-label="Alignment"></select><button class="ql-blockquote" type="button" aria-label="Quote"></button><button class="ql-code-block" type="button" aria-label="Code block"></button>
-            <button class="ql-link" type="button" aria-label="Insert link"></button><button id="insertImageButton" class="custom-image-button" type="button" title="Insert one or more pictures">＋ Image</button><button class="ql-clean" type="button" aria-label="Clear formatting"></button>
+            <button class="ql-link" type="button" aria-label="Insert link"></button><button id="insertImageButton" class="custom-image-button" type="button" title="Insert one or more pictures">＋ Image</button>
+            <input id="inlineImageFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden><button class="ql-clean" type="button" aria-label="Clear formatting"></button>
           </div>
           <div id="richEditor" class="word-editor" aria-label="Write your article"></div>
           <textarea id="postMarkdown" name="markdown" hidden aria-hidden="true"></textarea>
-          <p class="editor-hint">Word-style editing: click where you want a picture, then use + Image. You can select and upload multiple pictures in one go.</p>
-          <section class="media-panel" aria-labelledby="mediaHeading">
-            <h2 id="mediaHeading">Insert pictures and PDF files</h2>
-            <p>Use the Image button in the editor toolbar to insert pictures at your cursor. You can select multiple files at once.</p>
-            <label for="mediaFile">Choose image or PDF</label>
-            <input id="mediaFile" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,application/pdf">
-            <label for="mediaAlt">Image description or PDF link text</label>
-            <input id="mediaAlt" type="text" maxlength="120" placeholder="e.g. Network topology diagram">
-            <div class="media-options">
-              <div><label for="mediaAlign">Image alignment</label><select id="mediaAlign"><option value="center">Centre</option><option value="left">Left</option><option value="right">Right</option></select></div>
-              <div><label for="mediaSize">Image width</label><select id="mediaSize"><option value="medium">Medium</option><option value="small">Small</option><option value="large">Large</option><option value="full">Full width</option></select></div>
-            </div>
-            <button class="button button-secondary" id="uploadMediaButton" type="button">Upload and insert into article</button>
-            <p class="media-help">Select multiple JPG, PNG, WEBP, GIF images (up to 2 MB each) or PDFs (up to 5 MB each). Files are inserted at your current cursor position.</p>
+          <p class="editor-hint">Word-style editing: insert pictures directly from the Image button in the toolbar. Use the PDF attachments area below for downloadable documents.</p>
+          <section class="media-panel pdf-panel" aria-labelledby="mediaHeading">
+            <h2 id="mediaHeading">PDF attachments</h2>
+            <p>Upload supporting documents, reports or resources. Download links will be added automatically at the end of your article.</p>
+            <label for="mediaFile">Choose PDF files</label>
+            <input id="mediaFile" type="file" accept="application/pdf,.pdf" multiple>
+            <label for="mediaAlt">PDF download link text (optional)</label>
+            <input id="mediaAlt" type="text" maxlength="120" placeholder="e.g. Download the full research report">
+            <button class="button button-secondary" id="uploadMediaButton" type="button">Upload PDFs and add download links</button>
+            <p class="media-help">Select one or more PDF files (up to 5 MB each). They will appear in a downloadable attachments section at the bottom of the published article.</p>
           </section>
           <div class="admin-actions">
             <button class="button button-primary" id="publishButton" type="submit">Publish to redesign branch</button>
