@@ -1,0 +1,1 @@
+<p>Welcome to my blog!</p><p>This is a new beginning. I'll be sharing practical experiences, technical tutorials, networking experiments, cybersecurity insights, and lessons from my learning journey.</p>
