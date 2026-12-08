@@ -64,7 +64,7 @@ document.getElementById("uploadMediaButton").addEventListener("click", async () 
     const description = document.getElementById("mediaAlt").value.trim() || file.name;
     let snippet;
     if (isPdf) {
-      snippet = "\n\n[📄 " + description.replace(/[\[\]]/g, "") + "]( " + result.path + " )\n\n";
+      snippet = "\n\n[📄 " + description.replace(/[\[\]]/g, "") + "](" + result.path + ")\n\n";
     } else {
       const align = document.getElementById("mediaAlign").value;
       const size = document.getElementById("mediaSize").value;
