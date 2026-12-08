@@ -82,12 +82,13 @@ document.getElementById("insertImageButton").addEventListener("click",()=>mediaF
 document.getElementById("saveDraftButton").addEventListener("click",async()=>{const b=document.getElementById("saveDraftButton");b.disabled=true;b.textContent="Saving…";try{const path=editingDraftSlug?"/api/drafts/"+encodeURIComponent(editingDraftSlug):"/api/drafts",d=await api(path,{method:editingDraftSlug?"PUT":"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify(payload())});editingDraftSlug=d.draft.slug;editingPostSlug="";showStatus("Draft saved to the redesign branch.","success");await loadManagement();}catch(x){showStatus(x.message,"error");}finally{b.disabled=false;b.textContent=editingDraftSlug?"Update saved draft":"Save as draft";}});
 form.addEventListener("submit",async e=>{e.preventDefault();const b=document.getElementById("publishButton");b.disabled=true;b.textContent="Saving…";try{const path=editingPostSlug?"/api/posts/"+encodeURIComponent(editingPostSlug):"/api/posts",d=await api(path,{method:editingPostSlug?"PUT":"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify(payload())});showStatus((editingPostSlug?"Updated ":"Published ")+"“"+d.post.title+"” on the "+d.branch+" branch. The live main site is unchanged.","success");form.reset();editingPostSlug="";editingDraftSlug="";await loadManagement();}catch(x){showStatus(x.message,"error");}finally{b.disabled=false;b.textContent="Publish to redesign branch";}});
 document.getElementById("cancelEditButton").addEventListener("click",()=>{form.reset();editingPostSlug="";editingDraftSlug="";document.getElementById("publishButton").textContent="Publish to redesign branch";document.getElementById("saveDraftButton").textContent="Save as draft";showStatus("Editor cleared.");});
-document.getElementById("logoutButton").addEventListener("click",async()=>{try{await api("/api/logout",{method:"POST",headers:{"X-CSRF-Token":csrfToken},body:"{}"});csrfToken="";form.reset();showStatus("You have signed out.");await /* Word-style rich text editor. Article HTML remains compatible with the public Markdown renderer. */
+document.getElementById("logoutButton").addEventListener("click",async()=>{try{await api("/api/logout",{method:"POST",headers:{"X-CSRF-Token":csrfToken},body:"{}"});csrfToken="";form.reset();showStatus("You have signed out.");await loadSession();}catch(x){showStatus(x.message,"error");}});
+
+/* Word-style rich text editor. Article HTML remains compatible with the public Markdown renderer. */
 if(window.Quill){
   window.blogQuill=new Quill("#richEditor",{theme:"snow",modules:{toolbar:"#richToolbar"},placeholder:"Start writing your article here…"});
   window.blogQuill.on("text-change",()=>{document.getElementById("postMarkdown").value=window.blogQuill.root.innerHTML;});
 }
-loadSession();}catch(x){showStatus(x.message,"error");}});
 loadSession();
 const messagesList=document.getElementById("contactMessagesList");
 if(messagesList){
