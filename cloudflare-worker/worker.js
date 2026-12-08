@@ -98,6 +98,26 @@ async function handle(request, env) {
     return json({ ok: true, message: "Your message has been received." }, 201, headers);
   }
 
+  if (path.startsWith("/api/views/") && (request.method === "GET" || request.method === "POST")) {
+    const slug = decodeURIComponent(path.slice("/api/views/".length));
+    if (!/^[a-z0-9-]{1,70}$/.test(slug)) return json({ error: "Invalid article identifier." }, 400, headers);
+    const countKey = "blog-views:" + slug;
+    if (request.method === "POST") {
+      let body; try { body = await request.json(); } catch { return json({ error: "Invalid view request." }, 400, headers); }
+      const visitorId = String(body.visitorId || "");
+      if (visitorId.length < 20 || visitorId.length > 160) return json({ error: "Invalid visitor identifier." }, 400, headers);
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(visitorId));
+      const visitorHash = [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
+      const visitorKey = "blog-viewer:" + slug + ":" + visitorHash;
+      if (!(await env.BLOG_SESSIONS.get(visitorKey))) {
+        const views = Number(await env.BLOG_SESSIONS.get(countKey) || 0) + 1;
+        await env.BLOG_SESSIONS.put(visitorKey, "1", { expirationTtl: 86400 });
+        await env.BLOG_SESSIONS.put(countKey, String(views));
+      }
+    }
+    return json({ slug, views: Number(await env.BLOG_SESSIONS.get(countKey) || 0) }, 200, headers);
+  }
+
   if (path === "/health" && request.method === "GET") return json({ ok: true, service: "aman-blog-admin-api" });
 
   if (path === "/auth/login" && request.method === "GET") {
@@ -406,7 +426,8 @@ async function handle(request, env) {
     let posts;
     try { posts = JSON.parse(decodeBase64Utf8(manifestFile.content)); } catch { return json({ error: "Article file was saved, but the article list JSON could not be parsed." }, 502, headers); }
     const wordCount = markdown.split(/\s+/).filter(Boolean).length;
-    const post = { slug, title, summary, date: new Date().toISOString().slice(0, 10), readingTime: `${Math.max(1, Math.ceil(wordCount / 200))} min read`, tags, file: `posts/${slug}.md` };
+    const publishedAt = new Date().toISOString();
+    const post = { slug, title, summary, date: publishedAt.slice(0, 10), publishedAt, readingTime: `${Math.max(1, Math.ceil(wordCount / 200))} min read`, tags, file: `posts/${slug}.md` };
     posts.push(post);
     const updateResponse = await githubFetch(`/repos/${owner}/${repo}/contents/${manifestPath}`, token, {
       method: "PUT",
