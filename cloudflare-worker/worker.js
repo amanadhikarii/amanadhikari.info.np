@@ -142,6 +142,95 @@ async function handle(request, env) {
     catch { return json({ error: "The article list file is not valid JSON." }, 502, headers); }
   }
 
+
+  // Draft listing and creation. Drafts are stored separately from published posts.
+  if (path === "/api/drafts" && request.method === "GET") {
+    const session = await getSession(request, env);
+    if (!session) return json({ error: "Please sign in again." }, 401, headers);
+    const owner = env.GITHUB_REPO_OWNER, repo = env.GITHUB_REPO_NAME, branch = env.GITHUB_BRANCH || "redesign";
+    const response = await githubFetch(`/repos/${owner}/${repo}/contents/blogs/drafts/index.json?ref=${encodeURIComponent(branch)}`, session.token);
+    if (response.status === 404) return json({ drafts: [], branch }, 200, headers);
+    const data = await response.json();
+    if (!response.ok) return json({ error: "Could not load drafts." }, 502, headers);
+    try { return json({ drafts: JSON.parse(decodeBase64Utf8(data.content)), branch }, 200, headers); }
+    catch { return json({ error: "Draft index is invalid JSON." }, 502, headers); }
+  }
+
+  if (path === "/api/drafts" && request.method === "POST") {
+    const session = await getSession(request, env);
+    if (!session) return json({ error: "Please sign in again." }, 401, headers);
+    if (request.headers.get("X-CSRF-Token") !== session.csrf) return json({ error: "Invalid request token." }, 403, headers);
+    let body; try { body = await request.json(); } catch { return json({ error: "Invalid JSON request." }, 400, headers); }
+    const title = String(body.title || "").trim(), summary = String(body.summary || "").trim(), markdown = String(body.markdown || "").trim();
+    const tags = Array.isArray(body.tags) ? body.tags.map(x => String(x).trim()).filter(Boolean).slice(0,8) : [];
+    if (title.length < 4 || title.length > 120 || summary.length < 20 || summary.length > 300 || markdown.length < 50 || markdown.length > 50000) return json({ error: "Check the title (4–120 chars), summary (20–300 chars), and article (50–50,000 chars)." }, 400, headers);
+    const slug = slugify(title), owner = env.GITHUB_REPO_OWNER, repo = env.GITHUB_REPO_NAME, branch = env.GITHUB_BRANCH || "redesign";
+    if (!slug) return json({ error: "Use a title containing letters or numbers." }, 400, headers);
+    const filePath = `blogs/drafts/${slug}.md`;
+    const existing = await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}`, session.token);
+    if (existing.status !== 404) return json({ error: "A draft with this title already exists." }, 409, headers);
+    const saved = await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`, session.token, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({message:`Save draft: ${title}`,content:base64Utf8(markdown+"\\n"),branch}) });
+    if (!saved.ok) return json({ error: "Could not save draft content." }, 502, headers);
+    const indexPath="blogs/drafts/index.json";
+    const idx=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}?ref=${encodeURIComponent(branch)}`,session.token);
+    let drafts=[], sha;
+    if (idx.ok) { const d=await idx.json(); sha=d.sha; try{drafts=JSON.parse(decodeBase64Utf8(d.content));}catch{return json({error:"Draft index is invalid JSON."},502,headers);} }
+    else if (idx.status!==404) return json({error:"Could not read draft index."},502,headers);
+    const draft={slug,title,summary,tags,file:`drafts/${slug}.md`,updatedAt:new Date().toISOString()};
+    drafts=drafts.filter(x=>x.slug!==slug); drafts.unshift(draft);
+    const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,session.token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Update draft index: ${title}`,content:base64Utf8(JSON.stringify(drafts,null,2)+"\\n"),...(sha?{sha}:{}),branch})});
+    if(!update.ok)return json({error:"Draft content saved, but draft index update failed."},502,headers);
+    return json({ok:true,draft,branch},201,headers);
+  }
+
+  if (path.startsWith("/api/posts/") && request.method === "PUT") {
+    const session=await getSession(request,env);
+    if(!session)return json({error:"Please sign in again."},401,headers);
+    if(request.headers.get("X-CSRF-Token")!==session.csrf)return json({error:"Invalid request token."},403,headers);
+    const slug=decodeURIComponent(path.slice("/api/posts/".length));
+    if(!/^[a-z0-9-]{1,70}$/.test(slug))return json({error:"Invalid article identifier."},400,headers);
+    let body;try{body=await request.json();}catch{return json({error:"Invalid JSON request."},400,headers);}
+    const title=String(body.title||"").trim(),summary=String(body.summary||"").trim(),markdown=String(body.markdown||"").trim();
+    const tags=Array.isArray(body.tags)?body.tags.map(x=>String(x).trim()).filter(Boolean).slice(0,8):[];
+    if(title.length<4||title.length>120||summary.length<20||summary.length>300||markdown.length<50||markdown.length>50000)return json({error:"Check the title (4–120 chars), summary (20–300 chars), and article (50–50,000 chars)."},400,headers);
+    const owner=env.GITHUB_REPO_OWNER,repo=env.GITHUB_REPO_NAME,branch=env.GITHUB_BRANCH||"redesign",token=session.token;
+    const indexPath="blogs/posts/index.json", idx=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}?ref=${encodeURIComponent(branch)}`,token);
+    if(!idx.ok)return json({error:"Could not load published article index."},502,headers);
+    const indexFile=await idx.json();let posts;try{posts=JSON.parse(decodeBase64Utf8(indexFile.content));}catch{return json({error:"Published article index is invalid."},502,headers);}
+    const post=posts.find(x=>x.slug===slug);if(!post)return json({error:"Article not found."},404,headers);
+    const filePath=`blogs/${post.file}`, old=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}`,token);
+    if(!old.ok)return json({error:"Could not read article file."},502,headers);
+    const oldFile=await old.json();
+    const saved=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Edit blog: ${title}`,content:base64Utf8(markdown+"\\n"),sha:oldFile.sha,branch})});
+    if(!saved.ok)return json({error:"Could not update article content."},502,headers);
+    Object.assign(post,{title,summary,tags,readingTime:`${Math.max(1,Math.ceil(markdown.split(/\\s+/).filter(Boolean).length/200))} min read`});
+    const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Update blog index: ${title}`,content:base64Utf8(JSON.stringify(posts,null,2)+"\\n"),sha:indexFile.sha,branch})});
+    if(!update.ok)return json({error:"Article content saved, but its index update failed."},502,headers);
+    return json({ok:true,post,branch},200,headers);
+  }
+
+  if (path.startsWith("/api/posts/") && request.method === "DELETE") {
+    const session=await getSession(request,env);
+    if(!session)return json({error:"Please sign in again."},401,headers);
+    if(request.headers.get("X-CSRF-Token")!==session.csrf)return json({error:"Invalid request token."},403,headers);
+    const slug=decodeURIComponent(path.slice("/api/posts/".length));
+    if(!/^[a-z0-9-]{1,70}$/.test(slug))return json({error:"Invalid article identifier."},400,headers);
+    const owner=env.GITHUB_REPO_OWNER,repo=env.GITHUB_REPO_NAME,branch=env.GITHUB_BRANCH||"redesign",token=session.token,indexPath="blogs/posts/index.json";
+    const idx=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}?ref=${encodeURIComponent(branch)}`,token);
+    if(!idx.ok)return json({error:"Could not load article index."},502,headers);
+    const indexFile=await idx.json();let posts;try{posts=JSON.parse(decodeBase64Utf8(indexFile.content));}catch{return json({error:"Article index is invalid."},502,headers);}
+    const post=posts.find(x=>x.slug===slug);if(!post)return json({error:"Article not found."},404,headers);
+    const filePath=`blogs/${post.file}`, file=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}`,token);
+    if(!file.ok)return json({error:"Could not locate article file."},502,headers);
+    const fileData=await file.json();
+    const removed=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`,token,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Delete blog: ${post.title}`,sha:fileData.sha,branch})});
+    if(!removed.ok)return json({error:"Could not delete article file."},502,headers);
+    const remaining=posts.filter(x=>x.slug!==slug);
+    const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Remove blog from index: ${post.title}`,content:base64Utf8(JSON.stringify(remaining,null,2)+"\\n"),sha:indexFile.sha,branch})});
+    if(!update.ok)return json({error:"Article file deleted, but index update failed. Check GitHub before retrying."},502,headers);
+    return json({ok:true,slug,branch},200,headers);
+  }
+
   if (path === "/api/upload" && request.method === "POST") {
     const session = await getSession(request, env);
     if (!session) return json({ error: "Please sign in again." }, 401, headers);
