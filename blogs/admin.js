@@ -114,27 +114,11 @@ document.getElementById("logoutButton").addEventListener("click",async()=>{try{a
 
 /* Word-style rich text editor. Article HTML remains compatible with the public Markdown renderer. */
 if(window.Quill){
-  const BaseImage=Quill.import("formats/image");
-  class StyledArticleImage extends BaseImage{
-    static formats(node){
-      const formats=super.formats(node)||{};
-      if(node.style.width)formats.width=node.style.width;
-      if(node.dataset.align)formats.align=node.dataset.align;
-      return formats;
-    }
-    format(name,value){
-      if(name==="width"){if(value)this.domNode.style.width=value;else this.domNode.style.removeProperty("width");}
-      else if(name==="align"){
-        this.domNode.dataset.align=value||"center";
-        this.domNode.style.float=value==="left"||value==="right"?value:"none";
-        this.domNode.style.display="block";
-        this.domNode.style.margin=value==="left"?"1rem auto 1rem 0":value==="right"?"1rem 0 1rem auto":"1.4rem auto";
-        this.domNode.style.maxWidth="100%";
-      }else super.format(name,value);
-    }
-  }
-  StyledArticleImage.blotName="image";
-  Quill.register(StyledArticleImage,true);
+  const Parchment=Quill.import("parchment");
+  const ImageWidth=new Parchment.StyleAttributor("width","width",{scope:Parchment.Scope.INLINE,whitelist:["25%","40%","60%","80%","100%"]});
+  const ImageAlign=new Parchment.Attributor("align","data-align",{scope:Parchment.Scope.INLINE,whitelist:["left","center","right"]});
+  Quill.register(ImageWidth,true);
+  Quill.register(ImageAlign,true);
   window.blogQuill=new Quill("#richEditor",{theme:"snow",modules:{toolbar:"#richToolbar"},placeholder:"Start writing your article here…"});
   const quill=window.blogQuill;
   let selectedImage=null;
