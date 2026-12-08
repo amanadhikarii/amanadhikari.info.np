@@ -28,7 +28,7 @@ function allowedOrigin(request, env) {
   return allowed.includes(origin) ? origin : "";
 }
 function corsHeaders(origin) {
-  return origin ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "Content-Type, X-CSRF-Token", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin" } : {};
+  return origin ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "Content-Type, X-CSRF-Token", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Vary": "Origin" } : {};
 }
 function base64Utf8(value) {
   const bytes = new TextEncoder().encode(value);
