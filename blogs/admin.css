@@ -11,6 +11,6 @@
 .managed-item strong{overflow-wrap:anywhere}
 .managed-item small{color:var(--muted);font-size:.78rem}
 .managed-actions{display:flex;gap:7px;flex-wrap:wrap}
-.managed-actions button{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:600 .8rem inherit;cursor:pointer}
+.managed-actions button{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
 .managed-actions button.danger{color:#b42318;border-color:#f0c5c2}
 @media(max-width:560px){.managed-item{align-items:flex-start;flex-direction:column}.managed-actions{width:100%}.managed-actions button{flex:1}}
