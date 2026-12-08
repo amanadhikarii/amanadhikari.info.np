@@ -847,3 +847,48 @@ a{transition:color .2s ease}
   #certifications .credentials-layout > .section-heading,
   #achievements .credentials-layout > .section-heading{text-align:center!important}
 }
+
+
+/* Subtle networking and cybersecurity line-art watermarks */
+#certifications,#achievements,#contact .contact-details{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+#certifications::before,#achievements::after,#contact .contact-details::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:contain;
+}
+#certifications::before{
+  width:clamp(190px,25vw,340px);
+  height:clamp(190px,25vw,340px);
+  top:50%;left:-42px;transform:translateY(-50%);
+  opacity:.095;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320' fill='none' stroke='%235d78b7' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='160' cy='160' r='112'/%3E%3Cellipse cx='160' cy='160' rx='48' ry='112'/%3E%3Cpath d='M52 160h216M72 105c52 28 124 28 176 0M72 215c52-28 124-28 176 0M160 48v224'/%3E%3Cpath d='M34 65l44 20 38-40 48 26 54-28 54 40M25 250l48-22 35 35 54-20 45 25 78-32'/%3E%3Ccircle cx='34' cy='65' r='8' fill='%235d78b7'/%3E%3Ccircle cx='116' cy='45' r='8' fill='%235d78b7'/%3E%3Ccircle cx='218' cy='43' r='8' fill='%235d78b7'/%3E%3Ccircle cx='272' cy='83' r='8' fill='%235d78b7'/%3E%3Ccircle cx='25' cy='250' r='8' fill='%235d78b7'/%3E%3Ccircle cx='108' cy='263' r='8' fill='%235d78b7'/%3E%3Ccircle cx='207' cy='268' r='8' fill='%235d78b7'/%3E%3Ccircle cx='285' cy='236' r='8' fill='%235d78b7'/%3E%3C/svg%3E");
+}
+#achievements::after{
+  width:clamp(180px,23vw,300px);
+  height:clamp(180px,23vw,300px);
+  right:-28px;top:50%;transform:translateY(-50%);
+  opacity:.09;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 320' fill='none' stroke='%235d78b7' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M140 18 244 58v84c0 76-44 124-104 160C80 266 36 218 36 142V58L140 18Z'/%3E%3Crect x='96' y='137' width='88' height='68' rx='12'/%3E%3Cpath d='M113 137v-22a27 27 0 0 1 54 0v22M140 164v18'/%3E%3Ccircle cx='140' cy='164' r='6' fill='%235d78b7'/%3E%3Cpath d='M36 90H8m28 40H0m244-40h28m-28 40h36M58 58 34 34m188 24 24-24M70 245l-28 28m168-28 28 28'/%3E%3Ccircle cx='8' cy='90' r='5' fill='%235d78b7'/%3E%3Ccircle cx='0' cy='130' r='5' fill='%235d78b7'/%3E%3Ccircle cx='272' cy='90' r='5' fill='%235d78b7'/%3E%3Ccircle cx='280' cy='130' r='5' fill='%235d78b7'/%3E%3C/svg%3E");
+}
+#contact .contact-details::before{
+  width:clamp(150px,18vw,230px);
+  height:clamp(170px,20vw,250px);
+  left:-22px;bottom:-24px;
+  opacity:.075;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 260' fill='none' stroke='%235d78b7' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='55' y='25' width='130' height='210' rx='12'/%3E%3Cpath d='M55 90h130M55 155h130'/%3E%3Crect x='76' y='48' width='88' height='24' rx='5'/%3E%3Crect x='76' y='113' width='88' height='24' rx='5'/%3E%3Crect x='76' y='178' width='88' height='24' rx='5'/%3E%3Ccircle cx='92' cy='60' r='4' fill='%235d78b7'/%3E%3Ccircle cx='92' cy='125' r='4' fill='%235d78b7'/%3E%3Ccircle cx='92' cy='190' r='4' fill='%235d78b7'/%3E%3Cpath d='M15 75h25m-25 55h25m-25 55h25m160-110h25m-25 55h25m-25 55h25'/%3E%3C/svg%3E");
+}
+#certifications>.container,#achievements>.container,
+#contact .contact-details>*{position:relative;z-index:1}
+@media(max-width:680px){
+  #certifications::before{left:-65px;opacity:.065}
+  #achievements::after{right:-65px;opacity:.06}
+  #contact .contact-details::before{left:-55px;opacity:.055}
+}
