@@ -19,13 +19,11 @@
         <section class="admin-view is-active" id="view-overview" data-page="overview">
           <div class="admin-user" id="adminUser"></div>
           <div class="view-heading"><p class="eyebrow">YOUR WORKSPACE</p><h2>Welcome back</h2><p>Choose a section from the sidebar to manage your blog.</p></div>
-          <div class="overview-tiles">
-            <button type="button" data-open-view="editor"><span>＋</span><strong>Write an article</strong><small>Create and publish a new post</small></button>
-            <button type="button" data-open-view="published"><span>▤</span><strong>Published posts</strong><small>Review and edit your articles</small></button>
-            <button type="button" data-open-view="drafts"><span>◷</span><strong>Saved drafts</strong><small>Continue unfinished writing</small></button>
-            <button type="button" data-open-view="messages"><span>✉</span><strong>Contact inbox</strong><small>Read messages from visitors</small></button>
+          <div class="overview-stats" aria-label="Blog and inbox summary">
+            <article class="overview-stat"><span class="overview-stat-icon">▤</span><div><p>Published articles</p><strong id="overviewPostCount">—</strong><small id="overviewPostUpdate">Loading blog activity…</small></div></article>
+            <article class="overview-stat"><span class="overview-stat-icon">✉</span><div><p>Visitor messages</p><strong id="overviewMessageCount">—</strong><small id="overviewMessageUpdate">Loading inbox activity…</small></div></article>
           </div>
-          <div class="overview-note"><strong>Publishing safely</strong><p>Changes made here are saved to the <code>redesign</code> branch. Your live website remains unchanged.</p></div>
+          <p class="overview-footnote">Overview statistics update when the dashboard refreshes. Your live website remains unchanged while you work on the <code>redesign</code> branch.</p>
         </section>
         <section class="admin-view" id="view-editor" data-page="editor">
           <div class="view-heading"><p class="eyebrow">CONTENT STUDIO</p><h2>Write an article</h2><p>Create a new post or edit an existing article.</p></div>
