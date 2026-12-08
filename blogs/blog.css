@@ -53,3 +53,13 @@
 .blog-hero h1{max-width:760px}
 .blog-hero .blog-intro{margin:20px 0 24px}
 .blog-meta-line{gap:10px}
+
+
+/* Abstract network globe in the blog hero */
+.blog-hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);align-items:center;gap:28px}
+.blog-hero-copy{position:relative;z-index:1}
+.blog-hero-art{position:relative;display:flex;align-items:center;justify-content:center;min-width:0}
+.blog-hero-art svg{display:block;width:100%;max-width:440px;height:auto;overflow:visible}
+.blog-hero-art .art-caption{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#777eaa;font:500 .58rem var(--mono);letter-spacing:.13em}
+@media(max-width:760px){.blog-hero-grid{grid-template-columns:1fr;gap:18px}.blog-hero-art{max-width:360px;width:100%;margin:-4px auto 0}.blog-hero-art svg{max-height:250px}.blog-hero-art .art-caption{font-size:.52rem;bottom:-2px}}
+@media(max-width:420px){.blog-hero-art{max-width:300px}.blog-hero-art svg{max-height:215px}}
