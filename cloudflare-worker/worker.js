@@ -182,10 +182,10 @@ async function handle(request, env) {
     const indexFile=await idx.json();let drafts;try{drafts=JSON.parse(decodeBase64Utf8(indexFile.content));}catch{return json({error:"Draft index is invalid."},502,headers);}
     const draft=drafts.find(x=>x.slug===slug);if(!draft)return json({error:"Draft not found."},404,headers);
     const filePath=`blogs/${draft.file}`,old=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}`,token);if(!old.ok)return json({error:"Could not read draft file."},502,headers);
-    const oldFile=await old.json(),saved=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Update draft: ${title}`,content:base64Utf8(markdown+"\\n"),sha:oldFile.sha,branch})});
+    const oldFile=await old.json(),saved=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Update draft: ${title}`,content:base64Utf8(markdown+"\n"),sha:oldFile.sha,branch})});
     if(!saved.ok)return json({error:"Could not update draft content."},502,headers);
     Object.assign(draft,{title,summary,tags,updatedAt:new Date().toISOString()});
-    const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Update draft index: ${title}`,content:base64Utf8(JSON.stringify(drafts,null,2)+"\\n"),sha:indexFile.sha,branch})});
+    const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Update draft index: ${title}`,content:base64Utf8(JSON.stringify(drafts,null,2)+"\n"),sha:indexFile.sha,branch})});
     if(!update.ok)return json({error:"Draft saved, but index update failed."},502,headers);
     return json({ok:true,draft,branch},200,headers);
   }
@@ -203,7 +203,7 @@ async function handle(request, env) {
     const filePath = `blogs/drafts/${slug}.md`;
     const existing = await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}`, session.token);
     if (existing.status !== 404) return json({ error: "A draft with this title already exists." }, 409, headers);
-    const saved = await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`, session.token, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({message:`Save draft: ${title}`,content:base64Utf8(markdown+"\\n"),branch}) });
+    const saved = await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`, session.token, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({message:`Save draft: ${title}`,content:base64Utf8(markdown+"\n"),branch}) });
     if (!saved.ok) return json({ error: "Could not save draft content." }, 502, headers);
     const indexPath="blogs/drafts/index.json";
     const idx=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}?ref=${encodeURIComponent(branch)}`,session.token);
@@ -212,7 +212,7 @@ async function handle(request, env) {
     else if (idx.status!==404) return json({error:"Could not read draft index."},502,headers);
     const draft={slug,title,summary,tags,file:`drafts/${slug}.md`,updatedAt:new Date().toISOString()};
     drafts=drafts.filter(x=>x.slug!==slug); drafts.unshift(draft);
-    const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,session.token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Update draft index: ${title}`,content:base64Utf8(JSON.stringify(drafts,null,2)+"\\n"),...(sha?{sha}:{}),branch})});
+    const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,session.token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Update draft index: ${title}`,content:base64Utf8(JSON.stringify(drafts,null,2)+"\n"),...(sha?{sha}:{}),branch})});
     if(!update.ok)return json({error:"Draft content saved, but draft index update failed."},502,headers);
     return json({ok:true,draft,branch},201,headers);
   }
@@ -247,10 +247,10 @@ async function handle(request, env) {
     const filePath=`blogs/${post.file}`, old=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}`,token);
     if(!old.ok)return json({error:"Could not read article file."},502,headers);
     const oldFile=await old.json();
-    const saved=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Edit blog: ${title}`,content:base64Utf8(markdown+"\\n"),sha:oldFile.sha,branch})});
+    const saved=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Edit blog: ${title}`,content:base64Utf8(markdown+"\n"),sha:oldFile.sha,branch})});
     if(!saved.ok)return json({error:"Could not update article content."},502,headers);
     Object.assign(post,{title,summary,tags,readingTime:`${Math.max(1,Math.ceil(markdown.split(/\\s+/).filter(Boolean).length/200))} min read`});
-    const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Update blog index: ${title}`,content:base64Utf8(JSON.stringify(posts,null,2)+"\\n"),sha:indexFile.sha,branch})});
+    const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Update blog index: ${title}`,content:base64Utf8(JSON.stringify(posts,null,2)+"\n"),sha:indexFile.sha,branch})});
     if(!update.ok)return json({error:"Article content saved, but its index update failed."},502,headers);
     return json({ok:true,post,branch},200,headers);
   }
@@ -272,7 +272,7 @@ async function handle(request, env) {
     const removed=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`,token,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Delete blog: ${post.title}`,sha:fileData.sha,branch})});
     if(!removed.ok)return json({error:"Could not delete article file."},502,headers);
     const remaining=posts.filter(x=>x.slug!==slug);
-    const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Remove blog from index: ${post.title}`,content:base64Utf8(JSON.stringify(remaining,null,2)+"\\n"),sha:indexFile.sha,branch})});
+    const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Remove blog from index: ${post.title}`,content:base64Utf8(JSON.stringify(remaining,null,2)+"\n"),sha:indexFile.sha,branch})});
     if(!update.ok)return json({error:"Article file deleted, but index update failed. Check GitHub before retrying."},502,headers);
     return json({ok:true,slug,branch},200,headers);
   }
