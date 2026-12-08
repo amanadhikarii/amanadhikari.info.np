@@ -36,45 +36,6 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
 }
 
 
-// Academic project cards open an accessible detail popup.
-document.querySelectorAll('#projects .cv-project-grid .project-card').forEach((card) => {
-  const openButton = document.createElement('button');
-  openButton.type = 'button';
-  openButton.className = 'project-open-button';
-  openButton.textContent = 'View project details ↗';
-  card.appendChild(openButton);
-
-  openButton.addEventListener('click', () => {
-    let dialog = document.querySelector('.project-detail-dialog');
-    if (!dialog) {
-      dialog = document.createElement('dialog');
-      dialog.className = 'project-detail-dialog';
-      dialog.setAttribute('aria-label', 'Academic project details');
-      document.body.appendChild(dialog);
-    }
-    const detail = card.cloneNode(true);
-    detail.querySelector('.project-open-button')?.remove();
-    dialog.innerHTML = '';
-    const inner = document.createElement('div');
-    inner.className = 'project-detail-inner';
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'project-detail-close';
-    close.setAttribute('aria-label', 'Close project details');
-    close.textContent = '×';
-    close.addEventListener('click', () => dialog.close());
-    inner.append(close, detail);
-    dialog.append(inner);
-    dialog.showModal();
-  });
-});
-
-document.addEventListener('click', (event) => {
-  const dialog = event.target.closest('.project-detail-dialog');
-  if (dialog && event.target === dialog) dialog.close();
-});
-
-
 // Contact popup and form: send messages to the private blog admin inbox.
 const contactDialog = document.getElementById('contactMessageDialog');
 const openContactButton = document.getElementById('contactOpenMessage');
