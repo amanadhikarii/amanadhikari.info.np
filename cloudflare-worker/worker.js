@@ -129,6 +129,53 @@ async function handle(request, env) {
     return json({ ok: true }, 200, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, "", 0) });
   }
 
+  if (path === "/api/posts" && request.method === "GET") {
+    const session = await getSession(request, env);
+    if (!session) return json({ error: "Please sign in again." }, 401, headers);
+    const owner = env.GITHUB_REPO_OWNER;
+    const repo = env.GITHUB_REPO_NAME;
+    const branch = env.GITHUB_BRANCH || "redesign";
+    const response = await githubFetch(`/repos/${owner}/${repo}/contents/blogs/posts/index.json?ref=${encodeURIComponent(branch)}`, session.token);
+    const data = await response.json();
+    if (!response.ok) return json({ error: "Could not load the article list from GitHub." }, 502, headers);
+    try { return json({ posts: JSON.parse(decodeBase64Utf8(data.content)), branch }, 200, headers); }
+    catch { return json({ error: "The article list file is not valid JSON." }, 502, headers); }
+  }
+
+  if (path === "/api/upload" && request.method === "POST") {
+    const session = await getSession(request, env);
+    if (!session) return json({ error: "Please sign in again." }, 401, headers);
+    if (request.headers.get("X-CSRF-Token") !== session.csrf) return json({ error: "Invalid request token." }, 403, headers);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "Invalid upload request." }, 400, headers); }
+    const title = String(body.title || "").trim();
+    const filename = String(body.filename || "").split(/[\\/]/).pop().replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 100);
+    const mimeType = String(body.mimeType || "");
+    const contentBase64 = String(body.contentBase64 || "");
+    const isPdf = mimeType === "application/pdf" && filename.toLowerCase().endsWith(".pdf");
+    const imageTypes = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif" };
+    const maxBytes = isPdf ? 5 * 1024 * 1024 : 2 * 1024 * 1024;
+    if (!title || !filename || (!isPdf && !imageTypes[mimeType])) return json({ error: "Only JPG, PNG, WEBP, GIF images and PDF files are allowed." }, 400, headers);
+    if (isPdf && contentBase64.length > Math.ceil(maxBytes * 4 / 3) + 8) return json({ error: "PDF files must be 5 MB or smaller." }, 413, headers);
+    if (!isPdf && contentBase64.length > Math.ceil(maxBytes * 4 / 3) + 8) return json({ error: "Images must be 2 MB or smaller." }, 413, headers);
+    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(contentBase64)) return json({ error: "Invalid file encoding." }, 400, headers);
+    const slug = slugify(title);
+    const extension = isPdf ? ".pdf" : imageTypes[mimeType];
+    const safeName = filename.replace(/\.[^.]+$/, "").slice(0, 80) + extension;
+    const filePath = `blogs/assets/${slug}/${safeName}`;
+    const owner = env.GITHUB_REPO_OWNER;
+    const repo = env.GITHUB_REPO_NAME;
+    const branch = env.GITHUB_BRANCH || "redesign";
+    const response = await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`, session.token, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: `Add blog media: ${safeName}`, content: contentBase64, branch })
+    });
+    const result = await response.json();
+    if (!response.ok) return json({ error: result.message || "Could not upload the file to GitHub." }, 502, headers);
+    return json({ ok: true, path: `assets/${slug}/${safeName}`, branch }, 201, headers);
+  }
+
   if (path === "/api/posts" && request.method === "POST") {
     const session = await getSession(request, env);
     if (!session) return json({ error: "Please sign in again." }, 401, headers);
