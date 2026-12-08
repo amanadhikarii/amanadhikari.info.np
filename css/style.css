@@ -533,3 +533,33 @@ a{transition:color .2s ease}
   #projects .cv-project-grid .project-card{padding:18px}
   #projects .cv-project-grid .project-visual{height:88px}
 }
+
+
+/* Slightly taller academic cards with a soft pink surface and depth */
+#projects .cv-project-grid .project-card{
+  min-height:286px;
+  padding:20px 18px;
+  background:#fff3f6;
+  border:1px solid #f5dce5;
+  box-shadow:0 8px 22px rgba(171,105,130,.10);
+  transition:transform .22s ease,box-shadow .22s ease,background .22s ease;
+}
+#projects .cv-project-grid .project-card:hover{
+  transform:translateY(-4px);
+  background:#ffeff4;
+  box-shadow:0 14px 30px rgba(171,105,130,.17);
+}
+#projects .cv-project-grid .project-visual{
+  min-height:90px;
+  height:90px;
+  margin-bottom:17px;
+}
+#projects .cv-project-grid .project-card h3{
+  font-size:.94rem;
+  line-height:1.38;
+  margin-bottom:11px;
+}
+#projects .cv-project-grid .project-card .tag-list{margin-bottom:16px}
+@media(max-width:520px){
+  #projects .cv-project-grid .project-card{min-height:260px}
+}
