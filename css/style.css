@@ -852,3 +852,31 @@ a{transition:color .2s ease}
 /* Nudge the academic timeline slightly to the right */
 #education .timeline{margin-left:28px}
 @media(max-width:680px){#education .timeline{margin-left:8px}}
+
+
+/* New Lab placeholder while the section is being redesigned */
+.lab-coming-soon{
+  min-height:260px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:42px 24px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:0 12px 34px rgba(35,48,80,.05);
+}
+.lab-coming-soon .eyebrow{margin-bottom:12px}
+.lab-coming-soon h2{
+  margin:0 0 10px;
+  font:800 clamp(1.5rem,3vw,2.15rem)/1.2 var(--display);
+  letter-spacing:-.045em;
+}
+.lab-coming-soon p:last-child{
+  max-width:560px;
+  margin:0;
+  color:var(--muted);
+  font-size:.9rem;
+}
