@@ -64,3 +64,19 @@
 .overview-stat small{display:block;margin-top:5px;color:#858a9b;font-size:.75rem}
 .overview-footnote{margin:16px 0 0;color:#858a9b;font-size:.78rem;line-height:1.6}
 @media(max-width:680px){.overview-stats{grid-template-columns:1fr;gap:10px}.overview-stat{min-height:96px;padding:17px}}
+
+/* Word-like rich article editor */
+.word-toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:10px;border:1px solid #e2e5ee;border-radius:10px 10px 0 0;background:#f7f8fc}
+.word-toolbar .ql-formats{margin-right:5px}
+.word-toolbar button,.word-toolbar select{min-height:32px}
+.word-toolbar .custom-image-button{padding:6px 12px;border:1px solid #d9d6f4;border-radius:7px;background:#eeedff;color:#514ca2;font-size:.78rem;font-weight:700;cursor:pointer}
+.word-toolbar .custom-image-button:hover{background:#e3e0ff}
+.word-editor{min-height:480px;border:1px solid #e2e5ee;border-top:0;border-radius:0 0 10px 10px;background:#fff}
+.word-editor .ql-editor{min-height:480px;padding:28px 32px;color:#35415a;font:400 1rem/1.85 var(--body)}
+.word-editor .ql-editor.ql-blank::before{left:32px;color:#a0a5b4;font-style:normal}
+.word-editor .ql-editor h1,.word-editor .ql-editor h2,.word-editor .ql-editor h3{color:#242840;font-family:var(--display);font-weight:800;letter-spacing:-.035em}
+.word-editor .ql-editor img{display:inline-block;max-width:100%;height:auto;border-radius:10px}
+.word-editor .ql-editor a{color:#6558c8;text-decoration:underline}
+.word-editor .ql-editor blockquote{border-left:3px solid #7773c9;color:#73798d}
+.word-editor .ql-editor pre{background:#17243d;color:#e4eaff;border-radius:8px}
+@media(max-width:680px){.word-editor,.word-editor .ql-editor{min-height:360px}.word-editor .ql-editor{padding:20px 17px}.word-editor .ql-editor.ql-blank::before{left:17px}.word-toolbar{gap:3px;padding:7px}}
