@@ -116,9 +116,9 @@ document.getElementById("logoutButton").addEventListener("click",async()=>{try{a
 if(window.Quill){
   const Parchment=Quill.import("parchment");
   const ImageWidth=new Parchment.StyleAttributor("width","width",{scope:Parchment.Scope.INLINE,whitelist:["25%","40%","60%","80%","100%"]});
-  const ImageAlign=new Parchment.Attributor("align","data-align",{scope:Parchment.Scope.INLINE,whitelist:["left","center","right"]});
+  const ImageFloat=new Parchment.StyleAttributor("float","float",{scope:Parchment.Scope.INLINE,whitelist:["left","right","none"]});
   Quill.register(ImageWidth,true);
-  Quill.register(ImageAlign,true);
+  Quill.register(ImageFloat,true);
   window.blogQuill=new Quill("#richEditor",{theme:"snow",modules:{toolbar:"#richToolbar"},placeholder:"Start writing your article here…"});
   const quill=window.blogQuill;
   let selectedImage=null;
@@ -146,7 +146,7 @@ if(window.Quill){
   document.querySelectorAll("[data-image-align]").forEach(button=>button.addEventListener("click",()=>{
     if(!selectedImage)return;
     const blot=Quill.find(selectedImage);if(!blot)return;
-    quill.formatText(quill.getIndex(blot),1,"align",button.dataset.imageAlign,"user");
+    quill.formatText(quill.getIndex(blot),1,"float",button.dataset.imageAlign==="center"?"none":button.dataset.imageAlign,"user");
   }));
   quill.on("text-change",()=>{document.getElementById("postMarkdown").value=quill.root.innerHTML;});
   form.addEventListener("reset",()=>{quill.setText("");selectedImage=null;});
