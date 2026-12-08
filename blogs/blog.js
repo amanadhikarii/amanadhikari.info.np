@@ -19,10 +19,10 @@ async function loadCardViews() {
   await Promise.all(cards.map(async (item) => {
     try {
       const response = await fetch(API_BASE + '/api/views/' + encodeURIComponent(item.dataset.viewCount));
-      if (!response.ok) return;
+      if (!response.ok) { item.textContent = 'Views unavailable'; return; }
       const data = await response.json();
       item.textContent = Number(data.views || 0).toLocaleString() + ' views';
-    } catch {}
+    } catch { item.textContent = 'Views unavailable'; }
   }));
 }
 function getVisitorId() {
