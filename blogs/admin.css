@@ -88,3 +88,14 @@
 .pdf-panel input[type=file]{display:block;width:100%;margin:8px 0 14px;padding:10px;border:1px dashed #c9cbe0;border-radius:8px;background:#fff}
 .pdf-panel input[type=text]{width:100%;margin:8px 0 16px}
 .pdf-panel .media-help{margin:12px 0 0;font-size:.76rem}
+
+/* Image sizing and positioning controls for the rich article editor */
+.image-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid #e2e5ee;border-top:0;background:#fbfbfe}
+.image-controls-label{font-size:.75rem;font-weight:800;color:#555b75}
+.image-controls label{margin:0;font-size:.76rem;color:#697087}
+.image-controls select{min-height:32px;padding:4px 8px;border:1px solid #dfe2ec;border-radius:6px;background:#fff;color:#34384d}
+.image-controls button{min-height:32px;padding:5px 12px;border:1px solid #dedcf4;border-radius:7px;background:#fff;color:#514ca2;font-size:.76rem;font-weight:700;cursor:pointer}
+.image-controls button:hover{background:#eeedff}
+.image-controls-hint{flex-basis:100%;color:#858a9b;font-size:.72rem}
+.word-editor .ql-editor img.is-selected-image{outline:2px solid #7773c9;outline-offset:3px}
+@media(max-width:680px){.image-controls{gap:6px;padding:9px}.image-controls-hint{font-size:.68rem}}
