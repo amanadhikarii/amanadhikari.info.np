@@ -669,13 +669,13 @@ a{transition:color .2s ease}
 .contact-form-status.error{color:#b42318}
 .contact-details .contact-languages{padding-top:2px}
 .contact-details .contact-map-wrap{max-width:100%;width:100%;margin:0;padding:4px 0}
-.contact-details .map-visual{width:min(100%,210px)}
+.contact-details .map-visual{width:min(100%,170px)}
 @media(max-width:760px){
  .contact-section{padding-top:28px!important}
  .contact-details{padding:30px 20px 28px!important}
  .contact-details .contact-layout{grid-template-columns:1fr;gap:26px}
  .contact-details .contact-map-wrap{max-width:100%;margin:0}
- .contact-details .map-visual{width:190px}
+ .contact-details .map-visual{width:165px}
 }
 @media(max-width:460px){
  .contact-details{padding:26px 16px 24px!important}
