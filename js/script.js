@@ -75,7 +75,17 @@ document.addEventListener('click', (event) => {
 });
 
 
-// Contact form: send messages to the private blog admin inbox.
+// Contact popup and form: send messages to the private blog admin inbox.
+const contactDialog = document.getElementById('contactMessageDialog');
+const openContactButton = document.getElementById('contactOpenMessage');
+const closeContactButton = document.getElementById('contactDialogClose');
+if (contactDialog && openContactButton) {
+  openContactButton.addEventListener('click', () => contactDialog.showModal());
+  closeContactButton?.addEventListener('click', () => contactDialog.close());
+  contactDialog.addEventListener('click', (event) => {
+    if (event.target === contactDialog) contactDialog.close();
+  });
+}
 const contactForm = document.getElementById('contactMessageForm');
 if (contactForm) {
   const contactStatus = document.getElementById('contactFormStatus');
