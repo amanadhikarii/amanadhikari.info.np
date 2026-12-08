@@ -1,4 +1,45 @@
 const manifestUrl = 'posts/index.json';
+const API_BASE = 'https://aman-blog-admin-api.amanadhikari373.workers.dev';
+const AUTHOR_NAME = 'Aman Adhikari';
+const AUTHOR_PHOTO = '../assets/profile.jpg';
+function formatPublished(article) {
+  const value = article.publishedAt || article.date;
+  if (!value) return 'Date unavailable';
+  const date = new Date(value.length === 10 ? value + 'T12:00:00+05:45' : value);
+  if (Number.isNaN(date.getTime())) return safeText(value);
+  const datePart = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kathmandu' }).format(date);
+  const timePart = article.publishedAt ? new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kathmandu' }).format(date) + ' NPT' : '';
+  return datePart + (timePart ? ' · ' + timePart : '');
+}
+function authorMarkup(article) {
+  return '<div class="blog-author"><img src="' + AUTHOR_PHOTO + '" alt="" loading="lazy"><span><strong>' + AUTHOR_NAME + '</strong><small>' + formatPublished(article) + '</small></span></div>';
+}
+async function loadCardViews() {
+  const cards = [...document.querySelectorAll('[data-view-count]')];
+  await Promise.all(cards.map(async (item) => {
+    try {
+      const response = await fetch(API_BASE + '/api/views/' + encodeURIComponent(item.dataset.viewCount));
+      if (!response.ok) return;
+      const data = await response.json();
+      item.textContent = Number(data.views || 0).toLocaleString() + ' views';
+    } catch {}
+  }));
+}
+function getVisitorId() {
+  let id = localStorage.getItem('aa_blog_visitor_id');
+  if (!id) {
+    id = crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2) + '-' + Math.random().toString(36).slice(2);
+    localStorage.setItem('aa_blog_visitor_id', id);
+  }
+  return id;
+}
+async function recordArticleView(slug) {
+  const response = await fetch(API_BASE + '/api/views/' + encodeURIComponent(slug), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visitorId: getVisitorId() })
+  });
+  if (!response.ok) throw new Error('Views unavailable');
+  return response.json();
+}
 const blogList = document.getElementById('blogList');
 const searchInput = document.getElementById('blogSearch');
 const tagFilters = document.getElementById('tagFilters');
@@ -21,15 +62,17 @@ function renderArticles() {
 
   blogList.innerHTML = filtered.map((article) => `
     <article class="blog-card">
-      <div class="blog-card-meta"><span>${safeText(article.date)}</span><span>·</span><span>${safeText(article.readingTime || '5 min read')}</span></div>
+      ${authorMarkup(article)}
       <h3>${safeText(article.title)}</h3>
       <p>${safeText(article.summary)}</p>
+      <div class="blog-card-details"><span>${safeText(article.readingTime || '5 min read')}</span><span class="view-count" data-view-count="${safeText(article.slug)}">Loading views…</span></div>
       <div class="tag-list">${(article.tags || []).map((tag) => `<span>${safeText(tag)}</span>`).join('')}</div>
       <a class="blog-read" href="post.html?slug=${encodeURIComponent(article.slug)}">Read article ↗</a>
     </article>`).join('');
 
   emptyMessage.hidden = filtered.length > 0;
   if (!filtered.length) blogList.innerHTML = '';
+  else loadCardViews();
 }
 
 function renderFilters() {
@@ -81,9 +124,15 @@ async function loadArticle() {
     document.title = article.title + ' | Aman Adhikari';
     document.getElementById('articleTitle').textContent = article.title;
     document.getElementById('articleSummary').textContent = article.summary;
-    document.getElementById('articleDate').textContent = article.date;
+    document.getElementById('articleDate').textContent = formatPublished(article);
     document.getElementById('articleReadingTime').textContent = article.readingTime || '5 min read';
     document.getElementById('articleTags').innerHTML = (article.tags || []).map((tag) => `<span>${safeText(tag)}</span>`).join('');
+    try {
+      const viewData = await recordArticleView(article.slug);
+      document.getElementById('articleViews').textContent = Number(viewData.views || 0).toLocaleString() + ' views';
+    } catch {
+      document.getElementById('articleViews').textContent = 'Views unavailable';
+    }
   } catch (error) {
     document.getElementById('articleTitle').textContent = 'Article not found';
     document.getElementById('articleSummary').textContent = 'This article may have been moved or the link may be incorrect.';
