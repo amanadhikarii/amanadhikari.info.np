@@ -88,6 +88,7 @@ document.getElementById("logoutButton").addEventListener("click",async()=>{try{a
 if(window.Quill){
   window.blogQuill=new Quill("#richEditor",{theme:"snow",modules:{toolbar:"#richToolbar"},placeholder:"Start writing your article here…"});
   window.blogQuill.on("text-change",()=>{document.getElementById("postMarkdown").value=window.blogQuill.root.innerHTML;});
+  form.addEventListener("reset",()=>{window.blogQuill.setText("");});
 }
 loadSession();
 const messagesList=document.getElementById("contactMessagesList");
