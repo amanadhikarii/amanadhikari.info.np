@@ -35,6 +35,51 @@ async function loadSession() {
 document.getElementById("loginButton").addEventListener("click", () => {
   window.location.href = API_BASE + "/auth/login";
 });
+const mediaFile = document.getElementById("mediaFile");
+document.getElementById("uploadMediaButton").addEventListener("click", async () => {
+  const file = mediaFile.files[0];
+  if (!file) return showStatus("Choose an image or PDF first.", "error");
+  const isPdf = file.type === "application/pdf";
+  const limit = isPdf ? 5 * 1024 * 1024 : 2 * 1024 * 1024;
+  if ((!isPdf && !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) || file.size > limit) {
+    return showStatus(isPdf ? "PDF files must be 5 MB or smaller." : "Choose a JPG, PNG, WEBP or GIF image up to 2 MB.", "error");
+  }
+  const title = document.getElementById("postTitle").value.trim();
+  if (title.length < 4) return showStatus("Enter the article title before uploading media.", "error");
+  const button = document.getElementById("uploadMediaButton");
+  button.disabled = true;
+  button.textContent = "Uploading…";
+  try {
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1]);
+      reader.onerror = () => reject(new Error("Could not read this file."));
+      reader.readAsDataURL(file);
+    });
+    const result = await api("/api/upload", {
+      method: "POST",
+      headers: { "X-CSRF-Token": csrfToken },
+      body: JSON.stringify({ title, filename: file.name, mimeType: file.type, contentBase64: base64 })
+    });
+    const description = document.getElementById("mediaAlt").value.trim() || file.name;
+    let snippet;
+    if (isPdf) {
+      snippet = "\n\n[📄 " + description.replace(/[\[\]]/g, "") + "]( " + result.path + " )\n\n";
+    } else {
+      const align = document.getElementById("mediaAlign").value;
+      const size = document.getElementById("mediaSize").value;
+      snippet = "\n\n<figure class=\"article-media article-media-" + align + " article-media-" + size + "\">\n  <img src=\"" + result.path + "\" alt=\"" + description.replace(/[\"<>]/g, "") + "\" loading=\"lazy\">\n  <figcaption>" + description.replace(/[&<>]/g, "") + "</figcaption>\n</figure>\n\n";
+    }
+    const editor = document.getElementById("postMarkdown");
+    const start = editor.selectionStart;
+    const end = editor.selectionEnd;
+    editor.setRangeText(snippet, start, end, "end");
+    editor.focus();
+    showStatus("Uploaded " + file.name + " and inserted it into the article. Remember to publish the article to save your changes.", "success");
+    mediaFile.value = "";
+  } catch (error) { showStatus(error.message, "error"); }
+  finally { button.disabled = false; button.textContent = "Upload and insert into article"; }
+});
 document.getElementById("logoutButton").addEventListener("click", async () => {
   try {
     await api("/api/logout", { method: "POST", headers: { "X-CSRF-Token": csrfToken }, body: "{}" });
