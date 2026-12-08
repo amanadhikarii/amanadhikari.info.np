@@ -217,6 +217,18 @@ async function handle(request, env) {
     return json({ok:true,draft,branch},201,headers);
   }
 
+
+  if (path.startsWith("/api/posts/") && request.method === "GET") {
+    const session=await getSession(request,env);if(!session)return json({error:"Please sign in again."},401,headers);
+    const slug=decodeURIComponent(path.slice("/api/posts/".length));if(!/^[a-z0-9-]{1,70}$/.test(slug))return json({error:"Invalid article identifier."},400,headers);
+    const owner=env.GITHUB_REPO_OWNER,repo=env.GITHUB_REPO_NAME,branch=env.GITHUB_BRANCH||"redesign",token=session.token;
+    const idx=await githubFetch(`/repos/${owner}/${repo}/contents/blogs/posts/index.json?ref=${encodeURIComponent(branch)}`,token);if(!idx.ok)return json({error:"Could not load article index."},502,headers);
+    const indexFile=await idx.json();let posts;try{posts=JSON.parse(decodeBase64Utf8(indexFile.content));}catch{return json({error:"Article index is invalid."},502,headers);}
+    const post=posts.find(x=>x.slug===slug);if(!post)return json({error:"Article not found."},404,headers);
+    const file=await githubFetch(`/repos/${owner}/${repo}/contents/blogs/${post.file}?ref=${encodeURIComponent(branch)}`,token);if(!file.ok)return json({error:"Could not load article content."},502,headers);
+    const data=await file.json();return json({post,markdown:decodeBase64Utf8(data.content),branch},200,headers);
+  }
+
   if (path.startsWith("/api/posts/") && request.method === "PUT") {
     const session=await getSession(request,env);
     if(!session)return json({error:"Please sign in again."},401,headers);
