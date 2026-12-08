@@ -1,111 +1,20 @@
-const API_BASE = "https://aman-blog-admin-api.amanadhikari373.workers.dev";
-const loginPanel = document.getElementById("loginPanel");
-const dashboard = document.getElementById("dashboard");
-const statusBox = document.getElementById("adminStatus");
-const form = document.getElementById("postForm");
-let csrfToken = "";
-
-function showStatus(message, type = "") {
-  statusBox.textContent = message;
-  statusBox.className = `admin-status ${type}`;
-}
-async function api(path, options = {}) {
-  const response = await fetch(API_BASE + path, {
-    credentials: "include",
-    ...options,
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) }
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "Request failed. Please try again.");
-  return data;
-}
-async function loadSession() {
-  try {
-    const data = await api("/api/me", { method: "GET", headers: {} });
-    csrfToken = data.csrf;
-    loginPanel.hidden = true;
-    dashboard.hidden = false;
-    const user = data.user;
-    document.getElementById("adminUser").innerHTML = `<img src="${String(user.avatar || "").replace(/"/g, "&quot;")}" alt=""><span>Signed in as <strong>${String(user.name || user.login).replace(/[&<>"']/g, "")}</strong> (@${String(user.login).replace(/[&<>"']/g, "")})</span>`;
-  } catch {
-    loginPanel.hidden = false;
-    dashboard.hidden = true;
-  }
-}
-document.getElementById("loginButton").addEventListener("click", () => {
-  window.location.href = API_BASE + "/auth/login";
-});
-const mediaFile = document.getElementById("mediaFile");
-document.getElementById("uploadMediaButton").addEventListener("click", async () => {
-  const file = mediaFile.files[0];
-  if (!file) return showStatus("Choose an image or PDF first.", "error");
-  const isPdf = file.type === "application/pdf";
-  const limit = isPdf ? 5 * 1024 * 1024 : 2 * 1024 * 1024;
-  if ((!isPdf && !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) || file.size > limit) {
-    return showStatus(isPdf ? "PDF files must be 5 MB or smaller." : "Choose a JPG, PNG, WEBP or GIF image up to 2 MB.", "error");
-  }
-  const title = document.getElementById("postTitle").value.trim();
-  if (title.length < 4) return showStatus("Enter the article title before uploading media.", "error");
-  const button = document.getElementById("uploadMediaButton");
-  button.disabled = true;
-  button.textContent = "Uploading…";
-  try {
-    const base64 = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result).split(",")[1]);
-      reader.onerror = () => reject(new Error("Could not read this file."));
-      reader.readAsDataURL(file);
-    });
-    const result = await api("/api/upload", {
-      method: "POST",
-      headers: { "X-CSRF-Token": csrfToken },
-      body: JSON.stringify({ title, filename: file.name, mimeType: file.type, contentBase64: base64 })
-    });
-    const description = document.getElementById("mediaAlt").value.trim() || file.name;
-    let snippet;
-    if (isPdf) {
-      snippet = "\n\n[📄 " + description.replace(/[\[\]]/g, "") + "](" + result.path + ")\n\n";
-    } else {
-      const align = document.getElementById("mediaAlign").value;
-      const size = document.getElementById("mediaSize").value;
-      snippet = "\n\n<figure class=\"article-media article-media-" + align + " article-media-" + size + "\">\n  <img src=\"" + result.path + "\" alt=\"" + description.replace(/[\"<>]/g, "") + "\" loading=\"lazy\">\n  <figcaption>" + description.replace(/[&<>]/g, "") + "</figcaption>\n</figure>\n\n";
-    }
-    const editor = document.getElementById("postMarkdown");
-    const start = editor.selectionStart;
-    const end = editor.selectionEnd;
-    editor.setRangeText(snippet, start, end, "end");
-    editor.focus();
-    showStatus("Uploaded " + file.name + " and inserted it into the article. Remember to publish the article to save your changes.", "success");
-    mediaFile.value = "";
-  } catch (error) { showStatus(error.message, "error"); }
-  finally { button.disabled = false; button.textContent = "Upload and insert into article"; }
-});
-document.getElementById("logoutButton").addEventListener("click", async () => {
-  try {
-    await api("/api/logout", { method: "POST", headers: { "X-CSRF-Token": csrfToken }, body: "{}" });
-    csrfToken = "";
-    form.reset();
-    showStatus("You have signed out.");
-    await loadSession();
-  } catch (error) { showStatus(error.message, "error"); }
-});
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const button = document.getElementById("publishButton");
-  button.disabled = true;
-  button.textContent = "Publishing…";
-  showStatus("Saving your article to GitHub…");
-  const payload = {
-    title: document.getElementById("postTitle").value.trim(),
-    summary: document.getElementById("postSummary").value.trim(),
-    tags: document.getElementById("postTags").value.split(",").map((tag) => tag.trim()).filter(Boolean),
-    markdown: document.getElementById("postMarkdown").value.trim()
-  };
-  try {
-    const result = await api("/api/posts", { method: "POST", headers: { "X-CSRF-Token": csrfToken }, body: JSON.stringify(payload) });
-    showStatus(`Published “${result.post.title}” to the ${result.branch} branch. It is saved in GitHub; the live main site is unchanged.`, "success");
-    form.reset();
-  } catch (error) { showStatus(error.message, "error"); }
-  finally { button.disabled = false; button.textContent = "Publish to redesign branch"; }
-});
+const API_BASE="https://aman-blog-admin-api.amanadhikari373.workers.dev";
+const loginPanel=document.getElementById("loginPanel"),dashboard=document.getElementById("dashboard"),statusBox=document.getElementById("adminStatus"),form=document.getElementById("postForm");
+let csrfToken="",editingPostSlug="",editingDraftSlug="";
+function showStatus(m,t=""){statusBox.textContent=m;statusBox.className="admin-status "+t;}
+async function api(path,options={}){const response=await fetch(API_BASE+path,{credentials:"include",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Request failed.");return data;}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function payload(){return{title:document.getElementById("postTitle").value.trim(),summary:document.getElementById("postSummary").value.trim(),tags:document.getElementById("postTags").value.split(",").map(x=>x.trim()).filter(Boolean),markdown:document.getElementById("postMarkdown").value.trim()};}
+function fillEditor(data,kind,slug){document.getElementById("postTitle").value=data.title||"";document.getElementById("postSummary").value=data.summary||"";document.getElementById("postTags").value=(data.tags||[]).join(", ");document.getElementById("postMarkdown").value=data.markdown||"";editingPostSlug=kind==="post"?slug:"";editingDraftSlug=kind==="draft"?slug:"";document.getElementById("publishButton").textContent=editingPostSlug?"Save article changes":"Publish to redesign branch";document.getElementById("saveDraftButton").textContent=editingDraftSlug?"Update saved draft":"Save as draft";form.scrollIntoView({behavior:"smooth",block:"start"});}
+async function loadManagement(){const published=document.getElementById("publishedList"),drafts=document.getElementById("draftList");try{const results=await Promise.all([api("/api/posts",{method:"GET",headers:{}}),api("/api/drafts",{method:"GET",headers:{}})]);const p=results[0].posts,d=results[1].drafts;published.innerHTML=p.length?p.map(x=>'<div class="managed-item"><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.date||"")+'</small></div><div class="managed-actions"><button type="button" data-edit-post="'+esc(x.slug)+'">Edit</button><button type="button" class="danger" data-delete-post="'+esc(x.slug)+'">Delete</button></div></div>').join(""):"<p>No published articles yet.</p>";drafts.innerHTML=d.length?d.map(x=>'<div class="managed-item"><div><strong>'+esc(x.title)+'</strong><small>Draft · '+esc((x.updatedAt||"").slice(0,10))+'</small></div><div class="managed-actions"><button type="button" data-edit-draft="'+esc(x.slug)+'">Continue editing</button></div></div>').join(""):"<p>No saved drafts yet.</p>";}catch(e){published.textContent="Could not load articles.";drafts.textContent="Could not load drafts.";showStatus(e.message,"error");}}
+async function loadSession(){try{const data=await api("/api/me",{method:"GET",headers:{}});csrfToken=data.csrf;loginPanel.hidden=true;dashboard.hidden=false;const u=data.user;document.getElementById("adminUser").innerHTML='<img src="'+String(u.avatar||"").replace(/"/g,"&quot;")+'" alt=""><span>Signed in as <strong>'+esc(u.name||u.login)+'</strong> (@'+esc(u.login)+')</span>';await loadManagement();}catch{loginPanel.hidden=false;dashboard.hidden=true;}}
+document.getElementById("loginButton").addEventListener("click",()=>location.href=API_BASE+"/auth/login");
+document.getElementById("publishedList").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-post]"),del=e.target.closest("[data-delete-post]");if(edit){try{const slug=edit.dataset.editPost,d=await api("/api/posts/"+encodeURIComponent(slug),{method:"GET",headers:{}});fillEditor({...d.post,markdown:d.markdown},"post",slug);showStatus("Editing published article: "+d.post.title);}catch(x){showStatus(x.message,"error");}}if(del){const slug=del.dataset.deletePost;if(!confirm("Delete this article from the redesign branch? This cannot be undone here."))return;try{await api("/api/posts/"+encodeURIComponent(slug),{method:"DELETE",headers:{"X-CSRF-Token":csrfToken}});showStatus("Article deleted from redesign branch.","success");await loadManagement();}catch(x){showStatus(x.message,"error");}}});
+document.getElementById("draftList").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-draft]");if(!edit)return;try{const slug=edit.dataset.editDraft,d=await api("/api/drafts/"+encodeURIComponent(slug),{method:"GET",headers:{}});fillEditor({...d.draft,markdown:d.markdown},"draft",slug);showStatus("Draft loaded. Publish it or save your changes as a draft.");}catch(x){showStatus(x.message,"error");}});
+const mediaFile=document.getElementById("mediaFile");
+document.getElementById("uploadMediaButton").addEventListener("click",async()=>{const file=mediaFile.files[0];if(!file)return showStatus("Choose an image or PDF first.","error");const pdf=file.type==="application/pdf",limit=pdf?5*1024*1024:2*1024*1024;if((!pdf&&!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type))||file.size>limit)return showStatus(pdf?"PDF files must be 5 MB or smaller.":"Choose a JPG, PNG, WEBP or GIF image up to 2 MB.","error");const title=document.getElementById("postTitle").value.trim();if(title.length<4)return showStatus("Enter the article title before uploading media.","error");const button=document.getElementById("uploadMediaButton");button.disabled=true;button.textContent="Uploading…";try{const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=()=>reject(new Error("Could not read this file."));reader.readAsDataURL(file);});const result=await api("/api/upload",{method:"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify({title,filename:file.name,mimeType:file.type,contentBase64:base64})});const desc=document.getElementById("mediaAlt").value.trim()||file.name;let snippet;if(pdf)snippet="\n\n[📄 "+desc.replace(/[\[\]]/g,"")+"]("+result.path+")\n\n";else{const align=document.getElementById("mediaAlign").value,size=document.getElementById("mediaSize").value;snippet='\n\n<figure class="article-media article-media-'+align+' article-media-'+size+'">\n  <img src="'+result.path+'" alt="'+desc.replace(/["<>]/g,"")+'" loading="lazy">\n  <figcaption>'+desc.replace(/[&<>]/g,"")+'</figcaption>\n</figure>\n\n';}const editor=document.getElementById("postMarkdown");editor.setRangeText(snippet,editor.selectionStart,editor.selectionEnd,"end");editor.focus();showStatus("Uploaded "+file.name+". Save or publish the article to retain the inserted markup.","success");mediaFile.value="";}catch(x){showStatus(x.message,"error");}finally{button.disabled=false;button.textContent="Upload and insert into article";}});
+document.getElementById("saveDraftButton").addEventListener("click",async()=>{const b=document.getElementById("saveDraftButton");b.disabled=true;b.textContent="Saving…";try{const path=editingDraftSlug?"/api/drafts/"+encodeURIComponent(editingDraftSlug):"/api/drafts",d=await api(path,{method:editingDraftSlug?"PUT":"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify(payload())});editingDraftSlug=d.draft.slug;editingPostSlug="";showStatus("Draft saved to the redesign branch.","success");await loadManagement();}catch(x){showStatus(x.message,"error");}finally{b.disabled=false;b.textContent=editingDraftSlug?"Update saved draft":"Save as draft";}});
+form.addEventListener("submit",async e=>{e.preventDefault();const b=document.getElementById("publishButton");b.disabled=true;b.textContent="Saving…";try{const path=editingPostSlug?"/api/posts/"+encodeURIComponent(editingPostSlug):"/api/posts",d=await api(path,{method:editingPostSlug?"PUT":"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify(payload())});showStatus((editingPostSlug?"Updated ":"Published ")+"“"+d.post.title+"” on the "+d.branch+" branch. The live main site is unchanged.","success");form.reset();editingPostSlug="";editingDraftSlug="";await loadManagement();}catch(x){showStatus(x.message,"error");}finally{b.disabled=false;b.textContent="Publish to redesign branch";}});
+document.getElementById("cancelEditButton").addEventListener("click",()=>{form.reset();editingPostSlug="";editingDraftSlug="";document.getElementById("publishButton").textContent="Publish to redesign branch";document.getElementById("saveDraftButton").textContent="Save as draft";showStatus("Editor cleared.");});
+document.getElementById("logoutButton").addEventListener("click",async()=>{try{await api("/api/logout",{method:"POST",headers:{"X-CSRF-Token":csrfToken},body:"{}"});csrfToken="";form.reset();showStatus("You have signed out.");await loadSession();}catch(x){showStatus(x.message,"error");}});
 loadSession();
