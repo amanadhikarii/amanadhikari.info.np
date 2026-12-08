@@ -342,3 +342,17 @@ a{transition:color .2s ease}
  .map-visual{width:195px}
  .contact-languages{gap:9px}
 }
+
+
+/* Keep the contact panel compact instead of stretching across the page */
+.contact-card{width:min(100%,980px);margin-inline:auto;padding:clamp(20px,3vw,38px);border-radius:22px}
+.contact-card .contact-heading{margin-bottom:22px}
+.contact-card .contact-heading h2{font-size:clamp(2.1rem,4.2vw,3.55rem)}
+.contact-layout{gap:clamp(18px,3vw,34px)}
+.contact-map-wrap{max-width:270px}
+.map-visual{width:min(100%,215px)}
+@media(max-width:760px){
+ .contact-card{width:100%;padding:22px 18px}
+ .contact-map-wrap{max-width:270px}
+ .map-visual{width:210px}
+}
