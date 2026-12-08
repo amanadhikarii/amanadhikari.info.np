@@ -73,3 +73,41 @@ document.addEventListener('click', (event) => {
   const dialog = event.target.closest('.project-detail-dialog');
   if (dialog && event.target === dialog) dialog.close();
 });
+
+
+// Contact form: send messages to the private blog admin inbox.
+const contactForm = document.getElementById('contactMessageForm');
+if (contactForm) {
+  const contactStatus = document.getElementById('contactFormStatus');
+  const contactSubmit = contactForm.querySelector('button[type="submit"]');
+  contactForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    contactStatus.textContent = 'Sending your message…';
+    contactStatus.className = 'contact-form-status';
+    contactSubmit.disabled = true;
+    const formData = new FormData(contactForm);
+    const payload = {
+      name: String(formData.get('name') || '').trim(),
+      email: String(formData.get('email') || '').trim(),
+      message: String(formData.get('message') || '').trim(),
+      website: String(formData.get('website') || '').trim()
+    };
+    try {
+      const response = await fetch('https://aman-blog-admin-api.amanadhikari373.workers.dev/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Could not send your message. Please try again.');
+      contactForm.reset();
+      contactStatus.textContent = 'Message sent. Thank you for reaching out!';
+      contactStatus.classList.add('success');
+    } catch (error) {
+      contactStatus.textContent = error.message || 'Something went wrong. Please try again.';
+      contactStatus.classList.add('error');
+    } finally {
+      contactSubmit.disabled = false;
+    }
+  });
+}
