@@ -80,3 +80,11 @@
 .word-editor .ql-editor blockquote{border-left:3px solid #7773c9;color:#73798d}
 .word-editor .ql-editor pre{background:#17243d;color:#e4eaff;border-radius:8px}
 @media(max-width:680px){.word-editor,.word-editor .ql-editor{min-height:360px}.word-editor .ql-editor{padding:20px 17px}.word-editor .ql-editor.ql-blank::before{left:17px}.word-toolbar{gap:3px;padding:7px}}
+
+/* Dedicated PDF-only attachment uploader */
+.pdf-panel{margin-top:22px;padding:22px;border:1px solid #e2e5ee;border-radius:12px;background:#fafaff}
+.pdf-panel h2{margin:0 0 6px;color:#252940;font:700 1rem var(--display)}
+.pdf-panel>p{margin:0 0 16px;color:#777d91;font-size:.84rem;line-height:1.6}
+.pdf-panel input[type=file]{display:block;width:100%;margin:8px 0 14px;padding:10px;border:1px dashed #c9cbe0;border-radius:8px;background:#fff}
+.pdf-panel input[type=text]{width:100%;margin:8px 0 16px}
+.pdf-panel .media-help{margin:12px 0 0;font-size:.76rem}
