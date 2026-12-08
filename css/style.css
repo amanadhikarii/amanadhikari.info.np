@@ -380,3 +380,20 @@ a{transition:color .2s ease}
  .contact-map-wrap{max-width:230px}
  .map-visual{width:180px}
 }
+
+
+/* Compact 09 / CONTACT eyebrow label */
+.contact-card .contact-heading .eyebrow{
+ display:inline-flex;
+ align-items:center;
+ width:max-content;
+ max-width:max-content;
+ margin:0 0 12px;
+ padding:4px 9px;
+ border:1px solid #e4e8f1;
+ border-radius:999px;
+ background:#f7f8fc;
+ font-size:.55rem;
+ line-height:1.2;
+ letter-spacing:.09em;
+}
