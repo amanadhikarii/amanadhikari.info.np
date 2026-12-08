@@ -65,7 +65,7 @@ inlineImageFiles.addEventListener("change",async()=>{
       }
       const result=await uploadBlogAsset(file,title);
       const range=quill.getSelection(true);const index=range?range.index:quill.getLength()-1;
-      quill.insertEmbed(index,result.path.startsWith("http")?result.path:result.path,"image","user");
+      quill.insertEmbed(index,"image",result.path,"user");
       const image=quill.root.querySelector('img[src="'+CSS.escape(result.path)+'"]');
       if(image)image.setAttribute("alt",file.name.replace(/\.[^.]+$/,""));
       quill.setSelection(index+1,0,"silent");inserted++;
