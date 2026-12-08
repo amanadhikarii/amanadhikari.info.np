@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#f7f9fc">
   <title>Blog Admin | Aman Adhikari</title>
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
   <link rel="stylesheet" href="admin.css">
 </head>
 <body class="admin-body">
@@ -34,12 +35,24 @@
           <textarea id="postSummary" name="summary" rows="3" maxlength="300" required placeholder="What will readers learn from this article?"></textarea>
           <label for="postTags">Topics (comma-separated)</label>
           <input id="postTags" name="tags" placeholder="Networking, VLAN, Learning">
-          <label for="postMarkdown">Article content</label><div class="writing-toolbar" role="toolbar" aria-label="Text formatting"><button type="button" data-format="h2">H₂</button><button type="button" data-format="bold"><strong>B</strong></button><button type="button" data-format="italic"><em>I</em></button><button type="button" data-format="link">↗</button><button type="button" data-format="ul">• List</button><button type="button" data-format="ol">1. List</button><button type="button" data-format="quote">“ ”</button><button type="button" data-format="code">Code</button><span class="toolbar-spacer"></span><button type="button" class="preview-toggle active" data-view="write">Write</button><button type="button" class="preview-toggle" data-view="preview">Preview</button></div><div class="editor-surface"><textarea id="postMarkdown" name="markdown" rows="18" required placeholder="# Introduction&#10;&#10;Start writing your article here…"></textarea><div id="markdownPreview" class="markdown-preview" hidden><p class="preview-empty">Your article preview will appear here as you write.</p></div></div><p class="editor-hint">Supports Markdown: headings, bold, italic, links, lists, quotes and code blocks.</p>
+          <label for="richEditor">Article content</label>
+          <div id="richToolbar" class="word-toolbar" role="toolbar" aria-label="Article formatting">
+            <select class="ql-header" aria-label="Text style"><option value="1">Heading 1</option><option value="2">Heading 2</option><option value="3">Heading 3</option><option selected>Normal text</option></select>
+            <select class="ql-size" aria-label="Text size"><option value="small">Small</option><option selected>Normal</option><option value="large">Large</option><option value="huge">Huge</option></select>
+            <button class="ql-bold" type="button" aria-label="Bold"></button><button class="ql-italic" type="button" aria-label="Italic"></button><button class="ql-underline" type="button" aria-label="Underline"></button><button class="ql-strike" type="button" aria-label="Strikethrough"></button>
+            <select class="ql-color" aria-label="Text colour"></select><select class="ql-background" aria-label="Highlight colour"></select>
+            <button class="ql-list" value="ordered" type="button" aria-label="Numbered list"></button><button class="ql-list" value="bullet" type="button" aria-label="Bullet list"></button>
+            <select class="ql-align" aria-label="Alignment"></select><button class="ql-blockquote" type="button" aria-label="Quote"></button><button class="ql-code-block" type="button" aria-label="Code block"></button>
+            <button class="ql-link" type="button" aria-label="Insert link"></button><button id="insertImageButton" class="custom-image-button" type="button" title="Insert one or more pictures">＋ Image</button><button class="ql-clean" type="button" aria-label="Clear formatting"></button>
+          </div>
+          <div id="richEditor" class="word-editor" aria-label="Write your article"></div>
+          <textarea id="postMarkdown" name="markdown" hidden aria-hidden="true"></textarea>
+          <p class="editor-hint">Word-style editing: click where you want a picture, then use + Image. You can select and upload multiple pictures in one go.</p>
           <section class="media-panel" aria-labelledby="mediaHeading">
-            <h2 id="mediaHeading">Add images or PDF files</h2>
-            <p>Upload files to this article, then insert a formatted link into your content.</p>
+            <h2 id="mediaHeading">Insert pictures and PDF files</h2>
+            <p>Use the Image button in the editor toolbar to insert pictures at your cursor. You can select multiple files at once.</p>
             <label for="mediaFile">Choose image or PDF</label>
-            <input id="mediaFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf">
+            <input id="mediaFile" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,application/pdf">
             <label for="mediaAlt">Image description or PDF link text</label>
             <input id="mediaAlt" type="text" maxlength="120" placeholder="e.g. Network topology diagram">
             <div class="media-options">
@@ -47,7 +60,7 @@
               <div><label for="mediaSize">Image width</label><select id="mediaSize"><option value="medium">Medium</option><option value="small">Small</option><option value="large">Large</option><option value="full">Full width</option></select></div>
             </div>
             <button class="button button-secondary" id="uploadMediaButton" type="button">Upload and insert into article</button>
-            <p class="media-help">Images: JPG, PNG, WEBP or GIF (up to 2 MB). PDFs: up to 5 MB.</p>
+            <p class="media-help">Select multiple JPG, PNG, WEBP, GIF images (up to 2 MB each) or PDFs (up to 5 MB each). Files are inserted at your current cursor position.</p>
           </section>
           <div class="admin-actions">
             <button class="button button-primary" id="publishButton" type="submit">Publish to redesign branch</button>
@@ -79,6 +92,7 @@
   </section></main>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>
