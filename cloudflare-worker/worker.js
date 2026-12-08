@@ -444,6 +444,9 @@ async function handle(request, env) {
 export default {
   async fetch(request, env) {
     try { return await handle(request, env); }
-    catch (error) { return json({ error: "The server encountered an error. Check Worker logs." }, 500); }
+    catch (error) {
+      console.error("Worker request failed:", error);
+      return json({ error: "The server encountered an error. Check Worker logs." }, 500);
+    }
   }
 };
