@@ -457,3 +457,34 @@ a{transition:color .2s ease}
 /* Remove the excess gap above the footer */
 .contact-section{padding-bottom:0!important}
 .site-footer{margin-top:0!important}
+
+
+/* Academic projects: centered heading and clean card-to-popup presentation */
+#projects .section-heading{ text-align:center; margin-inline:auto; }
+#projects .section-description{ margin-inline:auto; }
+#projects .cv-project-grid .project-card{ position:relative; cursor:default; }
+#projects .project-open-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  margin-top:4px;padding:10px 15px;border:1px solid #dfe4ef;border-radius:999px;
+  background:#f7f8fc;color:#373b72;font:600 .76rem var(--mono);cursor:pointer;
+  transition:background .2s,border-color .2s,transform .2s;
+}
+#projects .project-open-button:hover{background:#eceeff;border-color:#bfc4f2;transform:translateY(-2px)}
+.project-detail-dialog{
+  width:min(680px,calc(100% - 32px));max-height:min(82vh,780px);overflow:auto;
+  border:1px solid var(--line);border-radius:22px;padding:0;background:#fff;color:var(--ink);
+  box-shadow:0 24px 90px rgba(20,28,55,.28);
+}
+.project-detail-dialog::backdrop{background:rgba(16,22,40,.58);backdrop-filter:blur(4px)}
+.project-detail-inner{padding:30px}
+.project-detail-close{
+  position:sticky;top:0;float:right;width:36px;height:36px;border:1px solid var(--line);
+  border-radius:50%;background:#fff;color:var(--ink);font-size:1.25rem;cursor:pointer;z-index:2;
+}
+.project-detail-inner .project-card-top{margin-bottom:18px}
+.project-detail-inner .project-visual{min-height:130px;border-radius:14px;margin-bottom:22px}
+.project-detail-inner h3{font:700 clamp(1.35rem,3vw,1.8rem)/1.25 var(--display);margin:0 0 12px}
+.project-detail-inner p{color:var(--muted);line-height:1.75}
+.project-detail-inner .tag-list{margin:20px 0}
+.project-detail-inner .project-links{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:680px){.project-detail-inner{padding:22px}.project-detail-dialog{border-radius:17px}}
