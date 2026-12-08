@@ -73,7 +73,8 @@ async function loadArticle() {
     const markdown = await markdownResponse.text();
     if (window.marked) {
       marked.setOptions({ gfm: true, breaks: false });
-      const rendered = marked.parse(markdown);\n      articleContent.innerHTML = window.DOMPurify ? DOMPurify.sanitize(rendered) : rendered;
+      const rendered = marked.parse(markdown);
+      articleContent.innerHTML = window.DOMPurify ? DOMPurify.sanitize(rendered) : rendered;
     } else {
       articleContent.textContent = markdown;
     }
