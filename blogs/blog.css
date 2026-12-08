@@ -47,3 +47,9 @@
 /* Private author dashboard entry point */
 .nav-admin{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border:1px solid #d9dff0;border-radius:5px;color:var(--purple);font-size:.82rem;font-weight:700;transition:.2s}.nav-admin:hover{background:#eeeaff;border-color:#d8d1ff;transform:translateY(-1px)}
 @media(max-width:680px){.nav-admin{justify-content:center;margin-top:12px;padding:11px 14px}}
+
+
+/* Blog hero slogan refinement */
+.blog-hero h1{max-width:760px}
+.blog-hero .blog-intro{margin:20px 0 24px}
+.blog-meta-line{gap:10px}
