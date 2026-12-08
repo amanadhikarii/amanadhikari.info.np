@@ -110,3 +110,22 @@
 .word-editor .ql-editor img[style*="float: left"]{float:left!important;display:block;margin:.25rem 1.2rem .8rem 0!important}
 .word-editor .ql-editor img[style*="float: right"]{float:right!important;display:block;margin:.25rem 0 .8rem 1.2rem!important}
 .word-editor .ql-editor img[style*="float: none"]{float:none!important;display:block;margin:1.4rem auto!important}
+
+
+/* Consistent Word-like writing canvas and real image wrapping */
+.word-editor{background:#fff}
+.word-editor .ql-editor{box-sizing:border-box;max-width:100%;padding:28px 32px;color:#35415a;font:400 1rem/1.85 var(--body);overflow-wrap:break-word}
+.word-editor .ql-editor p,.word-editor .ql-editor ul,.word-editor .ql-editor ol{margin:0 0 1.15em}
+.word-editor .ql-editor h1,.word-editor .ql-editor h2,.word-editor .ql-editor h3{line-height:1.25;margin:1.65em 0 .65em}
+.word-editor .ql-editor img{max-width:100%;height:auto;object-fit:contain;vertical-align:baseline}
+.word-editor .ql-editor p:has(> img[data-image-align="left"]),
+.word-editor .ql-editor p:has(> img[data-image-align="right"]){display:contents}
+.word-editor .ql-editor img[data-image-align="left"]{float:left!important;display:block!important;margin:.25rem 1.25rem .8rem 0!important}
+.word-editor .ql-editor img[data-image-align="right"]{float:right!important;display:block!important;margin:.25rem 0 .8rem 1.25rem!important}
+.word-editor .ql-editor img[data-image-align="center"],.word-editor .ql-editor img:not([data-image-align]){float:none!important;display:block!important;margin:1.35rem auto!important}
+.word-editor .ql-editor:after{content:"";display:block;clear:both}
+@media(max-width:680px){
+ .word-editor .ql-editor{padding:20px 17px;font-size:1rem;line-height:1.8}
+ .word-editor .ql-editor p:has(> img[data-image-align]){display:block}
+ .word-editor .ql-editor img[data-image-align="left"],.word-editor .ql-editor img[data-image-align="right"]{float:none!important;display:block!important;max-width:100%;margin:1.2rem auto!important}
+}
