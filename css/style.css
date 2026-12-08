@@ -28,3 +28,76 @@
 .language-row{display:grid;grid-template-columns:130px 1fr;gap:14px;padding-top:18px;align-items:start}
 .language-row .tag-list span{background:#fff;color:#536078;border:1px solid var(--line)}
 @media(max-width:680px){.cv-project-grid{grid-template-columns:1fr}.lab-cta{align-items:flex-start;flex-direction:column}.personal-details p,.language-row{grid-template-columns:1fr;gap:4px}}
+
+
+/* Portfolio refinement: wider layout, tighter rhythm, stronger skills and project navigation */
+.container{width:min(1440px,calc(100% - 64px))}
+.section-pad{padding:68px 0}
+.hero{padding-top:72px;padding-bottom:68px}
+.hero-grid{grid-template-columns:1.12fr .88fr;gap:48px}
+.hero-visual{min-height:420px}
+.photo-frame{width:min(360px,82%);aspect-ratio:4/5;padding:7px;border-radius:26px;transform:none;background:#fff;box-shadow:0 20px 48px rgba(32,48,80,.16)}
+.profile-photo{border-radius:20px;object-position:center 28%}
+.orbit-one{width:420px;height:330px}.orbit-two{width:380px;height:400px}
+.note-top{left:-12px;top:52px}.note-bottom{right:-10px;bottom:48px}
+.two-column{gap:56px}
+.section-heading-wide{margin-bottom:28px}
+.timeline{gap:14px}.timeline-card{padding:21px 24px}
+.skills-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.skill-card{padding:20px 21px}
+.skill-card:first-child{grid-column:span 2;border:1px solid #cfc8fb;background:linear-gradient(135deg,#fff 0%,#f4f1ff 100%)}
+.skill-card:first-child h3{font-size:1.12rem;color:#4d3db8}
+.cv-skill-list{columns:2;column-gap:28px;font-size:.78rem}
+.cv-skill-list li{break-inside:avoid}
+.cv-project-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cv-project-grid .project-card{min-height:0;padding:22px}
+.project-visual{width:100%;height:112px;border-radius:13px;margin:0 0 19px;display:flex;align-items:center;justify-content:space-between;padding:18px 20px;overflow:hidden}
+.project-visual>span:last-child{font:500 .62rem var(--mono);letter-spacing:.08em;opacity:.8}
+.visual-iot{background:linear-gradient(120deg,#e4f6f3,#c9ece6);color:#137f79}
+.visual-java{background:linear-gradient(120deg,#f0eaff,#ddd5ff);color:#6751bd}
+.visual-cyber{background:linear-gradient(120deg,#e5edff,#cbdcff);color:#315eb5}
+.visual-network{background:linear-gradient(120deg,#fff0df,#f8ddbb);color:#a4651b}
+.visual-symbol{font:700 2.5rem var(--display);line-height:1}
+.project-links{display:flex;gap:18px;flex-wrap:wrap;padding-top:14px;margin-top:auto;border-top:1px solid var(--line);width:100%}
+.project-links a,.project-out-link{font-size:.76rem;font-weight:700;color:var(--purple)}
+.project-links a:hover,.project-out-link:hover{color:var(--blue);text-decoration:underline}
+.lab-cta{margin-top:18px}
+.personal-details p{padding:7px 0}
+.contact-section{padding-top:28px;padding-bottom:60px}
+.contact-panel{padding:36px 42px}
+.lab-page-head{padding:58px 0 42px}
+.lab-page-head h1{font:800 clamp(2.5rem,6vw,4.4rem)/1.1 var(--display);letter-spacing:-.06em;margin:0}
+.lab-project-list{display:grid;gap:16px}
+.lab-project{display:grid;grid-template-columns:170px 1fr;gap:30px;padding:27px;background:#fff;border:1px solid var(--line);border-radius:18px}
+.lab-project-icon{height:150px;border-radius:14px;display:grid;place-items:center}
+.lab-project-icon .visual-symbol{font-size:3.3rem}
+.lab-project h2{font:800 1.35rem var(--display);letter-spacing:-.035em;margin:0 0 8px}
+.lab-project p:not(.eyebrow){color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.lab-project .eyebrow{margin-bottom:7px}
+.project-out-link{display:inline-block;margin-top:17px}
+@media(max-width:900px){
+ .container{width:min(100% - 40px,760px)}
+ .hero-grid{gap:24px}
+ .two-column{gap:35px}
+ .skills-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .skill-card:first-child{grid-column:span 2}
+ .lab-project{grid-template-columns:130px 1fr;gap:22px}
+}
+@media(max-width:680px){
+ .container{width:calc(100% - 32px)}
+ .section-pad{padding:52px 0}
+ .hero{padding:48px 0 46px}
+ .hero-grid{grid-template-columns:1fr;gap:24px}
+ .hero-visual{min-height:320px}
+ .photo-frame{width:230px}
+ .note-top{left:0;top:25px}.note-bottom{right:0;bottom:20px}
+ .two-column{grid-template-columns:1fr;gap:20px}
+ .skills-grid{grid-template-columns:1fr}
+ .skill-card:first-child{grid-column:auto}
+ .cv-skill-list{columns:1}
+ .cv-project-grid{grid-template-columns:1fr}
+ .contact-panel{padding:28px 22px}
+ .lab-page-head{padding:42px 0 30px}
+ .lab-project{grid-template-columns:1fr;padding:20px;gap:18px}
+ .lab-project-icon{height:95px}
+}
