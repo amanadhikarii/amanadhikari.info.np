@@ -21,6 +21,13 @@
       </div>
       <div id="dashboard" hidden>
         <div class="admin-user" id="adminUser"></div>
+        <section class="management-panel">
+          <h2>Manage articles</h2>
+          <p>Open a published article to edit it, or delete it from the redesign branch.</p>
+          <div id="publishedList" class="managed-list"><p>Loading published articles…</p></div>
+          <h2>Saved drafts</h2>
+          <div id="draftList" class="managed-list"><p>Loading drafts…</p></div>
+        </section>
         <form id="postForm">
           <label for="postTitle">Article title</label>
           <input id="postTitle" name="title" maxlength="120" required placeholder="e.g. Understanding VLANs">
@@ -46,12 +53,14 @@
           </section>
           <div class="admin-actions">
             <button class="button button-primary" id="publishButton" type="submit">Publish to redesign branch</button>
+            <button class="button button-secondary" id="saveDraftButton" type="button">Save as draft</button>
+            <button class="button button-secondary" id="cancelEditButton" type="button">Clear editor</button>
             <button class="button button-secondary" id="logoutButton" type="button">Sign out</button>
           </div>
         </form>
       </div>
       <p class="admin-status" id="adminStatus" role="status" aria-live="polite"></p>
-      <p class="admin-footnote">Publishing currently saves to the <code>redesign</code> branch. It will not change your live website on <code>main</code>.</p>
+      <p class="admin-footnote">Publishing, editing and deleting currently affect only the <code>redesign</code> branch. Your live website on <code>main</code> is unchanged.</p>
     </section>
   </main>
   <script src="admin.js"></script>
