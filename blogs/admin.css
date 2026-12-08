@@ -52,3 +52,5 @@
 .inbox-heading h3{margin:0 0 5px;color:#252940;font:700 1rem var(--display)}
 .admin-status:empty{display:none}
 @media(max-width:680px){.overview-tiles{grid-template-columns:1fr}.overview-tiles button{padding:16px}.admin-view #postForm{padding:16px}.admin-view>.management-panel{padding:16px}}
+
+#dashboard[hidden]{display:none!important}#dashboard:not([hidden]){display:block!important}
