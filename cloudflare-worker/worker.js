@@ -156,6 +156,40 @@ async function handle(request, env) {
     catch { return json({ error: "Draft index is invalid JSON." }, 502, headers); }
   }
 
+
+  if (path.startsWith("/api/drafts/") && request.method === "GET") {
+    const session=await getSession(request,env);if(!session)return json({error:"Please sign in again."},401,headers);
+    const slug=decodeURIComponent(path.slice("/api/drafts/".length));if(!/^[a-z0-9-]{1,70}$/.test(slug))return json({error:"Invalid draft identifier."},400,headers);
+    const owner=env.GITHUB_REPO_OWNER,repo=env.GITHUB_REPO_NAME,branch=env.GITHUB_BRANCH||"redesign",token=session.token;
+    const idx=await githubFetch(`/repos/${owner}/${repo}/contents/blogs/drafts/index.json?ref=${encodeURIComponent(branch)}`,token);
+    if(!idx.ok)return json({error:"Could not load drafts."},502,headers);
+    const indexFile=await idx.json();let drafts;try{drafts=JSON.parse(decodeBase64Utf8(indexFile.content));}catch{return json({error:"Draft index is invalid."},502,headers);}
+    const draft=drafts.find(x=>x.slug===slug);if(!draft)return json({error:"Draft not found."},404,headers);
+    const file=await githubFetch(`/repos/${owner}/${repo}/contents/blogs/${draft.file}?ref=${encodeURIComponent(branch)}`,token);
+    if(!file.ok)return json({error:"Could not load draft content."},502,headers);
+    const data=await file.json();return json({draft,markdown:decodeBase64Utf8(data.content),branch},200,headers);
+  }
+
+  if (path.startsWith("/api/drafts/") && request.method === "PUT") {
+    const session=await getSession(request,env);if(!session)return json({error:"Please sign in again."},401,headers);
+    if(request.headers.get("X-CSRF-Token")!==session.csrf)return json({error:"Invalid request token."},403,headers);
+    const slug=decodeURIComponent(path.slice("/api/drafts/".length));if(!/^[a-z0-9-]{1,70}$/.test(slug))return json({error:"Invalid draft identifier."},400,headers);
+    let body;try{body=await request.json();}catch{return json({error:"Invalid JSON request."},400,headers);}
+    const title=String(body.title||"").trim(),summary=String(body.summary||"").trim(),markdown=String(body.markdown||"").trim(),tags=Array.isArray(body.tags)?body.tags.map(x=>String(x).trim()).filter(Boolean).slice(0,8):[];
+    if(title.length<4||title.length>120||summary.length<20||summary.length>300||markdown.length<50||markdown.length>50000)return json({error:"Check the title (4–120 chars), summary (20–300 chars), and article (50–50,000 chars)."},400,headers);
+    const owner=env.GITHUB_REPO_OWNER,repo=env.GITHUB_REPO_NAME,branch=env.GITHUB_BRANCH||"redesign",token=session.token,indexPath="blogs/drafts/index.json";
+    const idx=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}?ref=${encodeURIComponent(branch)}`,token);if(!idx.ok)return json({error:"Could not load draft index."},502,headers);
+    const indexFile=await idx.json();let drafts;try{drafts=JSON.parse(decodeBase64Utf8(indexFile.content));}catch{return json({error:"Draft index is invalid."},502,headers);}
+    const draft=drafts.find(x=>x.slug===slug);if(!draft)return json({error:"Draft not found."},404,headers);
+    const filePath=`blogs/${draft.file}`,old=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}`,token);if(!old.ok)return json({error:"Could not read draft file."},502,headers);
+    const oldFile=await old.json(),saved=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Update draft: ${title}`,content:base64Utf8(markdown+"\\n"),sha:oldFile.sha,branch})});
+    if(!saved.ok)return json({error:"Could not update draft content."},502,headers);
+    Object.assign(draft,{title,summary,tags,updatedAt:new Date().toISOString()});
+    const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Update draft index: ${title}`,content:base64Utf8(JSON.stringify(drafts,null,2)+"\\n"),sha:indexFile.sha,branch})});
+    if(!update.ok)return json({error:"Draft saved, but index update failed."},502,headers);
+    return json({ok:true,draft,branch},200,headers);
+  }
+
   if (path === "/api/drafts" && request.method === "POST") {
     const session = await getSession(request, env);
     if (!session) return json({ error: "Please sign in again." }, 401, headers);
