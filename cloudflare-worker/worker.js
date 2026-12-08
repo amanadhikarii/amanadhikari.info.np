@@ -24,7 +24,7 @@ function cookie(name, value, maxAge, sameSite = "Lax") {
 }
 function allowedOrigin(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const allowed = (env.ALLOWED_ORIGINS || "https://amanadhikari.info.np").split(",").map((x) => x.trim());
+  const allowed = [...new Set(["https://amanadhikari.info.np", "https://amanadhikari-info-np.pages.dev", ...(env.ALLOWED_ORIGINS || "").split(",").map((x) => x.trim()).filter(Boolean)])];
   return allowed.includes(origin) ? origin : "";
 }
 function corsHeaders(origin) {
