@@ -83,7 +83,7 @@ async function handle(request, env) {
     const message = String(body.message || "").trim();
     const website = String(body.website || "").trim();
     if (website) return json({ ok: true }, 201, headers);
-    if (name.length < 2 || name.length > 80 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 120 || message.length < 10 || message.length > 3000) {
+    if (name.length < 2 || name.length > 80 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120 || message.length < 10 || message.length > 3000) {
       return json({ error: "Please provide a valid name, email address, and message (10–3,000 characters)." }, 400, headers);
     }
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -307,7 +307,7 @@ async function handle(request, env) {
     const oldFile=await old.json();
     const saved=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Edit blog: ${title}`,content:base64Utf8(markdown+"\n"),sha:oldFile.sha,branch})});
     if(!saved.ok)return json({error:"Could not update article content."},502,headers);
-    Object.assign(post,{title,summary,tags,readingTime:`${Math.max(1,Math.ceil(markdown.split(/\\s+/).filter(Boolean).length/200))} min read`});
+    Object.assign(post,{title,summary,tags,readingTime:`${Math.max(1,Math.ceil(markdown.split(/\s+/).filter(Boolean).length/200))} min read`});
     const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Update blog index: ${title}`,content:base64Utf8(JSON.stringify(posts,null,2)+"\n"),sha:indexFile.sha,branch})});
     if(!update.ok)return json({error:"Article content saved, but its index update failed."},502,headers);
     return json({ok:true,post,branch},200,headers);
