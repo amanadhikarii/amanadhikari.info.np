@@ -253,10 +253,10 @@ async function handle(request, env) {
     const minuteBucket = Math.floor(now / 60000);
     const hourBucket = Math.floor(now / 3600000);
     const dayBucket = new Date(now).toISOString().slice(0, 10);
-    const minuteTtl = Math.max(1, Math.ceil((minuteBucket + 1) * 60000 - now) / 1000);
-    const hourTtl = Math.max(1, Math.ceil((hourBucket + 1) * 3600000 - now) / 1000);
+    const minuteTtl = Math.max(60, Math.ceil(((minuteBucket + 1) * 60000 - now) / 1000));
+    const hourTtl = Math.max(60, Math.ceil(((hourBucket + 1) * 3600000 - now) / 1000));
     const dayEnd = Date.parse(dayBucket + "T00:00:00.000Z") + 86400000;
-    const dayTtl = Math.max(1, Math.ceil((dayEnd - now) / 1000));
+    const dayTtl = Math.max(60, Math.ceil((dayEnd - now) / 1000));
     const prefix = "contact-limit:" + rateHash + ":";
     if (!(await consumeKvLimit(env, prefix + "minute:" + minuteBucket, 1, minuteTtl))) {
       return json({ error: "Please wait a little before sending another message." }, 429, headers);
