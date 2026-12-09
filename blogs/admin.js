@@ -105,13 +105,8 @@ inlineImageFiles.addEventListener("change",async()=>{
       const range=quill.getSelection(true);const index=range?range.index:quill.getLength()-1;
       const imageUrl=blogAssetUrl(result.path);quill.insertEmbed(index,"image",imageUrl,"user");
       const image=quill.root.querySelector('img[src="'+CSS.escape(imageUrl)+'"]');
-      const alt=file.name.replace(/\.[^.]+$/,"");
-      if(image)image.setAttribute("alt",alt);
-      const figureNumber=quill.root.querySelectorAll("img").length;
-      const captionText="Figure "+figureNumber+". Click to add caption";
-      quill.insertText(index+1,captionText+"\\n","user");
-      quill.formatLine(index+1,captionText.length+1,"figureCaption",imageUrl,"user");
-      quill.setSelection(index+captionText.length+2,0,"silent");inserted++;
+      if(image)image.setAttribute("alt",file.name.replace(/\\.[^.]+$/,""));
+      quill.setSelection(index+1,0,"silent");inserted++;
     }
     if(inserted)showStatus(inserted+" picture"+(inserted===1?"":"s")+" inserted into the article. Save your draft or publish to keep them.","success");
   }catch(error){showStatus(error.message,"error");}
@@ -297,7 +292,7 @@ if(window.Quill){
       let target=editorIndexAtPoint(event.clientX,event.clientY),added=0;
       for(const file of files){
         if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>2*1024*1024){showStatus(file.name+" skipped: use JPG, PNG, WEBP or GIF up to 2 MB.","error");continue;}
-        try{const result=await uploadBlogAsset(file,title);const imageUrl=blogAssetUrl(result.path);quill.insertEmbed(target,"image",imageUrl,"user");const image=Array.from(quill.root.querySelectorAll("img")).find(item=>item.getAttribute("src")===imageUrl);if(image)image.alt=file.name.replace(/\.[^.]+$/,"");const figureNumber=quill.root.querySelectorAll("img").length;const captionText="Figure "+figureNumber+". Click to add caption";quill.insertText(target+1,captionText+"\\n","user");quill.formatLine(target+1,captionText.length+1,"figureCaption",imageUrl,"user");target+=captionText.length+2;added++;}
+        try{const result=await uploadBlogAsset(file,title);const imageUrl=blogAssetUrl(result.path);quill.insertEmbed(target,"image",imageUrl,"user");const image=Array.from(quill.root.querySelectorAll("img")).find(item=>item.getAttribute("src")===imageUrl);if(image)image.alt=file.name.replace(/\\.[^.]+$/,"");target+=2;added++;}
         catch(error){showStatus(error.message,"error");}
       }
       if(added)showStatus(added+" image"+(added===1?"":"s")+" added by drag and drop.","success");
@@ -325,8 +320,8 @@ if(window.Quill){
       quill.deleteText(from,1,"user");if(to>from)to--;
       quill.insertEmbed(to,"image",src,"user");
       if(captionNode&&captionText){
-        quill.insertText(to+1,captionText+"\\n","user");
-        quill.formatLine(to+1,captionText.length+1,"figureCaption",src,"user");
+        quill.insertText(to+1,"\\n"+captionText+"\\n","user");
+        quill.formatLine(to+2,captionText.length+1,"figureCaption",src,"user");
       }
       const moved=Array.from(quill.root.querySelectorAll("img")).find(img=>Quill.find(img)&&quill.getIndex(Quill.find(img))===to);
       if(moved){moved.alt=alt;if(formats.imageWidth)quill.formatText(to,1,"imageWidth",formats.imageWidth,"user");if(formats.imageAlign)quill.formatText(to,1,"imageAlign",formats.imageAlign,"user");selectedImage=moved;updateImageControls();}
@@ -356,8 +351,8 @@ if(window.Quill){
     const caption=prompt("Enter the figure caption:",existing?.textContent.replace(/^Figure \\d+\\.\\s*/, "")||"");
     if(!caption||!caption.trim())return;
     const text="Figure "+number+". "+caption.trim();
-    if(existing){const captionBlot=Quill.find(existing),captionIndex=quill.getIndex(captionBlot);quill.deleteText(captionIndex,existing.textContent.length+1,"user");quill.insertText(captionIndex,text+"\\n","user");quill.formatLine(captionIndex,text.length+1,"figureCaption",src,"user");}
-    else{quill.insertText(index+1,text+"\\n","user");quill.formatLine(index+1,text.length+1,"figureCaption",src,"user");}
+    if(existing){const captionBlot=Quill.find(existing),captionIndex=quill.getIndex(captionBlot);quill.deleteText(captionIndex,existing.textContent.length+1,"user");quill.insertText(index+1,"\\n"+text+"\\n","user");quill.formatLine(index+2,text.length+1,"figureCaption",src,"user");}
+    else{quill.insertText(index+1,"\\n"+text+"\\n","user");quill.formatLine(index+2,text.length+1,"figureCaption",src,"user");}
     selectedImage.alt=text;selectedImage.title=text;
     showStatus("Figure "+number+" caption saved directly below its image.","success");
   });
