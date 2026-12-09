@@ -229,7 +229,7 @@ async function handle(request, env) {
     const response = await githubFetch(`/repos/${owner}/${repo}/contents/blogs/drafts/index.json?ref=${encodeURIComponent(branch)}`, session.token);
     if (response.status === 404) return json({ drafts: [], branch }, 200, headers);
     const data = await response.json();
-    if (!response.ok) return json({ error: "Could not load drafts." }, 502, headers);
+    if (!response.ok) return json({ error: `Could not load drafts (GitHub HTTP ${response.status}): ${String(data.message || "Unknown GitHub API error").slice(0, 240)}` }, 502, headers);
     try { return json({ drafts: JSON.parse(decodeBase64Utf8(data.content)), branch }, 200, headers); }
     catch { return json({ error: "Draft index is invalid JSON." }, 502, headers); }
   }
