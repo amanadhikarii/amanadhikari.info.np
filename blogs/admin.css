@@ -195,3 +195,7 @@
 /* Captions are editable paragraph blocks linked to their image URL. */
 .word-editor .ql-editor p.ql-figure-caption{display:block;clear:both;margin:-.45rem auto 1.35rem!important;text-align:center;color:#687086;font:italic .88rem/1.5 Georgia,"Times New Roman",serif;max-width:100%;}
 .word-editor .ql-editor p.ql-figure-caption:focus{outline:1px dashed #9b96d8;outline-offset:3px;}
+
+/* Optional figure captions: only shown after using Add Figure Caption. */
+.word-editor .ql-editor p.ql-figure-caption{display:block;clear:both;width:100%;box-sizing:border-box;margin:.35rem 0 1.25rem!important;text-align:center;color:#687086;font:italic .9rem/1.5 Georgia,"Times New Roman",serif;}
+.word-editor .ql-editor p.ql-figure-caption:focus{outline:1px dashed #9b96d8;outline-offset:3px;}
