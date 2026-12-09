@@ -19,7 +19,7 @@ function fillEditor(data,kind,slug){
   editingPostSlug=kind==="post"?slug:"";
   editingDraftSlug=kind==="draft"?slug:"";
   const editorTitle=document.querySelector("#postForm .editor-heading h2");if(editorTitle)editorTitle.textContent=kind==="draft"?"Edit saved draft":"Write a new article";
-  document.getElementById("publishButton").textContent=editingPostSlug?"Save article changes":"Publish to redesign branch";
+  document.getElementById("publishButton").textContent=editingPostSlug?"Save article changes":"Publish article";
   document.getElementById("saveDraftButton").textContent=editingDraftSlug?"Update saved draft":"Save as draft";
   showAdminView(kind==="draft"?"drafts":"editor");
 }
@@ -62,7 +62,7 @@ function resetAdminSession(){
 }
 document.getElementById("loginButton").addEventListener("click",()=>location.href=API_BASE+"/auth/login");
 document.getElementById("resetSessionButton").addEventListener("click",resetAdminSession);
-document.getElementById("publishedList").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-post]"),del=e.target.closest("[data-delete-post]");if(edit){try{const slug=edit.dataset.editPost,d=await api("/api/posts/"+encodeURIComponent(slug),{method:"GET",headers:{}});fillEditor({...d.post,markdown:d.markdown},"post",slug);showStatus("Editing published article: "+d.post.title);}catch(x){showStatus(x.message,"error");}}if(del){const slug=del.dataset.deletePost;if(!confirm("Delete this article from the redesign branch? This cannot be undone here."))return;try{await api("/api/posts/"+encodeURIComponent(slug),{method:"DELETE",headers:{"X-CSRF-Token":csrfToken}});showStatus("Article deleted from redesign branch.","success");await loadManagement();}catch(x){showStatus(x.message,"error");}}});
+document.getElementById("publishedList").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-post]"),del=e.target.closest("[data-delete-post]");if(edit){try{const slug=edit.dataset.editPost,d=await api("/api/posts/"+encodeURIComponent(slug),{method:"GET",headers:{}});fillEditor({...d.post,markdown:d.markdown},"post",slug);showStatus("Editing article: "+d.post.title);}catch(x){showStatus(x.message,"error");}}if(del){const slug=del.dataset.deletePost;if(!confirm("Delete this article? This action cannot be undone."))return;try{await api("/api/posts/"+encodeURIComponent(slug),{method:"DELETE",headers:{"X-CSRF-Token":csrfToken}});showStatus("Article deleted successfully.","success");await loadManagement();}catch(x){showStatus(x.message,"error");}}});
 document.getElementById("draftList").addEventListener("click",async e=>{
   const edit=e.target.closest("[data-edit-draft]"),del=e.target.closest("[data-delete-draft]");
   if(edit){
@@ -172,12 +172,12 @@ form.addEventListener("submit",async e=>{
       try{await api("/api/drafts/"+encodeURIComponent(editingDraftSlug),{method:"DELETE",headers:{"X-CSRF-Token":csrfToken}});}
       catch(cleanupError){draftCleanupWarning=" The article is published, but its saved draft could not be removed. Refresh Drafts and delete the leftover draft manually.";}
     }
-    showStatus("Published “"+d.post.title+"” on the "+d.branch+" branch. The live main site is unchanged."+draftCleanupWarning,draftCleanupWarning?"error":"success");
+    showStatus("Published “"+d.post.title+"” successfully.+draftCleanupWarning,draftCleanupWarning?"error":"success");
     form.reset();editingPostSlug="";editingDraftSlug="";
     if(wasEditingDraft){document.getElementById("draftEditorHost").hidden=true;document.getElementById("newArticleEditorHost").appendChild(form);form.hidden=false;showAdminView("drafts");}
     await loadManagement();
   }catch(x){showStatus(x.message,"error");}
-  finally{b.disabled=false;b.textContent="Publish to redesign branch";}
+  finally{b.disabled=false;b.textContent="Publish article";}
 });
 document.getElementById("cancelEditButton").addEventListener("click",()=>{
   if(editingDraftSlug){
@@ -188,7 +188,7 @@ document.getElementById("cancelEditButton").addEventListener("click",()=>{
     form.hidden=false;showAdminView("drafts");
   }else{
     form.reset();editingPostSlug="";
-    document.getElementById("publishButton").textContent="Publish to redesign branch";
+    document.getElementById("publishButton").textContent="Publish article";
     document.getElementById("saveDraftButton").textContent="Save as draft";
     showStatus("New article editor cleared.");
   }
@@ -445,7 +445,7 @@ function openNewArticleWorkspace(){
   document.getElementById("draftEditorHost").hidden=true;
   document.getElementById("newArticleEditorHost").appendChild(form);
   form.hidden=false;
-  document.getElementById("publishButton").textContent="Publish to redesign branch";
+  document.getElementById("publishButton").textContent="Publish article";
   document.getElementById("saveDraftButton").textContent="Save as draft";
   const editorTitle=document.querySelector("#postForm .editor-heading h2");if(editorTitle)editorTitle.textContent="Write a new article";
   showAdminView("editor");
