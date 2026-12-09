@@ -25,7 +25,19 @@ function cookie(name, value, maxAge, sameSite = "Lax") {
 function allowedOrigin(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowed = [...new Set(["https://amanadhikari.info.np", "https://amanadhikari-info-np.pages.dev", ...(env.ALLOWED_ORIGINS || "").split(",").map((x) => x.trim()).filter(Boolean)])];
-  return allowed.includes(origin) ? origin : "";
+  if (allowed.includes(origin)) return origin;
+
+  // Allow HTTPS preview deployments belonging to this Cloudflare Pages project.
+  try {
+    const parsed = new URL(origin);
+    const host = parsed.hostname.toLowerCase();
+    if (parsed.protocol === "https:" && !parsed.port && host.endsWith(".amanadhikari-info-np.pages.dev")) {
+      return origin;
+    }
+  } catch {
+    // Invalid Origin headers are rejected.
+  }
+  return "";
 }
 function corsHeaders(origin) {
   return origin ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "Content-Type, X-CSRF-Token", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Vary": "Origin" } : {};
@@ -59,6 +71,13 @@ async function getSession(request, env) {
   const raw = await env.BLOG_SESSIONS.get(`session:${id}`);
   if (!raw) return null;
   try { return { id, ...JSON.parse(raw) }; } catch { return null; }
+}
+
+async function consumeKvLimit(env, key, limit, ttlSeconds) {
+  const current = Number(await env.BLOG_SESSIONS.get(key) || "0");
+  if (!Number.isSafeInteger(current) || current >= limit) return false;
+  await env.BLOG_SESSIONS.put(key, String(current + 1), { expirationTtl: ttlSeconds });
+  return true;
 }
 function slugify(value) {
   return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
@@ -219,8 +238,18 @@ async function handle(request, env) {
 
   // Public contact form submission. Messages are stored in the private KV namespace.
   if (path === "/api/contact" && request.method === "POST") {
-    let body;
-    try { body = await request.json(); } catch { return json({ error: "Invalid message request." }, 400, headers); }
+    const declaredLength = Number(request.headers.get("Content-Length") || "0");
+    if (declaredLength > 8192) return json({ error: "Message request is too large." }, 413, headers);
+    if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) {
+      return json({ error: "Please submit the message as JSON." }, 415, headers);
+    }
+    let rawBody, body;
+    try {
+      rawBody = await request.text();
+      if (new TextEncoder().encode(rawBody).byteLength > 8192) return json({ error: "Message request is too large." }, 413, headers);
+      body = JSON.parse(rawBody);
+    } catch { return json({ error: "Invalid message request." }, 400, headers); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid message request." }, 400, headers);
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
     const message = String(body.message || "").trim();
@@ -230,11 +259,28 @@ async function handle(request, env) {
       return json({ error: "Please provide a valid name, email address, and message (10–3,000 characters)." }, 400, headers);
     }
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const edgeLimit = await env.BLOG_API_LIMITER.limit({ key: "contact:" + ip });
+    if (!edgeLimit.success) return json({ error: "Too many requests. Please try again shortly." }, 429, { ...headers, "Retry-After": "60" });
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
     const rateHash = [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
-    const rateKey = "contact-rate:" + rateHash;
-    if (await env.BLOG_SESSIONS.get(rateKey)) return json({ error: "Please wait a little before sending another message." }, 429, headers);
-    await env.BLOG_SESSIONS.put(rateKey, "1", { expirationTtl: 60 });
+    const now = Date.now();
+    const minuteBucket = Math.floor(now / 60000);
+    const hourBucket = Math.floor(now / 3600000);
+    const dayBucket = new Date(now).toISOString().slice(0, 10);
+    const minuteTtl = Math.max(60, Math.ceil(((minuteBucket + 1) * 60000 - now) / 1000));
+    const hourTtl = Math.max(60, Math.ceil(((hourBucket + 1) * 3600000 - now) / 1000));
+    const dayEnd = Date.parse(dayBucket + "T00:00:00.000Z") + 86400000;
+    const dayTtl = Math.max(60, Math.ceil((dayEnd - now) / 1000));
+    const prefix = "contact-limit:" + rateHash + ":";
+    if (!(await consumeKvLimit(env, prefix + "minute:" + minuteBucket, 1, minuteTtl))) {
+      return json({ error: "Please wait a little before sending another message." }, 429, headers);
+    }
+    if (!(await consumeKvLimit(env, prefix + "hour:" + hourBucket, 3, hourTtl))) {
+      return json({ error: "You've reached the contact form limit. Please try again later." }, 429, headers);
+    }
+    if (!(await consumeKvLimit(env, prefix + "day:" + dayBucket, 5, dayTtl))) {
+      return json({ error: "The daily contact form limit has been reached. Please try again tomorrow." }, 429, headers);
+    }
     const id = randomToken(12);
     const record = { id, name, email, message, read: false, createdAt: new Date().toISOString() };
     await env.BLOG_SESSIONS.put("contact:" + id, JSON.stringify(record));
@@ -246,6 +292,9 @@ async function handle(request, env) {
     if (!/^[a-z0-9-]{1,70}$/.test(slug)) return json({ error: "Invalid article identifier." }, 400, headers);
     const countKey = "blog-views:" + slug;
     if (request.method === "POST") {
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const edgeLimit = await env.BLOG_API_LIMITER.limit({ key: "views:" + ip + ":" + slug });
+      if (!edgeLimit.success) return json({ error: "Too many view updates. Please try again shortly." }, 429, { ...headers, "Retry-After": "60" });
       let body; try { body = await request.json(); } catch { return json({ error: "Invalid view request." }, 400, headers); }
       const visitorId = String(body.visitorId || "");
       if (visitorId.length < 20 || visitorId.length > 160) return json({ error: "Invalid visitor identifier." }, 400, headers);
@@ -253,6 +302,24 @@ async function handle(request, env) {
       const visitorHash = [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
       const visitorKey = "blog-viewer:" + slug + ":" + visitorHash;
       if (!(await env.BLOG_SESSIONS.get(visitorKey))) {
+        // Add per-IP limits so a caller cannot inflate counts by rotating visitor IDs.
+        // Existing browser deduplication remains in place for 24 hours.
+        const ip = request.headers.get("CF-Connecting-IP") || "";
+        if (ip) {
+          const ipDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+          const ipHash = [...new Uint8Array(ipDigest)].map(x => x.toString(16).padStart(2, "0")).join("");
+          const now = Date.now();
+          const hourBucket = Math.floor(now / 3600000);
+          const dayBucket = new Date(now).toISOString().slice(0, 10);
+          const hourTtl = Math.max(60, Math.ceil((3600000 - (now % 3600000)) / 1000));
+          const dayTtl = Math.max(60, Math.ceil((86400000 - (now % 86400000)) / 1000));
+          const ipPrefix = "blog-view-ip:" + slug + ":" + ipHash + ":";
+          const withinHour = await consumeKvLimit(env, ipPrefix + "hour:" + hourBucket, 30, hourTtl);
+          const withinDay = withinHour && await consumeKvLimit(env, ipPrefix + "day:" + dayBucket, 100, dayTtl);
+          if (!withinHour || !withinDay) {
+            return json({ slug, views: Number(await env.BLOG_SESSIONS.get(countKey) || 0), counted: false }, 200, headers);
+          }
+        }
         const views = Number(await env.BLOG_SESSIONS.get(countKey) || 0) + 1;
         await env.BLOG_SESSIONS.put(visitorKey, "1", { expirationTtl: 86400 });
         await env.BLOG_SESSIONS.put(countKey, String(views));
@@ -631,11 +698,20 @@ async function handle(request, env) {
     const session = await getSession(request, env);
     if (!session) return json({ error: "Please sign in again." }, 401, headers);
     if (request.headers.get("X-CSRF-Token") !== session.csrf) return json({ error: "Invalid request token." }, 403, headers);
+    const edgeLimit = await env.BLOG_API_LIMITER.limit({ key: "upload:" + session.id });
+    if (!edgeLimit.success) return json({ error: "Upload rate limit reached. Please wait before trying again." }, 429, { ...headers, "Retry-After": "60" });
+    const maxRequestBytes = 7_200_000;
+    const declaredLength = Number(request.headers.get("Content-Length") || 0);
+    if (declaredLength > maxRequestBytes) return json({ error: "Upload request is too large." }, 413, headers);
+    let rawBody;
+    try { rawBody = await request.text(); } catch { return json({ error: "Invalid upload request." }, 400, headers); }
+    if (new TextEncoder().encode(rawBody).byteLength > maxRequestBytes) return json({ error: "Upload request is too large." }, 413, headers);
     let body;
-    try { body = await request.json(); } catch { return json({ error: "Invalid upload request." }, 400, headers); }
+    try { body = JSON.parse(rawBody); } catch { return json({ error: "Invalid upload request." }, 400, headers); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid upload request." }, 400, headers);
     const title = String(body.title || "").trim();
     if (title.length < 4 || title.length > 120) return json({ error: "Enter an article title (4–120 characters) before uploading media." }, 400, headers);
-    const filename = String(body.filename || "").split(/[\\/]/).pop().replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 100);
+    const filename = String(body.filename || "").split(/[\\\\/]/).pop().replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 100);
     const mimeType = String(body.mimeType || "");
     const contentBase64 = String(body.contentBase64 || "");
     const isPdf = mimeType === "application/pdf" && filename.toLowerCase().endsWith(".pdf");
@@ -644,7 +720,25 @@ async function handle(request, env) {
     if (!filename || (!isPdf && !imageTypes[mimeType])) return json({ error: "Only JPG, PNG, WEBP, GIF images and PDF files are allowed." }, 400, headers);
     if (isPdf && contentBase64.length > Math.ceil(maxBytes * 4 / 3) + 8) return json({ error: "PDF files must be 5 MB or smaller." }, 413, headers);
     if (!isPdf && contentBase64.length > Math.ceil(maxBytes * 4 / 3) + 8) return json({ error: "Images must be 2 MB or smaller." }, 413, headers);
-    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(contentBase64)) return json({ error: "Invalid file encoding." }, 400, headers);
+    if (!contentBase64 || contentBase64.length % 4 !== 0 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(contentBase64)) return json({ error: "Invalid file encoding." }, 400, headers);
+    let fileBytes;
+    try {
+      const binary = atob(contentBase64);
+      fileBytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    } catch {
+      return json({ error: "Invalid file encoding." }, 400, headers);
+    }
+    if (!fileBytes.length || fileBytes.byteLength > maxBytes) return json({ error: isPdf ? "PDF files must be 5 MB or smaller." : "Images must be 2 MB or smaller." }, 413, headers);
+    const startsWith = (...signature) => signature.every((byte, index) => fileBytes[index] === byte);
+    const asciiAt = (value, offset = 0) => value.split("").every((char, index) => fileBytes[offset + index] === char.charCodeAt(0));
+    const signatureMatches = isPdf
+      ? asciiAt("%PDF-")
+      : mimeType === "image/jpeg" ? startsWith(0xFF, 0xD8, 0xFF)
+      : mimeType === "image/png" ? startsWith(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+      : mimeType === "image/gif" ? asciiAt("GIF87a") || asciiAt("GIF89a")
+      : mimeType === "image/webp" ? asciiAt("RIFF") && asciiAt("WEBP", 8)
+      : false;
+    if (!signatureMatches) return json({ error: "The file contents do not match the selected file type. Please choose a valid JPG, PNG, WEBP, GIF or PDF file." }, 400, headers);
     const slug = slugify(title) || "untitled";
     const extension = isPdf ? ".pdf" : imageTypes[mimeType];
     const safeName = filename.replace(/\.[^.]+$/, "").slice(0, 80) + extension;

@@ -10,5 +10,22 @@
       "Networking"
     ],
     "file": "posts/understanding-computer-networking-a-beginner-s-guide.md"
+  },
+  {
+    "slug": "building-a-phishing-detection-system-using-python-and-machine-learning",
+    "title": "Building a Phishing Detection System Using Python and Machine Learning",
+    "summary": "The Phishing Detection System is designed to examine suspicious URLs and websites using multiple analysis techniques.\nInstead of relying on a single indicator, the project explores different aspects of a website to understand whether it exhibits characteristics commonly associated with phishing.",
+    "date": "2026-12-09",
+    "publishedAt": "2026-12-09T10:02:50.183Z",
+    "readingTime": "3 min read",
+    "tags": [
+      "Phishing Detection",
+      "Python",
+      "Machine Learning",
+      "Web Security",
+      "FastAPI"
+    ],
+    "file": "posts/building-a-phishing-detection-system-using-python-and-machine-learning.md",
+    "updatedAt": "2026-12-09T10:07:27.614Z"
   }
 ]
