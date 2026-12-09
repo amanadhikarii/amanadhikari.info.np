@@ -5,7 +5,22 @@ function showStatus(m,t=""){statusBox.textContent=m;statusBox.className="admin-s
 async function api(path,options={}){const response=await fetch(API_BASE+path,{credentials:"include",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Request failed.");return data;}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function payload(){const editorHtml=window.blogQuill?window.blogQuill.root.innerHTML:document.getElementById("postMarkdown").value;return{title:document.getElementById("postTitle").value.trim(),summary:document.getElementById("postSummary").value.trim(),tags:document.getElementById("postTags").value.split(",").map(x=>x.trim()).filter(Boolean),markdown:editorHtml.trim()};}
-function fillEditor(data,kind,slug){document.getElementById("postTitle").value=data.title||"";document.getElementById("postSummary").value=data.summary||"";document.getElementById("postTags").value=(data.tags||[]).join(", ");document.getElementById("postMarkdown").value=data.markdown||"";if(window.blogQuill){const source=String(data.markdown||"");const html=source.trim().startsWith("<")?source:(window.marked?marked.parse(source):source);window.blogQuill.clipboard.dangerouslyPasteHTML(html);}editingPostSlug=kind==="post"?slug:"";editingDraftSlug=kind==="draft"?slug:"";document.getElementById("publishButton").textContent=editingPostSlug?"Save article changes":"Publish to redesign branch";document.getElementById("saveDraftButton").textContent=editingDraftSlug?"Update saved draft":"Save as draft";showAdminView("editor");}
+function fillEditor(data,kind,slug){
+  const formHost=kind==="draft"?document.getElementById("draftEditorHost"):document.getElementById("newArticleEditorHost");
+  formHost.appendChild(form);
+  form.hidden=false;
+  if(kind==="draft")document.getElementById("draftEditorHost").hidden=false;
+  document.getElementById("postTitle").value=data.title||"";
+  document.getElementById("postSummary").value=data.summary||"";
+  document.getElementById("postTags").value=(data.tags||[]).join(", ");
+  document.getElementById("postMarkdown").value=data.markdown||"";
+  if(window.blogQuill){const source=String(data.markdown||"");const html=source.trim().startsWith("<")?source:(window.marked?marked.parse(source):source);window.blogQuill.clipboard.dangerouslyPasteHTML(html);}
+  editingPostSlug=kind==="post"?slug:"";
+  editingDraftSlug=kind==="draft"?slug:"";
+  document.getElementById("publishButton").textContent=editingPostSlug?"Save article changes":"Publish to redesign branch";
+  document.getElementById("saveDraftButton").textContent=editingDraftSlug?"Update saved draft":"Save as draft";
+  showAdminView(kind==="draft"?"drafts":"editor");
+}
 async function loadContactMessages(){
   const list=document.getElementById("contactMessagesList");
   if(!list)return;
@@ -35,7 +50,7 @@ async function loadManagement(){
     const result=await api("/api/drafts",{method:"GET",headers:{}});
     d=result.drafts||[];
     drafts.innerHTML=d.length?d.map(x=>'<div class="managed-item"><div><strong>'+esc(x.title)+'</strong><small>Draft · '+esc((x.updatedAt||"").slice(0,10))+'</small></div><div class="managed-actions"><button type="button" data-edit-draft="'+esc(x.slug)+'">Continue editing</button></div></div>').join(""):"<p>No saved drafts yet.</p>";
-  }catch(e){drafts.textContent="Could not load drafts.";showStatus("Saved drafts: "+e.message,"error");}
+  }catch(e){drafts.textContent="Could not load drafts.";}
   try{await loadContactMessages();}catch(e){showStatus("Inbox: "+e.message,"error");}
 }
 async function loadSession(){try{const data=await api("/api/me",{method:"GET",headers:{}});csrfToken=data.csrf;loginPanel.hidden=true;dashboard.hidden=false;const u=data.user;document.getElementById("adminUser").innerHTML='<img src="'+String(u.avatar||"").replace(/"/g,"&quot;")+'" alt=""><span>Signed in as <strong>'+esc(u.name||u.login)+'</strong> (@'+esc(u.login)+')</span>';await loadManagement();}catch(error){csrfToken="";loginPanel.hidden=false;dashboard.hidden=true;if(error?.message)showStatus(error.message,"error");}}
@@ -46,7 +61,7 @@ function resetAdminSession(){
 document.getElementById("loginButton").addEventListener("click",()=>location.href=API_BASE+"/auth/login");
 document.getElementById("resetSessionButton").addEventListener("click",resetAdminSession);
 document.getElementById("publishedList").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-post]"),del=e.target.closest("[data-delete-post]");if(edit){try{const slug=edit.dataset.editPost,d=await api("/api/posts/"+encodeURIComponent(slug),{method:"GET",headers:{}});fillEditor({...d.post,markdown:d.markdown},"post",slug);showStatus("Editing published article: "+d.post.title);}catch(x){showStatus(x.message,"error");}}if(del){const slug=del.dataset.deletePost;if(!confirm("Delete this article from the redesign branch? This cannot be undone here."))return;try{await api("/api/posts/"+encodeURIComponent(slug),{method:"DELETE",headers:{"X-CSRF-Token":csrfToken}});showStatus("Article deleted from redesign branch.","success");await loadManagement();}catch(x){showStatus(x.message,"error");}}});
-document.getElementById("draftList").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-draft]");if(!edit)return;try{const slug=edit.dataset.editDraft,d=await api("/api/drafts/"+encodeURIComponent(slug),{method:"GET",headers:{}});fillEditor({...d.draft,markdown:d.markdown},"draft",slug);showStatus("Draft loaded. Publish it or save your changes as a draft.");}catch(x){showStatus(x.message,"error");}});
+document.getElementById("draftList").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-draft]");if(!edit)return;try{const slug=edit.dataset.editDraft,d=await api("/api/drafts/"+encodeURIComponent(slug),{method:"GET",headers:{}});fillEditor({...d.draft,markdown:d.markdown},"draft",slug);showStatus("Editing draft: "+d.draft.title);}catch(x){document.getElementById("draftList").textContent="Could not open this draft: "+x.message;}});
 const mediaFile=document.getElementById("mediaFile");
 const mediaAlt=document.getElementById("mediaAlt");
 const uploadMediaButton=document.getElementById("uploadMediaButton");
@@ -117,9 +132,48 @@ async function uploadSelectedMedia(){
   finally{button.disabled=false;button.textContent="Upload PDFs and add download links";mediaFile.value="";}
 }
 uploadMediaButton.addEventListener("click",uploadSelectedMedia);
-document.getElementById("saveDraftButton").addEventListener("click",async()=>{const b=document.getElementById("saveDraftButton");b.disabled=true;b.textContent="Saving…";try{const path=editingDraftSlug?"/api/drafts/"+encodeURIComponent(editingDraftSlug):"/api/drafts",d=await api(path,{method:editingDraftSlug?"PUT":"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify(payload())});editingDraftSlug=d.draft.slug;editingPostSlug="";showStatus("Draft saved to the redesign branch.","success");await loadManagement();}catch(x){showStatus(x.message,"error");}finally{b.disabled=false;b.textContent=editingDraftSlug?"Update saved draft":"Save as draft";}});
-form.addEventListener("submit",async e=>{e.preventDefault();const b=document.getElementById("publishButton");b.disabled=true;b.textContent="Saving…";try{const path=editingPostSlug?"/api/posts/"+encodeURIComponent(editingPostSlug):"/api/posts",d=await api(path,{method:editingPostSlug?"PUT":"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify(payload())});showStatus((editingPostSlug?"Updated ":"Published ")+"“"+d.post.title+"” on the "+d.branch+" branch. The live main site is unchanged.","success");form.reset();editingPostSlug="";editingDraftSlug="";await loadManagement();}catch(x){showStatus(x.message,"error");}finally{b.disabled=false;b.textContent="Publish to redesign branch";}});
-document.getElementById("cancelEditButton").addEventListener("click",()=>{form.reset();editingPostSlug="";editingDraftSlug="";document.getElementById("publishButton").textContent="Publish to redesign branch";document.getElementById("saveDraftButton").textContent="Save as draft";showStatus("Editor cleared.");});
+document.getElementById("saveDraftButton").addEventListener("click",async()=>{
+  const b=document.getElementById("saveDraftButton"),wasEditingDraft=!!editingDraftSlug;
+  b.disabled=true;b.textContent="Saving…";
+  try{
+    const path=wasEditingDraft?"/api/drafts/"+encodeURIComponent(editingDraftSlug):"/api/drafts";
+    const d=await api(path,{method:wasEditingDraft?"PUT":"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify(payload())});
+    editingPostSlug="";
+    if(wasEditingDraft){editingDraftSlug=d.draft.slug;showStatus("Draft changes saved.","success");}
+    else{form.reset();editingDraftSlug="";showStatus("New draft saved. Your new-article editor is ready for another article.","success");}
+    await loadManagement();
+  }catch(x){showStatus(x.message,"error");}
+  finally{b.disabled=false;b.textContent=editingDraftSlug?"Update saved draft":"Save as draft";}
+});
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const b=document.getElementById("publishButton"),wasEditingDraft=!!editingDraftSlug;
+  b.disabled=true;b.textContent="Publishing…";
+  try{
+    const path=editingPostSlug?"/api/posts/"+encodeURIComponent(editingPostSlug):"/api/posts";
+    const d=await api(path,{method:editingPostSlug?"PUT":"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify(payload())});
+    if(wasEditingDraft)await api("/api/drafts/"+encodeURIComponent(editingDraftSlug),{method:"DELETE",headers:{"X-CSRF-Token":csrfToken}});
+    showStatus("Published “"+d.post.title+"” on the "+d.branch+" branch. The live main site is unchanged.","success");
+    form.reset();editingPostSlug="";editingDraftSlug="";
+    if(wasEditingDraft){document.getElementById("draftEditorHost").hidden=true;document.getElementById("newArticleEditorHost").appendChild(form);form.hidden=false;showAdminView("drafts");}
+    await loadManagement();
+  }catch(x){showStatus(x.message,"error");}
+  finally{b.disabled=false;b.textContent="Publish to redesign branch";}
+});
+document.getElementById("cancelEditButton").addEventListener("click",()=>{
+  if(editingDraftSlug){
+    if(!confirm("Discard unsaved changes to this draft? The saved draft will remain unchanged."))return;
+    form.reset();editingDraftSlug="";
+    document.getElementById("draftEditorHost").hidden=true;
+    document.getElementById("newArticleEditorHost").appendChild(form);
+    form.hidden=false;showAdminView("drafts");
+  }else{
+    form.reset();editingPostSlug="";
+    document.getElementById("publishButton").textContent="Publish to redesign branch";
+    document.getElementById("saveDraftButton").textContent="Save as draft";
+    showStatus("New article editor cleared.");
+  }
+});
 
 
 /* Word-style rich text editor with image formats saved as durable HTML attributes. */
@@ -207,7 +261,25 @@ function showAdminView(name){
   window.scrollTo({top:0,behavior:"smooth"});
   if(name==="messages")loadContactMessages();
 }
-document.querySelectorAll("[data-nav-view]").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();showAdminView(link.dataset.navView);}));
-document.querySelectorAll("[data-open-view]").forEach(button=>button.addEventListener("click",()=>showAdminView(button.dataset.openView)));
+function openNewArticleWorkspace(){
+  if(editingDraftSlug&&!confirm("Leave this draft editor? Save your changes first, or they will be discarded."))return;
+  if(editingDraftSlug){form.reset();editingDraftSlug="";}
+  if(editingPostSlug){form.reset();editingPostSlug="";}
+  document.getElementById("draftEditorHost").hidden=true;
+  document.getElementById("newArticleEditorHost").appendChild(form);
+  form.hidden=false;
+  document.getElementById("publishButton").textContent="Publish to redesign branch";
+  document.getElementById("saveDraftButton").textContent="Save as draft";
+  showAdminView("editor");
+}
+document.querySelectorAll("[data-nav-view]").forEach(link=>link.addEventListener("click",event=>{
+  event.preventDefault();
+  if(link.dataset.navView==="editor")openNewArticleWorkspace();
+  else showAdminView(link.dataset.navView);
+}));
+document.querySelectorAll("[data-open-view]").forEach(button=>button.addEventListener("click",()=>{
+  if(button.dataset.openView==="editor")openNewArticleWorkspace();
+  else showAdminView(button.dataset.openView);
+}));
 const initialView=location.hash.replace("#","");
-if(["overview","editor","published","drafts","messages"].includes(initialView))showAdminView(initialView);
+if(["overview","published","drafts","messages"].includes(initialView))showAdminView(initialView);else if(initialView==="editor")openNewArticleWorkspace();
