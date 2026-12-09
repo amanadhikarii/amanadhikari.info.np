@@ -93,6 +93,7 @@ inlineImageFiles.addEventListener("change",async()=>{
   const files=Array.from(inlineImageFiles.files||[]);
   if(!files.length)return;
   const title=document.getElementById("postTitle").value.trim();
+  if(title.length<4||title.length>120){showStatus("Enter an article title (4–120 characters) before adding pictures.","error");inlineImageFiles.value="";document.getElementById("postTitle").focus();return;}
   const quill=window.blogQuill;
   if(!quill){showStatus("The article editor is still loading. Please try again.","error");inlineImageFiles.value="";return;}
   const button=document.getElementById("insertImageButton");
@@ -117,6 +118,7 @@ async function uploadSelectedMedia(){
   const files=Array.from(mediaFile.files||[]);
   if(!files.length)return showStatus("Choose one or more PDF files first.","error");
   const title=document.getElementById("postTitle").value.trim();
+  if(title.length<4||title.length>120){showStatus("Enter an article title (4–120 characters) before adding PDF files.","error");document.getElementById("postTitle").focus();return;}
   const quill=window.blogQuill;
   if(!quill)return showStatus("The article editor is still loading. Please try again.","error");
   const button=uploadMediaButton;button.disabled=true;button.textContent="Uploading PDFs…";
@@ -165,8 +167,12 @@ form.addEventListener("submit",async e=>{
   try{
     const path=editingPostSlug?"/api/posts/"+encodeURIComponent(editingPostSlug):"/api/posts";
     const d=await api(path,{method:editingPostSlug?"PUT":"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify(payload())});
-    if(wasEditingDraft)await api("/api/drafts/"+encodeURIComponent(editingDraftSlug),{method:"DELETE",headers:{"X-CSRF-Token":csrfToken}});
-    showStatus("Published “"+d.post.title+"” on the "+d.branch+" branch. The live main site is unchanged.","success");
+    let draftCleanupWarning="";
+    if(wasEditingDraft){
+      try{await api("/api/drafts/"+encodeURIComponent(editingDraftSlug),{method:"DELETE",headers:{"X-CSRF-Token":csrfToken}});}
+      catch(cleanupError){draftCleanupWarning=" The article is published, but its saved draft could not be removed. Refresh Drafts and delete the leftover draft manually.";}
+    }
+    showStatus("Published “"+d.post.title+"” on the "+d.branch+" branch. The live main site is unchanged."+draftCleanupWarning,draftCleanupWarning?"error":"success");
     form.reset();editingPostSlug="";editingDraftSlug="";
     if(wasEditingDraft){document.getElementById("draftEditorHost").hidden=true;document.getElementById("newArticleEditorHost").appendChild(form);form.hidden=false;showAdminView("drafts");}
     await loadManagement();
