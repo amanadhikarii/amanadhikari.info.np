@@ -130,7 +130,7 @@ async function handle(request, env) {
     const keys = await env.BLOG_SESSIONS.list({ prefix: "blog-views-daily:", limit: 1000 });
     const totals = new Map();
     for (const key of keys.keys) {
-      const match = key.name.match(/^blog-views-daily:(\\d{4}-\\d{2}-\\d{2}):[a-z0-9-]{1,70}$/);
+      const match = key.name.match(/^blog-views-daily:(\d{4}-\d{2}-\d{2}):[a-z0-9-]{1,70}$/);
       if (!match) continue;
       const date = match[1];
       if (date < start.toISOString().slice(0, 10)) continue;
