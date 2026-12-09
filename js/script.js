@@ -1,30 +1,84 @@
-// ---- Mobile nav toggle ----
-const burger = document.getElementById('burger');
-const navLinks = document.getElementById('navLinks');
+const menuToggle = document.getElementById('menuToggle');
+const primaryNav = document.getElementById('primaryNav');
 
-if(burger && navLinks){
-  burger.addEventListener('click', () => {
-    const isOpen = navLinks.classList.toggle('is-open');
-    burger.setAttribute('aria-expanded', String(isOpen));
+if (menuToggle && primaryNav) {
+  menuToggle.addEventListener('click', () => {
+    const isOpen = primaryNav.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded', String(isOpen));
+    menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
   });
 
-  navLinks.querySelectorAll('a').forEach(link => {
+  primaryNav.querySelectorAll('a').forEach((link) => {
     link.addEventListener('click', () => {
-      navLinks.classList.remove('is-open');
-      burger.setAttribute('aria-expanded', 'false');
+      primaryNav.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', 'Open navigation');
     });
   });
 }
 
-// ---- Scroll-reveal for sections ----
-const revealTargets = document.querySelectorAll('.section');
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if(entry.isIntersecting){
-      entry.target.classList.add('is-visible');
-      observer.unobserve(entry.target);
+
+// Gentle scroll reveal for section headings and content; respects reduced-motion settings.
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.body.classList.add('reveal-ready');
+  const revealItems = document.querySelectorAll(
+    '.section-heading, .timeline-item, .skill-card, .project-card, .credential'
+  );
+  const observer = new IntersectionObserver((entries, currentObserver) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        currentObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealItems.forEach((item) => observer.observe(item));
+}
+
+
+// Contact popup and form: send messages to the private blog admin inbox.
+const contactDialog = document.getElementById('contactMessageDialog');
+const openContactButton = document.getElementById('contactOpenMessage');
+const closeContactButton = document.getElementById('contactDialogClose');
+if (contactDialog && openContactButton) {
+  openContactButton.addEventListener('click', () => contactDialog.showModal());
+  closeContactButton?.addEventListener('click', () => contactDialog.close());
+  contactDialog.addEventListener('click', (event) => {
+    if (event.target === contactDialog) contactDialog.close();
+  });
+}
+const contactForm = document.getElementById('contactMessageForm');
+if (contactForm) {
+  const contactStatus = document.getElementById('contactFormStatus');
+  const contactSubmit = contactForm.querySelector('button[type="submit"]');
+  contactForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    contactStatus.textContent = 'Sending your message…';
+    contactStatus.className = 'contact-form-status';
+    contactSubmit.disabled = true;
+    const formData = new FormData(contactForm);
+    const payload = {
+      name: String(formData.get('name') || '').trim(),
+      email: String(formData.get('email') || '').trim(),
+      message: String(formData.get('message') || '').trim(),
+      website: String(formData.get('website') || '').trim()
+    };
+    try {
+      const response = await fetch('https://aman-blog-admin-api.amanadhikari373.workers.dev/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Could not send your message. Please try again.');
+      contactForm.reset();
+      contactStatus.textContent = 'Message sent. Thank you for reaching out!';
+      contactStatus.classList.add('success');
+    } catch (error) {
+      contactStatus.textContent = error.message || 'Something went wrong. Please try again.';
+      contactStatus.classList.add('error');
+    } finally {
+      contactSubmit.disabled = false;
     }
   });
-}, { threshold: 0.1 });
-
-revealTargets.forEach(el => observer.observe(el));
+}

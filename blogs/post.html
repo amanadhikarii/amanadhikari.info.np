@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f9fc">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta name="description" content="Technical article by Aman Adhikari on networking, cybersecurity and IT.">
+  <meta name="author" content="Aman Adhikari">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Aman Adhikari">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Article | Aman Adhikari</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="blog.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="../index.html" aria-label="Aman Adhikari home"><img class="brand-logo" src="/favicon.svg" alt=""></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primaryNav"><span></span><span></span><span></span></button>
+      <nav class="primary-nav" id="primaryNav" aria-label="Main navigation">
+        <a class="nav-link" href="../index.html">Portfolio</a>
+        <a class="nav-link active" href="index.html" aria-current="page">Blogs</a>
+        <a class="nav-link" href="../lab/index.html">Lab</a>
+        <a class="nav-cv" href="../assets/resume.pdf" download>Download CV <span aria-hidden="true">↓</span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="article-hero"><div class="container">
+      <a class="article-back" href="index.html">← All articles</a>
+      <p class="eyebrow">BLOG / TECHNICAL NOTES</p>
+      <h1 id="articleTitle">Loading article…</h1>
+      <p class="article-summary" id="articleSummary"></p>
+      <div class="article-author-row">
+        <img class="author-avatar" src="../assets/profile.jpg" alt="Aman Adhikari">
+        <div class="author-copy"><strong>Aman Adhikari</strong><span id="articleDate"></span></div>
+        <span class="article-stat" id="articleReadingTime"></span>
+        <span class="article-stat" id="articleViews">Loading views…</span>
+      </div>
+    </div></section>
+    <article class="article-layout">
+      <div class="article-content" id="articleContent">Loading content…</div>
+      <div class="article-tags tag-list" id="articleTags"></div>
+      <section class="post-share" aria-label="Share this article">
+        <div><p class="eyebrow">PASS IT ON</p><h2>Found this useful?</h2><p>Share this article with your network.</p></div>
+        <div class="share-actions">
+          <a id="shareWhatsApp" class="share-button" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a id="shareLinkedIn" class="share-button" href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a id="shareFacebook" class="share-button" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+          <button id="copyArticleLink" class="share-button share-copy" type="button">Copy link</button>
+        </div>
+        <p id="copyLinkStatus" class="copy-link-status" aria-live="polite"></p>
+      </section>
+      <section class="author-bio" aria-label="About the author">
+        <img src="../assets/profile.jpg" alt="Aman Adhikari" loading="lazy">
+        <div><p class="eyebrow">ABOUT THE AUTHOR</p><h2>Aman Adhikari</h2><p>Networking and cybersecurity enthusiast documenting practical learning, technical explorations and lessons from the lab.</p><a href="../index.html#contact">Connect with Aman ↗</a></div>
+      </section>
+      <section class="related-section" id="relatedSection" aria-labelledby="relatedHeading" hidden>
+        <div class="related-heading"><div><p class="eyebrow">KEEP EXPLORING</p><h2 id="relatedHeading">Related articles</h2></div><a href="index.html">All articles ↗</a></div>
+        <div class="related-grid" id="relatedArticles"></div>
+      </section>
+      <a class="article-back" href="index.html">← Back to all articles</a>
+    </article>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><p>© 2026 Aman Adhikari. Built with curiosity.</p><a href="../index.html">Back to portfolio ↑</a></div></footer>
+  <script src="../js/script.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script src="blog.js"></script>
+</body>
+</html>

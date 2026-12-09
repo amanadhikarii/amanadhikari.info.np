@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f7f9fc">
+  <title>Blog Admin | Aman Adhikari</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+  <main class="admin-workspace"><aside class="admin-sidebar"><a class="admin-brand" href="../index.html"><span class="admin-brand-mark">AA</span><span><strong>AUTHOR STUDIO</strong><small>Blog management</small></span></a><p class="sidebar-label">WORKSPACE</p><nav class="admin-nav" aria-label="Admin sections"><a href="#overview" class="active" data-nav-view="overview"><span>⌂</span> Overview</a><a href="#editor" data-nav-view="editor"><span>＋</span> Write article</a><a href="#published" data-nav-view="published"><span>▤</span> Published posts</a><a href="#drafts" data-nav-view="drafts"><span>◷</span> Saved drafts</a><a href="#messages" data-nav-view="messages"><span>✉</span> Inbox</a></nav><div class="sidebar-utility" aria-label="Account and website links"><p class="sidebar-label">ACCOUNT & LINKS</p><a href="index.html" target="_blank" rel="noopener"><span aria-hidden="true">↗</span> View public blog</a><button class="sidebar-reset-button" id="resetSessionButton" type="button"><span aria-hidden="true">↻</span> Reset / sign out</button></div><div class="sidebar-bottom"><span>Private author area</span></div></aside><section class="admin-main"><header class="admin-topbar"><div><p class="eyebrow">AUTHOR WORKSPACE</p><h1>Blog dashboard</h1></div></header><section class="admin-card">
+      <div id="overview" class="admin-overview"><p class="admin-lead">Manage your writing, published articles, drafts and reader messages from one place.</p></div>
+      <div id="loginPanel" class="auth-login-panel auth-login-centered">
+        <section class="auth-login-card" aria-label="Author Studio sign in">
+          <div class="auth-login-emblem" aria-hidden="true">AA</div>
+          <p class="auth-login-brand">AMAN ADHIKARI <span>·</span> AUTHOR STUDIO</p>
+          <h2>Welcome back</h2>
+          <p class="auth-description">Sign in to continue to your author dashboard.</p>
+          <div class="auth-login-methods">
+            <a class="auth-github-button" id="loginButton" href="https://aman-blog-admin-api.amanadhikari373.workers.dev/auth/login?return_to=https%3A%2F%2Famanadhikari-info-np.pages.dev">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.76-1.32-3.76-1.32-.5-1.29-1.24-1.63-1.24-1.63-1.02-.7.08-.69.08-.69 1.12.08 1.71 1.15 1.71 1.15 1 .1.76 2.17 3.54 1.54.1-.72.39-1.22.7-1.5-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.61 5.23-5.1 5.51.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+              <span>Continue with GitHub</span><span class="auth-button-arrow">→</span>
+            </a>
+          </div>
+          <div class="auth-security-note"><span aria-hidden="true">◇</span><span>Secure authentication · Only the authorized GitHub account can access this workspace.</span></div>
+          <div class="auth-help">
+            <strong>Having trouble signing in?</strong>
+            <p>Make sure you are using the authorized GitHub account.</p>
+          </div>
+          <p class="auth-copyright">© 2026 Aman Adhikari · Author Studio</p>
+        </section>
+      </div>
+      <div id="dashboard" hidden>
+        <section class="admin-view is-active" id="view-overview" data-page="overview">
+          <div class="admin-user" id="adminUser"></div>
+          <div class="view-heading"><p class="eyebrow">YOUR WORKSPACE</p><h2>Welcome back</h2><p>Choose a section from the sidebar to manage your blog.</p></div>
+          <div class="overview-stats" aria-label="Blog performance statistics">
+            <article class="overview-stat"><span class="overview-stat-icon">▤</span><div><p>Published articles</p><strong id="overviewPostCount">—</strong><small id="overviewPostUpdate">Loading blog activity…</small></div></article>
+            <article class="overview-stat"><span class="overview-stat-icon">◉</span><div><p>Total article views</p><strong id="overviewTotalViews">—</strong><small>Lifetime views across published articles</small></div></article>
+            <article class="overview-stat"><span class="overview-stat-icon">✉</span><div><p>Visitor messages</p><strong id="overviewMessageCount">—</strong><small id="overviewMessageUpdate">Loading inbox activity…</small></div></article>
+            <article class="overview-stat"><span class="overview-stat-icon">✎</span><div><p>Saved drafts</p><strong id="overviewDraftCount">—</strong><small>Articles not yet published</small></div></article>
+            <article class="overview-stat"><span class="overview-stat-icon">▥</span><div><p>Views this month</p><strong id="overviewMonthViews">—</strong><small>Tracked since analytics activation</small></div></article>
+            <article class="overview-stat"><span class="overview-stat-icon">⌁</span><div><p>Average views</p><strong id="overviewAverageViews">—</strong><small>Lifetime views per published article</small></div></article>
+          </div>
+          <div class="overview-panels">
+            <section class="overview-panel overview-trend-panel">
+              <div class="overview-panel-heading"><div><h3>Views over the last 7 days</h3><p>Daily article views recorded by your blog.</p></div><span class="overview-period">7 DAYS</span></div>
+              <div id="overviewViewsChart" class="overview-chart" aria-label="Daily views over the last seven days"><p class="overview-empty">Loading analytics…</p></div>
+            </section>
+            <section class="overview-panel">
+              <div class="overview-panel-heading"><div><h3>Most viewed articles</h3><p>Your top-performing published posts.</p></div></div>
+              <div id="overviewTopArticles" class="overview-ranked-list"><p class="overview-empty">Loading article views…</p></div>
+            </section>
+            <section class="overview-panel overview-activity-panel">
+              <div class="overview-panel-heading"><div><h3>Recent activity</h3><p>Latest publishing, draft and inbox activity.</p></div></div>
+              <div id="overviewRecentActivity" class="overview-activity-list"><p class="overview-empty">Loading recent activity…</p></div>
+            </section>
+          </div>
+        </section>
+        <section class="admin-view" id="view-editor" data-page="editor">
+          <div id="newArticleEditorHost"><form id="postForm">
+          <div class="editor-heading"><div><p class="eyebrow">ARTICLE WORKSPACE</p><h2>Write a new article</h2><p>Prepare your title, summary and article content before publishing.</p></div></div>
+          <div id="editor" class="admin-section-anchor"></div>
+          <label for="postTitle">Article title</label>
+          <input id="postTitle" name="title" maxlength="120" required placeholder="e.g. Understanding VLANs">
+          <label for="postSummary">Short summary</label>
+          <textarea id="postSummary" name="summary" rows="3" maxlength="300" required placeholder="What will readers learn from this article?"></textarea>
+          <label for="postTags">Topics (comma-separated)</label>
+          <input id="postTags" name="tags" placeholder="Networking, VLAN, Learning">
+          <label for="richEditor">Article content</label>
+          <div id="richToolbar" class="word-toolbar" role="toolbar" aria-label="Text formatting">
+            <div class="word-toolbar-row">
+              <select class="ql-header" aria-label="Text style"><option value="1">Heading 1</option><option value="2">Heading 2</option><option value="3">Heading 3</option><option selected>Normal text</option></select>
+              <select class="ql-size" aria-label="Text size"><option value="small">Small</option><option selected>Normal</option><option value="large">Large</option><option value="huge">Huge</option></select>
+              <span class="ql-formats"><button class="ql-bold" type="button" aria-label="Bold"></button><button class="ql-italic" type="button" aria-label="Italic"></button><button class="ql-underline" type="button" aria-label="Underline"></button><button class="ql-strike" type="button" aria-label="Strikethrough"></button></span>
+              <span class="ql-formats"><select class="ql-color" aria-label="Text colour"></select><select class="ql-background" aria-label="Highlight colour"></select></span>
+              <span class="ql-formats"><button class="ql-list" value="ordered" type="button" aria-label="Numbered list"></button><button class="ql-list" value="bullet" type="button" aria-label="Bullet list"></button><select class="ql-align" aria-label="Alignment"></select></span>
+              <span class="ql-formats"><button class="ql-blockquote" type="button" aria-label="Quote"></button><button class="ql-code-block" type="button" aria-label="Code block"></button><button class="ql-link" type="button" aria-label="Insert link"></button></span>
+              <button class="ql-clean" type="button" aria-label="Clear formatting"></button>
+            </div>
+          </div>
+          <div class="editor-commandbar" role="toolbar" aria-label="Document tools">
+            <div class="command-group"><button id="undoEditorButton" type="button" class="studio-tool" title="Undo">↶ <span>Undo</span></button><button id="redoEditorButton" type="button" class="studio-tool" title="Redo">↷ <span>Redo</span></button></div>
+            <div class="command-group"><button id="insertImageButton" class="custom-image-button" type="button">＋ Insert image</button><button id="insertPageBreakButton" type="button" class="studio-tool">＋ Page break</button><button id="editorFullscreenButton" type="button" class="studio-tool">⛶ Focus mode</button></div>
+            <input id="inlineImageFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+          </div>
+          <div class="image-controls" id="imageControls" aria-label="Selected image controls">
+            <div class="image-controls-title"><strong>Image options</strong><span>Select an image in your article to edit it.</span></div>
+            <div class="image-controls-actions">
+              <label for="imageWidth">Width</label>
+              <select id="imageWidth"><option value="25%">25%</option><option value="40%">40%</option><option value="60%">60%</option><option value="80%">80%</option><option value="100%" selected>100%</option></select>
+              <span class="image-controls-label">Text flow</span>
+              <button type="button" data-image-align="left">Wrap left</button>
+              <button type="button" data-image-align="right">Wrap right</button>
+              <button type="button" data-image-align="center">Inline / centre</button>
+              <button type="button" id="addFigureCaptionButton">＋ Figure caption</button>
+            </div>
+          </div>
+          <div id="richEditor" class="word-editor" aria-label="Write your article"></div>
+          <textarea id="postMarkdown" name="markdown" hidden aria-hidden="true"></textarea>
+          <p class="editor-hint">Word-style editing: insert pictures directly from the Image button in the toolbar. Use the PDF attachments area below for downloadable documents.</p>
+          <section class="media-panel pdf-panel" aria-labelledby="mediaHeading">
+            <h2 id="mediaHeading">PDF attachments</h2>
+            <p>Upload supporting documents, reports or resources. Download links will be added automatically at the end of your article.</p>
+            <label for="mediaFile">Choose PDF files</label>
+            <input id="mediaFile" type="file" accept="application/pdf,.pdf" multiple>
+            <label for="mediaAlt">PDF download link text (optional)</label>
+            <input id="mediaAlt" type="text" maxlength="120" placeholder="e.g. Download the full research report">
+            <button class="button button-secondary" id="uploadMediaButton" type="button">Upload PDFs and add download links</button>
+            <p class="media-help">Select one or more PDF files (up to 5 MB each). They will appear in a downloadable attachments section at the bottom of the published article.</p>
+          </section>
+          <div class="admin-actions">
+            <button class="button button-primary" id="publishButton" type="submit">Publish article</button>
+            <button class="button button-secondary" id="saveDraftButton" type="button">Save as draft</button>
+            <button class="button button-secondary" id="cancelEditButton" type="button">Clear editor</button>
+            
+          </div>
+              </form></div>
+          <div id="draftEditorHost" hidden></div>
+        </section>
+        <section class="admin-view" id="view-published" data-page="published">
+          <p class="view-description">Review, edit or remove your published articles.</p>
+          <section class="management-panel"><div id="publishedList" class="managed-list"><p>Loading published articles…</p></div></section>
+        </section>
+        <section class="admin-view" id="view-drafts" data-page="drafts">
+          <p class="view-description">Open a draft to edit, save, publish or delete it here.</p>
+          <section class="management-panel"><div id="draftList" class="managed-list"><p>Loading drafts…</p></div></section>
+        </section>
+        <section class="admin-view" id="view-messages" data-page="messages">
+          <p class="view-description">Messages sent through the contact form on your portfolio website.</p>
+          <section class="management-panel contact-inbox-panel">
+            <div class="inbox-heading"><div><h3>All messages</h3><p>Read, manage and reply to visitors.</p></div><button class="inbox-refresh" id="refreshMessagesButton" type="button">Refresh inbox</button></div>
+            <div id="contactMessagesList" class="managed-list"><p>Loading messages…</p></div>
+          </section>
+        </section>
+      </div>
+      <p class="admin-status" id="adminStatus" role="status" aria-live="polite"></p>
+    </section>
+  </section></main>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
