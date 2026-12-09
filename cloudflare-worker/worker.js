@@ -105,7 +105,7 @@ function extractShareImage(markdown, siteOrigin, slug) {
     return ["https:", "http:"].includes(resolved.protocol) ? resolved.href : siteOrigin + "/blogs/share/" + slug + "/preview.svg";
   } catch { return siteOrigin + "/blogs/share/" + slug + "/preview.svg"; }
 }
-async function putShareFile(owner, repo, branch, token, path, content, message, skipExisting) {
+async function putShareFile(owner, repo, branch, token, path, content, message, skipExisting, contentIsBase64 = false) {
   const apiPath = `/repos/${owner}/${repo}/contents/${path}`;
   const current = await githubFetch(apiPath + "?ref=" + encodeURIComponent(branch), token);
   if (skipExisting && current.ok) return false;
@@ -114,20 +114,25 @@ async function putShareFile(owner, repo, branch, token, path, content, message, 
   const response = await githubFetch(apiPath, token, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message, content: base64Utf8(content), branch, ...(existing?.sha ? { sha: existing.sha } : {}) })
+    body: JSON.stringify({ message, content: contentIsBase64 ? content : base64Utf8(content), branch, ...(existing?.sha ? { sha: existing.sha } : {}) })
   });
   if (!response.ok) throw new Error("Could not save share preview file " + path + ".");
   return true;
 }
-async function writeArticleSharePage(owner, repo, branch, token, post, markdown, siteOrigin, skipExisting = false) {
+async function writeArticleSharePage(owner, repo, branch, token, post, markdown, siteOrigin, skipExisting = false, previewPngBase64 = "") {
   const slug = String(post.slug || "");
   if (!/^[a-z0-9-]{1,70}$/.test(slug)) throw new Error("Invalid article identifier for share preview.");
   const base = siteOrigin.replace(/\/$/, "");
   const shareUrl = base + "/blogs/share/" + slug + "/";
   const articleUrl = base + "/blogs/post.html?slug=" + encodeURIComponent(slug);
-  const imageUrl = extractShareImage(markdown, base, slug);
+  const pngPath = `blogs/share/${slug}/preview.png`;
+  const existingPng = previewPngBase64 ? null : await githubFetch(`/repos/${owner}/${repo}/contents/${pngPath}?ref=${encodeURIComponent(branch)}`, token);
+  const hasPng = !!previewPngBase64 || !!existingPng?.ok;
+  let imageUrl = hasPng ? base + "/blogs/share/" + slug + "/preview.png" : extractShareImage(markdown, base, slug);
   const imageIsFallback = imageUrl.endsWith("/preview.svg");
-  if (imageIsFallback) {
+  if (previewPngBase64) {
+    await putShareFile(owner, repo, branch, token, pngPath, previewPngBase64, "Create article share snapshot: " + post.title, skipExisting, true);
+  } else if (imageIsFallback) {
     await putShareFile(owner, repo, branch, token, `blogs/share/${slug}/preview.svg`, createSharePreviewSvg(post), "Create article share snapshot: " + post.title, skipExisting);
   }
   const title = escapeShareText(post.title);
@@ -353,6 +358,7 @@ async function handle(request, env) {
     if (request.headers.get("X-CSRF-Token") !== session.csrf) return json({ error: "Invalid request token." }, 403, headers);
     let body; try { body = await request.json(); } catch { return json({ error: "Invalid request." }, 400, headers); }
     const slugs = Array.isArray(body.slugs) ? [...new Set(body.slugs.map(String))].slice(0, 30) : [];
+    const previews = new Map((Array.isArray(body.previews) ? body.previews : []).filter(item => item && typeof item.slug === "string" && typeof item.contentBase64 === "string" && item.contentBase64.length <= 2 * 1024 * 1024 && /^[A-Za-z0-9+/]*={0,2}$/.test(item.contentBase64)).map(item => [item.slug, item.contentBase64]));
     if (!slugs.length || slugs.some(slug => !/^[a-z0-9-]{1,70}$/.test(slug))) return json({ error: "No valid article identifiers were provided." }, 400, headers);
     const owner = env.GITHUB_REPO_OWNER, repo = env.GITHUB_REPO_NAME, branch = env.GITHUB_BRANCH || "redesign", token = session.token;
     const originForShare = origin || env.SITE_ORIGIN || "https://amanadhikari.info.np";
@@ -368,7 +374,11 @@ async function handle(request, env) {
       if (!file.ok) continue;
       const fileData = await file.json();
       try {
-        const result = await writeArticleSharePage(owner, repo, branch, token, post, decodeBase64Utf8(fileData.content), originForShare, true);
+        const previewPngBase64 = previews.get(slug) || "";
+        const previewPath = `/repos/${owner}/${repo}/contents/blogs/share/${slug}/preview.png?ref=${encodeURIComponent(branch)}`;
+        const existingPreview = previewPngBase64 ? await githubFetch(previewPath, token) : null;
+        const needsPngWrite = !!previewPngBase64 && !existingPreview?.ok;
+        const result = await writeArticleSharePage(owner, repo, branch, token, post, decodeBase64Utf8(fileData.content), originForShare, !needsPngWrite, needsPngWrite ? previewPngBase64 : "");
         generated.push({ slug, shareUrl: result.shareUrl });
       } catch (error) { return json({ error: error.message || "Could not create article share preview." }, 502, headers); }
     }
