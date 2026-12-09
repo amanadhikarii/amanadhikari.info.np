@@ -191,3 +191,7 @@
 .word-editor{border-radius:0 0 10px 10px}
 .word-editor .ql-editor{margin-bottom:18px}
 @media(max-width:600px){.editor-commandbar{align-items:flex-start}.command-group{width:100%}.image-controls-title{align-items:flex-start;flex-direction:column;gap:3px}}
+
+/* Captions are editable paragraph blocks linked to their image URL. */
+.word-editor .ql-editor p.ql-figure-caption{display:block;clear:both;margin:-.45rem auto 1.35rem!important;text-align:center;color:#687086;font:italic .88rem/1.5 Georgia,"Times New Roman",serif;max-width:100%;}
+.word-editor .ql-editor p.ql-figure-caption:focus{outline:1px dashed #9b96d8;outline-offset:3px;}
