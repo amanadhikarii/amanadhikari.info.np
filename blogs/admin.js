@@ -320,7 +320,7 @@ if(window.Quill){
       quill.deleteText(from,1,"user");if(to>from)to--;
       quill.insertEmbed(to,"image",src,"user");
       if(captionNode&&captionText){
-        quill.insertText(to+1,"\\n"+captionText+"\\n","user");
+        quill.insertText(to+1,"\\n"+captionText+"\n","user");
         quill.formatLine(to+2,captionText.length+1,"figureCaption",src,"user");
       }
       const moved=Array.from(quill.root.querySelectorAll("img")).find(img=>Quill.find(img)&&quill.getIndex(Quill.find(img))===to);
@@ -351,10 +351,15 @@ if(window.Quill){
     const caption=prompt("Enter the figure caption:",existing?.textContent.replace(/^Figure \\d+\\.\\s*/, "")||"");
     if(!caption||!caption.trim())return;
     const text="Figure "+number+". "+caption.trim();
-    if(existing){const captionBlot=Quill.find(existing),captionIndex=quill.getIndex(captionBlot);quill.deleteText(captionIndex,existing.textContent.length+1,"user");quill.insertText(index+1,"\\n"+text+"\\n","user");quill.formatLine(index+2,text.length+1,"figureCaption",src,"user");}
-    else{quill.insertText(index+1,"\\n"+text+"\\n","user");quill.formatLine(index+2,text.length+1,"figureCaption",src,"user");}
-    selectedImage.alt=text;selectedImage.title=text;
-    showStatus("Figure "+number+" caption saved directly below its image.","success");
+    if(existing){const captionBlot=Quill.find(existing),captionIndex=quill.getIndex(captionBlot);quill.deleteText(captionIndex,existing.textContent.length+1,"user");quill.insertText(index+1,"\n"+text+"\n","user");quill.formatLine(index+2,text.length+1,"figureCaption",src,"user");}
+    else{quill.insertText(index+1,"\n"+text+"\n","user");quill.formatLine(index+2,text.length+1,"figureCaption",src,"user");}
+    const captionNode=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>p.getAttribute("data-for-image")===src);
+    if(captionNode){
+      captionNode.setAttribute("data-image-align",selectedImage.getAttribute("data-image-align")||"center");
+      captionNode.setAttribute("data-image-width",selectedImage.getAttribute("data-image-width")||"100%");
+    }
+    selectedImage.title=text;
+    showStatus("Figure "+number+" caption saved beneath its image and aligned with it.","success");
   });
   quill.root.addEventListener("click",event=>{const image=event.target.closest&&event.target.closest("img");if(image)image.draggable=true;});
 
