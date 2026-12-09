@@ -308,3 +308,8 @@ body.is-auth-screen .admin-main>.admin-card>#dashboard,body.is-auth-screen .admi
 .auth-login-centered .auth-copyright{margin:20px 0 0;color:#b0b1bc;font-size:.59rem;text-align:center;}
 body.is-auth-screen .admin-status{width:min(440px,100%);margin:12px auto 0;color:#fff;}
 @media(max-width:520px){body.is-auth-screen .admin-workspace{padding:14px;}.auth-login-centered{padding:29px 23px 22px;}body.is-auth-screen .admin-main{min-height:calc(100vh - 28px)}}
+
+/* Keep workspace titles in the top bar; supporting copy stays quiet below. */
+.view-description,.editor-intro{margin:0 0 18px;color:#697089;font-size:.9rem;line-height:1.6}
+#view-published>.view-description,#view-drafts>.view-description,#view-messages>.view-description{max-width:720px;margin:2px 0 20px}
+#view-editor>.editor-intro{margin:0 0 18px}
