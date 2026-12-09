@@ -388,7 +388,7 @@ if(window.Quill){
     const index=quill.getIndex(blot),src=selectedImage.getAttribute("src");
     let imageId=selectedImage.getAttribute("data-image-id");
     if(!imageId){imageId=(crypto.randomUUID?crypto.randomUUID():"fig-"+Date.now()+"-"+Math.random().toString(36).slice(2));quill.formatText(index,1,"imageId",imageId,"user");}
-    const existing=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>(p.getAttribute("data-image-id")===imageId)||p.getAttribute("data-for-image")===src);
+    const existing=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>p.getAttribute("data-for-image")===imageId||p.getAttribute("data-image-id")===imageId||p.getAttribute("data-for-image")===src);
     const caption=prompt("Enter the figure caption:",existing?.textContent.replace(/^Figure \\d+\\.\\s*/, "")||"");
     if(!caption||!caption.trim())return;
     const text="Figure "+number+". "+caption.trim();
