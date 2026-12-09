@@ -61,8 +61,9 @@
           </div>
         </section>
         <section class="admin-view" id="view-editor" data-page="editor">
-          
-                  <div id="newArticleEditorHost"><form id="postForm"><div id="editor" class="admin-section-anchor"></div><p class="editor-intro">Shape your ideas, format your content and preview before publishing.</p>
+          <div id="newArticleEditorHost"><form id="postForm">
+          <div class="editor-heading"><div><p class="eyebrow">ARTICLE WORKSPACE</p><h2>Write a new article</h2><p>Prepare your title, summary and article content before publishing.</p></div></div>
+          <div id="editor" class="admin-section-anchor"></div>
           <label for="postTitle">Article title</label>
           <input id="postTitle" name="title" maxlength="120" required placeholder="e.g. Understanding VLANs">
           <label for="postSummary">Short summary</label>
@@ -118,6 +119,7 @@
             
           </div>
               </form></div>
+          <div id="draftEditorHost" hidden></div>
         </section>
         <section class="admin-view" id="view-published" data-page="published">
           <p class="view-description">Review, edit or remove your published articles.</p>
@@ -125,7 +127,7 @@
         </section>
         <section class="admin-view" id="view-drafts" data-page="drafts">
           <p class="view-description">Open a draft to edit, save, publish or delete it here.</p>
-          <section class="management-panel"><div id="draftList" class="managed-list"><p>Loading drafts…</p></div></section><div id="draftEditorHost" hidden></div>
+          <section class="management-panel"><div id="draftList" class="managed-list"><p>Loading drafts…</p></div></section>
         </section>
         <section class="admin-view" id="view-messages" data-page="messages">
           <p class="view-description">Messages sent through the contact form on your portfolio website.</p>
