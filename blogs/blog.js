@@ -136,11 +136,10 @@ async function loadArticle() {
         img.parentNode.insertBefore(figure, img);
         figure.appendChild(img);
         if (caption) {
-          figure.appendChild(caption);
-          caption.removeAttribute("data-for-image");
-          caption.removeAttribute("data-image-align");
-          caption.removeAttribute("data-image-width");
-          caption.removeAttribute("style");
+          const figcaption = document.createElement("figcaption");
+          figcaption.textContent = caption.textContent || "";
+          figure.appendChild(figcaption);
+          caption.remove();
         }
         const parent = figure.parentElement;
         if (parent && parent.tagName === "P" && !parent.textContent.trim() && !parent.querySelector("img, a, strong, em, code")) {
