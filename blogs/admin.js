@@ -49,7 +49,7 @@ async function loadManagement(){
   try{
     const result=await api("/api/drafts",{method:"GET",headers:{}});
     d=result.drafts||[];
-    drafts.innerHTML=d.length?d.map(x=>'<div class="managed-item"><div><strong>'+esc(x.title)+'</strong><small>Draft · '+esc((x.updatedAt||"").slice(0,10))+'</small></div><div class="managed-actions"><button type="button" data-edit-draft="'+esc(x.slug)+'">Continue editing</button></div></div>').join(""):"<p>No saved drafts yet.</p>";
+    drafts.innerHTML=d.length?d.map(x=>'<div class="managed-item"><div><strong>'+esc(x.title)+'</strong><small>Draft · '+esc((x.updatedAt||"").slice(0,10))+'</small></div><div class="managed-actions"><button type="button" data-edit-draft="'+esc(x.slug)+'">Edit</button><button type="button" class="danger" data-delete-draft="'+esc(x.slug)+'">Delete</button></div></div>').join(""):"<p>No saved drafts yet.</p>";
   }catch(e){drafts.textContent="Could not load drafts.";}
   try{await loadContactMessages();}catch(e){showStatus("Inbox: "+e.message,"error");}
 }
@@ -61,7 +61,19 @@ function resetAdminSession(){
 document.getElementById("loginButton").addEventListener("click",()=>location.href=API_BASE+"/auth/login");
 document.getElementById("resetSessionButton").addEventListener("click",resetAdminSession);
 document.getElementById("publishedList").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-post]"),del=e.target.closest("[data-delete-post]");if(edit){try{const slug=edit.dataset.editPost,d=await api("/api/posts/"+encodeURIComponent(slug),{method:"GET",headers:{}});fillEditor({...d.post,markdown:d.markdown},"post",slug);showStatus("Editing published article: "+d.post.title);}catch(x){showStatus(x.message,"error");}}if(del){const slug=del.dataset.deletePost;if(!confirm("Delete this article from the redesign branch? This cannot be undone here."))return;try{await api("/api/posts/"+encodeURIComponent(slug),{method:"DELETE",headers:{"X-CSRF-Token":csrfToken}});showStatus("Article deleted from redesign branch.","success");await loadManagement();}catch(x){showStatus(x.message,"error");}}});
-document.getElementById("draftList").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-draft]");if(!edit)return;try{const slug=edit.dataset.editDraft,d=await api("/api/drafts/"+encodeURIComponent(slug),{method:"GET",headers:{}});fillEditor({...d.draft,markdown:d.markdown},"draft",slug);showStatus("Editing draft: "+d.draft.title);}catch(x){document.getElementById("draftList").textContent="Could not open this draft: "+x.message;}});
+document.getElementById("draftList").addEventListener("click",async e=>{
+  const edit=e.target.closest("[data-edit-draft]"),del=e.target.closest("[data-delete-draft]");
+  if(edit){
+    try{const slug=edit.dataset.editDraft,d=await api("/api/drafts/"+encodeURIComponent(slug),{method:"GET",headers:{}});fillEditor({...d.draft,markdown:d.markdown},"draft",slug);showStatus("Editing draft: "+d.draft.title);}
+    catch(x){document.getElementById("draftList").textContent="Could not open this draft: "+x.message;}
+  }
+  if(del){
+    const slug=del.dataset.deleteDraft;
+    if(!confirm("Permanently delete this saved draft?"))return;
+    try{await api("/api/drafts/"+encodeURIComponent(slug),{method:"DELETE",headers:{"X-CSRF-Token":csrfToken}});await loadManagement();if(editingDraftSlug===slug){form.reset();editingDraftSlug="";document.getElementById("draftEditorHost").hidden=true;document.getElementById("newArticleEditorHost").appendChild(form);showAdminView("drafts");}}
+    catch(x){showStatus(x.message,"error");}
+  }
+});
 const mediaFile=document.getElementById("mediaFile");
 const mediaAlt=document.getElementById("mediaAlt");
 const uploadMediaButton=document.getElementById("uploadMediaButton");
