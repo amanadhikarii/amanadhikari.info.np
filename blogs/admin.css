@@ -199,3 +199,9 @@
 /* Optional figure captions: only shown after using Add Figure Caption. */
 .word-editor .ql-editor p.ql-figure-caption{display:block;clear:both;width:100%;box-sizing:border-box;margin:.35rem 0 1.25rem!important;text-align:center;color:#687086;font:italic .9rem/1.5 Georgia,"Times New Roman",serif;}
 .word-editor .ql-editor p.ql-figure-caption:focus{outline:1px dashed #9b96d8;outline-offset:3px;}
+
+/* Image captions share the image's float lane and width, so wrapping text treats them as one figure. */
+.word-editor .ql-editor p.ql-figure-caption[data-image-align="left"],
+.word-editor .ql-editor p.ql-figure-caption[data-image-align="right"]{clear:inherit!important;float:inherit;display:block;box-sizing:border-box;margin:.2rem 1.2rem 1rem 0!important;text-align:center;}
+.word-editor .ql-editor p.ql-figure-caption[data-image-align="right"]{margin:.2rem 0 1rem 1.2rem!important;}
+.word-editor .ql-editor p.ql-figure-caption[data-image-align="center"]{float:none!important;clear:both!important;width:100%!important;margin:.25rem auto 1.2rem!important;}
