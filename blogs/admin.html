@@ -36,28 +36,33 @@
           <label for="postTags">Topics (comma-separated)</label>
           <input id="postTags" name="tags" placeholder="Networking, VLAN, Learning">
           <label for="richEditor">Article content</label>
-          <div id="richToolbar" class="word-toolbar" role="toolbar" aria-label="Article formatting">
-            <select class="ql-header" aria-label="Text style"><option value="1">Heading 1</option><option value="2">Heading 2</option><option value="3">Heading 3</option><option selected>Normal text</option></select>
-            <select class="ql-size" aria-label="Text size"><option value="small">Small</option><option selected>Normal</option><option value="large">Large</option><option value="huge">Huge</option></select>
-            <button class="ql-bold" type="button" aria-label="Bold"></button><button class="ql-italic" type="button" aria-label="Italic"></button><button class="ql-underline" type="button" aria-label="Underline"></button><button class="ql-strike" type="button" aria-label="Strikethrough"></button>
-            <select class="ql-color" aria-label="Text colour"></select><select class="ql-background" aria-label="Highlight colour"></select>
-            <button class="ql-list" value="ordered" type="button" aria-label="Numbered list"></button><button class="ql-list" value="bullet" type="button" aria-label="Bullet list"></button>
-            <select class="ql-align" aria-label="Alignment"></select><button class="ql-blockquote" type="button" aria-label="Quote"></button><button class="ql-code-block" type="button" aria-label="Code block"></button>
-            <button class="ql-link" type="button" aria-label="Insert link"></button><button id="undoEditorButton" type="button" class="studio-tool" title="Undo">↶ Undo</button><button id="redoEditorButton" type="button" class="studio-tool" title="Redo">↷ Redo</button><button id="insertImageButton" class="custom-image-button" type="button" title="Insert or drag pictures">＋ Image</button><button id="insertPageBreakButton" type="button" class="studio-tool" title="Insert an A4 page break">＋ Page break</button><button id="editorFullscreenButton" type="button" class="studio-tool" title="Toggle full-screen writing">⛶ Focus</button>
-            <input id="inlineImageFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden><button class="ql-clean" type="button" aria-label="Clear formatting"></button>
+          <div id="richToolbar" class="word-toolbar" role="toolbar" aria-label="Text formatting">
+            <div class="word-toolbar-row">
+              <select class="ql-header" aria-label="Text style"><option value="1">Heading 1</option><option value="2">Heading 2</option><option value="3">Heading 3</option><option selected>Normal text</option></select>
+              <select class="ql-size" aria-label="Text size"><option value="small">Small</option><option selected>Normal</option><option value="large">Large</option><option value="huge">Huge</option></select>
+              <span class="ql-formats"><button class="ql-bold" type="button" aria-label="Bold"></button><button class="ql-italic" type="button" aria-label="Italic"></button><button class="ql-underline" type="button" aria-label="Underline"></button><button class="ql-strike" type="button" aria-label="Strikethrough"></button></span>
+              <span class="ql-formats"><select class="ql-color" aria-label="Text colour"></select><select class="ql-background" aria-label="Highlight colour"></select></span>
+              <span class="ql-formats"><button class="ql-list" value="ordered" type="button" aria-label="Numbered list"></button><button class="ql-list" value="bullet" type="button" aria-label="Bullet list"></button><select class="ql-align" aria-label="Alignment"></select></span>
+              <span class="ql-formats"><button class="ql-blockquote" type="button" aria-label="Quote"></button><button class="ql-code-block" type="button" aria-label="Code block"></button><button class="ql-link" type="button" aria-label="Insert link"></button></span>
+              <button class="ql-clean" type="button" aria-label="Clear formatting"></button>
+            </div>
           </div>
-          <div class="image-controls" aria-label="Selected image controls">
-            <span class="image-controls-label">Selected image</span>
-            <label for="imageWidth">Size</label>
-            <select id="imageWidth"><option value="25%">25%</option><option value="40%">40%</option><option value="60%">60%</option><option value="80%">80%</option><option value="100%" selected>100%</option></select>
-            <span class="image-controls-label">Position</span>
-            <button type="button" data-image-align="left">Left</button>
-            <button type="button" data-image-align="center">Centre</button>
-            <button type="button" data-image-align="right">Wrap right</button>
-            <button type="button" data-image-align="left">Wrap left</button>
-            <button type="button" data-image-align="center">In line / centre</button>
-            <button type="button" id="addFigureCaptionButton">Add figure caption</button>
-            <span class="image-controls-hint">Drag an image to move it to another place in the article. Use Wrap left/right to let text flow beside it.</span>
+          <div class="editor-commandbar" role="toolbar" aria-label="Document tools">
+            <div class="command-group"><button id="undoEditorButton" type="button" class="studio-tool" title="Undo">↶ <span>Undo</span></button><button id="redoEditorButton" type="button" class="studio-tool" title="Redo">↷ <span>Redo</span></button></div>
+            <div class="command-group"><button id="insertImageButton" class="custom-image-button" type="button">＋ Insert image</button><button id="insertPageBreakButton" type="button" class="studio-tool">＋ Page break</button><button id="editorFullscreenButton" type="button" class="studio-tool">⛶ Focus mode</button></div>
+            <input id="inlineImageFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+          </div>
+          <div class="image-controls" id="imageControls" aria-label="Selected image controls">
+            <div class="image-controls-title"><strong>Image options</strong><span>Select an image in your article to edit it.</span></div>
+            <div class="image-controls-actions">
+              <label for="imageWidth">Width</label>
+              <select id="imageWidth"><option value="25%">25%</option><option value="40%">40%</option><option value="60%">60%</option><option value="80%">80%</option><option value="100%" selected>100%</option></select>
+              <span class="image-controls-label">Text flow</span>
+              <button type="button" data-image-align="left">Wrap left</button>
+              <button type="button" data-image-align="right">Wrap right</button>
+              <button type="button" data-image-align="center">Inline / centre</button>
+              <button type="button" id="addFigureCaptionButton">＋ Figure caption</button>
+            </div>
           </div>
           <div id="richEditor" class="word-editor" aria-label="Write your article"></div>
           <textarea id="postMarkdown" name="markdown" hidden aria-hidden="true"></textarea>
