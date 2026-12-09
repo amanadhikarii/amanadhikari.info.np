@@ -212,6 +212,14 @@ if(window.Quill){
     }
   }
   Quill.register(StyledImage,true);
+  const BlockEmbed=Quill.import("blots/block/embed");
+  class PageBreakBlot extends BlockEmbed{
+    static blotName="pagebreak";
+    static tagName="div";
+    static className="ql-page-break";
+    static create(){const node=super.create();node.setAttribute("contenteditable","false");node.innerHTML="<span>Page break · next A4 sheet</span>";return node;}
+  }
+  Quill.register(PageBreakBlot,true);
   window.blogQuill=new Quill("#richEditor",{theme:"snow",modules:{toolbar:"#richToolbar"},placeholder:"Start writing your article here…"});
   const quill=window.blogQuill;
   let selectedImage=null;
@@ -243,6 +251,88 @@ if(window.Quill){
   }));
   quill.on("text-change",()=>{document.getElementById("postMarkdown").value=quill.root.innerHTML;});
   form.addEventListener("reset",()=>{quill.setText("");selectedImage=null;});
+
+  // Image controls: drag existing images to a new insertion point, or drop image files into the page.
+  function editorIndexAtPoint(x,y){
+    const range=document.caretRangeFromPoint?document.caretRangeFromPoint(x,y):(document.caretPositionFromPoint?(()=>{const p=document.caretPositionFromPoint(x,y);if(!p)return null;const r=document.createRange();r.setStart(p.offsetNode,p.offset);r.collapse(true);return r;})():null);
+    if(!range||!quill.root.contains(range.startContainer))return Math.max(0,quill.getLength()-1);
+    const blot=Quill.find(range.startContainer);
+    if(!blot)return Math.max(0,quill.getLength()-1);
+    return Math.max(0,Math.min(quill.getLength()-1,quill.getIndex(blot)+(range.startContainer.nodeType===Node.TEXT_NODE?range.startOffset:0)));
+  }
+  quill.root.addEventListener("dragstart",event=>{
+    const image=event.target.closest&&event.target.closest("img");
+    if(!image)return;
+    const blot=Quill.find(image);if(!blot)return;
+    const sourceIndex=quill.getIndex(blot);
+    event.dataTransfer.setData("text/plain","blog-image:"+sourceIndex);
+    event.dataTransfer.effectAllowed="move";
+    image.classList.add("is-dragging-image");
+  });
+  quill.root.addEventListener("dragend",event=>{const image=event.target.closest&&event.target.closest("img");if(image)image.classList.remove("is-dragging-image");});
+  quill.root.addEventListener("dragover",event=>{if(Array.from(event.dataTransfer?.types||[]).includes("Files")||Array.from(event.dataTransfer?.types||[]).includes("text/plain"))event.preventDefault();});
+  quill.root.addEventListener("drop",async event=>{
+    const files=Array.from(event.dataTransfer?.files||[]).filter(file=>file.type.startsWith("image/"));
+    const marker=event.dataTransfer?.getData("text/plain")||"";
+    if(files.length){
+      event.preventDefault();
+      const title=document.getElementById("postTitle").value.trim();
+      if(title.length<4){showStatus("Enter the article title before adding pictures.","error");return;}
+      let target=editorIndexAtPoint(event.clientX,event.clientY),added=0;
+      for(const file of files){
+        if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>2*1024*1024){showStatus(file.name+" skipped: use JPG, PNG, WEBP or GIF up to 2 MB.","error");continue;}
+        try{const result=await uploadBlogAsset(file,title);quill.insertEmbed(target,"image",result.path,"user");const image=quill.root.querySelectorAll("img")[Math.max(0,quill.root.querySelectorAll("img").length-1)];if(image)image.alt=file.name.replace(/\.[^.]+$/,"");target++;added++;}
+        catch(error){showStatus(error.message,"error");}
+      }
+      if(added)showStatus(added+" image"+(added===1?"":"s")+" added by drag and drop.","success");
+      return;
+    }
+    if(marker.startsWith("blog-image:")){
+      event.preventDefault();
+      const from=Number(marker.slice("blog-image:".length));
+      if(!Number.isFinite(from))return;
+      const sourceBlot=Quill.find(quill.root.querySelectorAll("img")[0]);
+      const sourceImage=Array.from(quill.root.querySelectorAll("img")).find(img=>Quill.find(img)&&quill.getIndex(Quill.find(img))===from);
+      if(!sourceImage)return;
+      const blot=Quill.find(sourceImage),formats=blot.formats?blot.formats():{};
+      const src=sourceImage.getAttribute("src"),alt=sourceImage.getAttribute("alt")||"";
+      let to=editorIndexAtPoint(event.clientX,event.clientY);
+      quill.deleteText(from,1,"user");if(to>from)to--;
+      quill.insertEmbed(to,"image",src,"user");
+      const moved=Array.from(quill.root.querySelectorAll("img")).find(img=>Quill.find(img)&&quill.getIndex(Quill.find(img))===to);
+      if(moved){moved.alt=alt;if(formats.imageWidth)quill.formatText(to,1,"imageWidth",formats.imageWidth,"user");if(formats.imageAlign)quill.formatText(to,1,"imageAlign",formats.imageAlign,"user");selectedImage=moved;updateImageControls();}
+      showStatus("Image moved to its new position.","success");
+    }
+  });
+  quill.root.querySelectorAll("img").forEach(img=>img.draggable=true);
+  quill.on("editor-change",()=>quill.root.querySelectorAll("img").forEach(img=>{img.draggable=true;}));
+  document.getElementById("undoEditorButton").addEventListener("click",()=>quill.history.undo());
+  document.getElementById("redoEditorButton").addEventListener("click",()=>quill.history.redo());
+  document.getElementById("insertPageBreakButton").addEventListener("click",()=>{
+    const range=quill.getSelection(true),index=range?range.index:quill.getLength()-1;
+    quill.insertEmbed(index,"pagebreak",true,"user");quill.setSelection(index+1,0,"silent");
+  });
+  document.getElementById("editorFullscreenButton").addEventListener("click",async()=>{
+    const target=document.getElementById("postForm");
+    try{if(!document.fullscreenElement)await target.requestFullscreen();else await document.exitFullscreen();}
+    catch(error){document.body.classList.toggle("editor-focus-mode");}
+  });
+  document.getElementById("addFigureCaptionButton").addEventListener("click",()=>{
+    if(!selectedImage){showStatus("Select an image first, then add its figure caption.","error");return;}
+    const caption=prompt("Enter the figure caption:");
+    if(!caption||!caption.trim())return;
+    const images=Array.from(quill.root.querySelectorAll("img"));
+    const number=images.indexOf(selectedImage)+1;
+    const blot=Quill.find(selectedImage);if(!blot)return;
+    const index=quill.getIndex(blot);
+    selectedImage.alt="Figure "+number+". "+caption.trim();
+    selectedImage.title=selectedImage.alt;
+    selectedImage.setAttribute("data-figure","Figure "+number);
+    quill.insertText(index+1,"\nFigure "+number+". "+caption.trim()+"\n",{italic:true},"user");
+    showStatus("Figure "+number+" caption added. You can edit the caption text directly.","success");
+  });
+  quill.root.addEventListener("click",event=>{const image=event.target.closest&&event.target.closest("img");if(image)image.draggable=true;});
+
 }
 loadSession();
 const messagesList=document.getElementById("contactMessagesList");
