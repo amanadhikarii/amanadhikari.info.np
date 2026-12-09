@@ -25,7 +25,7 @@ function fillEditor(data,kind,slug){
 }
 async function loadContactMessages(){
   const list=document.getElementById("contactMessagesList");
-  if(!list)return;
+  if(!list)return [];
   try{
     const data=await api("/api/contact-messages",{method:"GET",headers:{}});
     const messages=data.messages||[];
@@ -33,8 +33,47 @@ async function loadContactMessages(){
     const messageUpdate=document.getElementById("overviewMessageUpdate");
     if(messageCount)messageCount.textContent=String(messages.length);
     if(messageUpdate){const unread=messages.filter(m=>!m.read).length;messageUpdate.textContent=unread?unread+" unread message"+(unread===1?"":"s"):"All messages are read";}
-    list.innerHTML=messages.length?messages.map(m=>'<article class="contact-inbox-item '+(m.read?'is-read':'is-unread')+'"><div class="contact-inbox-meta"><strong>'+esc(m.name)+'</strong><span>'+esc(new Date(m.createdAt).toLocaleString())+'</span></div><a class="contact-inbox-email" href="mailto:'+encodeURIComponent(m.email)+'">'+esc(m.email)+'</a><p>'+esc(m.message).replace(/\n/g,"<br>")+'</p><div class="managed-actions">'+(m.read?'':'<button type="button" data-message-read="'+esc(m.id)+'">Mark read</button>')+'<button type="button" class="danger" data-message-delete="'+esc(m.id)+'">Delete</button></div></article>').join(""):"<p>Your inbox is empty. New contact messages will appear here.</p>";
-  }catch(e){list.innerHTML="<p>Could not load contact messages. "+esc(e.message)+"</p>";}
+    list.innerHTML=messages.length?messages.map(m=>'<article class="contact-inbox-item '+(m.read?'is-read':'is-unread')+'"><div class="contact-inbox-meta"><strong>'+esc(m.name)+'</strong><span>'+esc(new Date(m.createdAt).toLocaleString())+'</span></div><a class="contact-inbox-email" href="mailto:'+encodeURIComponent(m.email)+'">'+esc(m.email)+'</a><p>'+esc(m.message).replace(/\\n/g,"<br>")+'</p><div class="managed-actions">'+(m.read?'':'<button type="button" data-message-read="'+esc(m.id)+'">Mark read</button>')+'<button type="button" class="danger" data-message-delete="'+esc(m.id)+'">Delete</button></div></article>').join(""):"<p>Your inbox is empty. New contact messages will appear here.</p>";
+    return messages;
+  }catch(e){list.innerHTML="<p>Could not load contact messages. "+esc(e.message)+"</p>";return [];}
+}
+function renderOverviewActivity(posts,drafts,messages){
+  const host=document.getElementById("overviewRecentActivity");if(!host)return;
+  const items=[
+    ...posts.map(p=>({kind:"Published",title:p.title,date:p.publishedAt||p.date||""})),
+    ...drafts.map(d=>({kind:"Draft updated",title:d.title,date:d.updatedAt||""})),
+    ...messages.map(m=>({kind:"Visitor message",title:"Message from "+m.name,date:m.createdAt||""}))
+  ].filter(x=>x.date).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6);
+  host.innerHTML=items.length?items.map(item=>'<div class="overview-activity-item"><span class="activity-dot '+(item.kind==="Visitor message"?"activity-message":item.kind==="Draft updated"?"activity-draft":"")+'"></span><div><strong>'+esc(item.title)+'</strong><small>'+esc(item.kind)+' · '+esc(new Date(item.date).toLocaleString())+'</small></div></div>').join(""):'<p class="overview-empty">No recent activity yet.</p>';
+}
+async function loadOverviewAnalytics(posts,drafts,messages){
+  const draftCount=document.getElementById("overviewDraftCount");if(draftCount)draftCount.textContent=String(drafts.length);
+  const chart=document.getElementById("overviewViewsChart"),top=document.getElementById("overviewTopArticles");
+  try{
+    const [viewResults,summary]=await Promise.all([
+      Promise.all(posts.map(async post=>{try{const result=await api("/api/views/"+encodeURIComponent(post.slug),{method:"GET",headers:{}});return {...post,views:Number(result.views||0)};}catch{return {...post,views:0};}})),
+      api("/api/views-summary",{method:"GET",headers:{}})
+    ]);
+    const total=viewResults.reduce((sum,post)=>sum+post.views,0);
+    const totalNode=document.getElementById("overviewTotalViews");if(totalNode)totalNode.textContent=total.toLocaleString();
+    const averageNode=document.getElementById("overviewAverageViews");if(averageNode)averageNode.textContent=posts.length?(total/posts.length).toFixed(1):"0";
+    const monthPrefix=new Date().toISOString().slice(0,7),days=summary.days||[];
+    const monthViews=days.filter(day=>day.date.startsWith(monthPrefix)).reduce((sum,day)=>sum+Number(day.views||0),0);
+    const monthNode=document.getElementById("overviewMonthViews");if(monthNode)monthNode.textContent=monthViews.toLocaleString();
+    if(chart){
+      const lastSeven=days.slice(-7),max=Math.max(1,...lastSeven.map(day=>Number(day.views||0)));
+      chart.innerHTML='<div class="overview-bars">'+lastSeven.map(day=>{const value=Number(day.views||0),height=Math.max(value?8:3,Math.round(value/max*100));return '<div class="overview-bar-column"><strong>'+value.toLocaleString()+'</strong><span class="overview-bar-track"><i style="height:'+height+'%"></i></span><small>'+new Date(day.date+"T00:00:00Z").toLocaleDateString(undefined,{weekday:"short",timeZone:"UTC"})+'</small></div>';}).join("")+'</div><p class="overview-chart-note">'+(summary.trackedSince?"Daily tracking started "+new Date(summary.trackedSince+"T00:00:00Z").toLocaleDateString():"Daily tracking begins when the updated Worker is deployed.")+'</p>';
+    }
+    if(top){
+      const ranked=viewResults.sort((a,b)=>b.views-a.views).slice(0,5);
+      top.innerHTML=ranked.length?ranked.map((post,index)=>'<div class="overview-rank-item"><span class="overview-rank-number">'+(index+1)+'</span><div><strong>'+esc(post.title)+'</strong><small>'+esc(post.date||"Published")+'</small></div><b>'+post.views.toLocaleString()+' views</b></div>').join(""):'<p class="overview-empty">Publish an article to see its performance here.</p>';
+    }
+  }catch(error){
+    if(chart)chart.innerHTML='<p class="overview-empty">View analytics are temporarily unavailable. '+esc(error.message)+'</p>';
+    if(top)top.innerHTML='<p class="overview-empty">Article rankings are temporarily unavailable.</p>';
+    showStatus("Analytics: "+error.message,"error");
+  }
+  renderOverviewActivity(posts,drafts,messages);
 }
 async function loadManagement(){
   const published=document.getElementById("publishedList"),drafts=document.getElementById("draftList");
@@ -42,8 +81,7 @@ async function loadManagement(){
   try{
     const result=await api("/api/posts",{method:"GET",headers:{}});
     p=result.posts||[];
-    const postCount=document.getElementById("overviewPostCount");
-    const postUpdate=document.getElementById("overviewPostUpdate");
+    const postCount=document.getElementById("overviewPostCount"),postUpdate=document.getElementById("overviewPostUpdate");
     if(postCount)postCount.textContent=String(p.length);
     if(postUpdate){const latest=p.map(x=>x.date).filter(Boolean).sort().reverse()[0];postUpdate.textContent=latest?"Latest post · "+latest:"No articles published yet";}
     published.innerHTML=p.length?p.map(x=>'<div class="managed-item"><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.date||"")+'</small></div><div class="managed-actions"><button type="button" data-edit-post="'+esc(x.slug)+'">Edit</button><button type="button" class="danger" data-delete-post="'+esc(x.slug)+'">Delete</button></div></div>').join(""):"<p>No published articles yet.</p>";
@@ -53,7 +91,8 @@ async function loadManagement(){
     d=result.drafts||[];
     drafts.innerHTML=d.length?d.map(x=>'<div class="managed-item"><div><strong>'+esc(x.title)+'</strong><small>Draft · '+esc((x.updatedAt||"").slice(0,10))+'</small></div><div class="managed-actions"><button type="button" data-edit-draft="'+esc(x.slug)+'">Edit</button><button type="button" class="danger" data-delete-draft="'+esc(x.slug)+'">Delete</button></div></div>').join(""):"<p>No saved drafts yet.</p>";
   }catch(e){drafts.textContent="Could not load drafts.";}
-  try{await loadContactMessages();}catch(e){showStatus("Inbox: "+e.message,"error");}
+  let messages=[];try{messages=await loadContactMessages();}catch(e){showStatus("Inbox: "+e.message,"error");}
+  await loadOverviewAnalytics(p,d,messages);
 }
 async function loadSession(){try{const data=await api("/api/me",{method:"GET",headers:{}});document.body.classList.remove("is-auth-loading","is-auth-screen");csrfToken=data.csrf;loginPanel.hidden=true;dashboard.hidden=false;const u=data.user;document.getElementById("adminUser").innerHTML='<img src="'+String(u.avatar||"").replace(/"/g,"&quot;")+'" alt=""><span>Signed in as <strong>'+esc(u.name||u.login)+'</strong> (@'+esc(u.login)+')</span>';await loadManagement();}catch(error){csrfToken="";document.body.classList.remove("is-auth-loading");document.body.classList.add("is-auth-screen");loginPanel.hidden=false;dashboard.hidden=true;if(error?.message&&!/session has ended|no active admin session/i.test(error.message))showStatus(error.message,"error");}}
 function resetAdminSession(){
