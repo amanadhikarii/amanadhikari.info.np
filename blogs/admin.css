@@ -146,3 +146,22 @@
 
 /* Sidebar account and quick-link group */
 .admin-sidebar .sidebar-utility{display:grid;gap:6px;margin-top:22px;padding-top:17px;border-top:1px solid #34374e}.admin-sidebar .sidebar-utility .sidebar-label{margin:0 0 4px;padding:0 12px;color:#858ba9;font-size:.66rem;letter-spacing:.14em}.admin-sidebar .sidebar-utility a,.admin-sidebar .sidebar-reset-button{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:0;border-radius:9px;background:transparent;color:#c4c8da;text-decoration:none;text-align:left;font:600 .82rem var(--body);cursor:pointer}.admin-sidebar .sidebar-utility a span,.admin-sidebar .sidebar-reset-button span{width:20px;text-align:center;color:#a9a4ff}.admin-sidebar .sidebar-utility a:hover,.admin-sidebar .sidebar-reset-button:hover{background:#2b2e48;color:#fff}.admin-sidebar .sidebar-reset-button{margin-top:3px;color:#f0c3c3}.admin-sidebar .sidebar-reset-button span{color:#f0a5a5}.admin-sidebar .sidebar-reset-button:disabled{opacity:.6;cursor:wait}@media(max-width:680px){.admin-sidebar .sidebar-utility{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px;padding-top:10px}.admin-sidebar .sidebar-utility .sidebar-label{grid-column:1/-1;padding-left:4px}.admin-sidebar .sidebar-utility a,.admin-sidebar .sidebar-reset-button{justify-content:center;gap:6px;padding:9px 6px;font-size:.7rem}.admin-sidebar .sidebar-utility a span,.admin-sidebar .sidebar-reset-button span{width:auto}}
+
+
+/* A4 authoring canvas and expanded Word-like controls */
+.word-toolbar .studio-tool{min-height:32px;padding:5px 10px;border:1px solid #dfe2ec;border-radius:7px;background:#fff;color:#454b62;font-size:.76rem;font-weight:700;cursor:pointer}
+.word-toolbar .studio-tool:hover{background:#eeedff;border-color:#c9c4f1;color:#514ca2}
+.word-editor{min-height:calc(1123px + 64px);padding:32px 0;background:#e9edf5;overflow:auto;border-radius:0 0 10px 10px}
+.word-editor .ql-editor{box-sizing:border-box;width:min(794px,calc(100% - 28px));min-height:1123px;margin:0 auto;padding:88px 82px;background:#fff;border:1px solid #e3e6ed;box-shadow:0 8px 28px rgba(28,35,58,.12);color:#30384b;font:400 1rem/1.8 Georgia,"Times New Roman",serif;overflow-wrap:break-word}
+.word-editor .ql-editor.ql-blank::before{left:82px;right:82px;color:#a0a5b4;font:italic 1rem Georgia,"Times New Roman",serif}
+.word-editor .ql-editor img{max-width:100%;height:auto;cursor:grab;user-select:none}
+.word-editor .ql-editor img:active,.word-editor .ql-editor img.is-dragging-image{cursor:grabbing;opacity:.72}
+.word-editor .ql-editor img[data-image-align="left"]{float:left!important;display:block!important;margin:.25rem 1.2rem .8rem 0!important}
+.word-editor .ql-editor img[data-image-align="right"]{float:right!important;display:block!important;margin:.25rem 0 .8rem 1.2rem!important}
+.word-editor .ql-editor .ql-page-break{display:block;clear:both;height:34px;margin:28px -24px;border-top:2px dashed #a8a6d6;border-bottom:2px dashed #a8a6d6;position:relative}
+.word-editor .ql-editor .ql-page-break span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:3px 10px;border-radius:20px;background:#f0efff;color:#625ca9;font:700 11px/1.4 Arial,sans-serif;white-space:nowrap}
+#postForm:fullscreen{overflow:auto;background:#f4f6fb;padding:24px;width:100vw;height:100vh}
+#postForm:fullscreen .word-editor{max-height:calc(100vh - 360px)}
+.editor-focus-mode #postForm{position:fixed;z-index:9999;inset:12px;overflow:auto;background:#fff;padding:24px;box-shadow:0 0 0 100vmax rgba(20,24,40,.72)}
+@media(max-width:820px){.word-editor .ql-editor{padding:48px 34px}.word-editor .ql-editor.ql-blank::before{left:34px;right:34px}}
+@media(max-width:680px){.word-editor{padding:12px 0;min-height:700px}.word-editor .ql-editor{width:calc(100% - 18px);min-height:700px;padding:28px 20px}.word-editor .ql-editor.ql-blank::before{left:20px;right:20px}}
