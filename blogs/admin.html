@@ -43,7 +43,7 @@
             <select class="ql-color" aria-label="Text colour"></select><select class="ql-background" aria-label="Highlight colour"></select>
             <button class="ql-list" value="ordered" type="button" aria-label="Numbered list"></button><button class="ql-list" value="bullet" type="button" aria-label="Bullet list"></button>
             <select class="ql-align" aria-label="Alignment"></select><button class="ql-blockquote" type="button" aria-label="Quote"></button><button class="ql-code-block" type="button" aria-label="Code block"></button>
-            <button class="ql-link" type="button" aria-label="Insert link"></button><button id="insertImageButton" class="custom-image-button" type="button" title="Insert one or more pictures">＋ Image</button>
+            <button class="ql-link" type="button" aria-label="Insert link"></button><button id="undoEditorButton" type="button" class="studio-tool" title="Undo">↶ Undo</button><button id="redoEditorButton" type="button" class="studio-tool" title="Redo">↷ Redo</button><button id="insertImageButton" class="custom-image-button" type="button" title="Insert or drag pictures">＋ Image</button><button id="insertPageBreakButton" type="button" class="studio-tool" title="Insert an A4 page break">＋ Page break</button><button id="editorFullscreenButton" type="button" class="studio-tool" title="Toggle full-screen writing">⛶ Focus</button>
             <input id="inlineImageFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden><button class="ql-clean" type="button" aria-label="Clear formatting"></button>
           </div>
           <div class="image-controls" aria-label="Selected image controls">
@@ -53,8 +53,11 @@
             <span class="image-controls-label">Position</span>
             <button type="button" data-image-align="left">Left</button>
             <button type="button" data-image-align="center">Centre</button>
-            <button type="button" data-image-align="right">Right</button>
-            <span class="image-controls-hint">Click an image in your article first, then choose its size and position.</span>
+            <button type="button" data-image-align="right">Wrap right</button>
+            <button type="button" data-image-align="left">Wrap left</button>
+            <button type="button" data-image-align="center">In line / centre</button>
+            <button type="button" id="addFigureCaptionButton">Add figure caption</button>
+            <span class="image-controls-hint">Drag an image to move it to another place in the article. Use Wrap left/right to let text flow beside it.</span>
           </div>
           <div id="richEditor" class="word-editor" aria-label="Write your article"></div>
           <textarea id="postMarkdown" name="markdown" hidden aria-hidden="true"></textarea>
