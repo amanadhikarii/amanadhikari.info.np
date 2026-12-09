@@ -63,6 +63,74 @@ async function getSession(request, env) {
 function slugify(value) {
   return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
 }
+
+function escapeShareText(value) {
+  return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function wrapShareText(value, maxChars, maxLines) {
+  const words = String(value || "").split(/\\s+/).filter(Boolean);
+  const lines = []; let line = "";
+  for (const word of words) {
+    const next = line ? line + " " + word : word;
+    if (next.length > maxChars && line) { lines.push(line); line = word; }
+    else line = next;
+    if (lines.length === maxLines) break;
+  }
+  if (line && lines.length < maxLines) lines.push(line);
+  if (lines.length === maxLines && words.join(" ").length > lines.join(" ").length) lines[maxLines - 1] = lines[maxLines - 1].replace(/[.,;:]?$/, "…");
+  return lines;
+}
+function createSharePreviewSvg(post) {
+  const titleLines = wrapShareText(post.title,  30, 3);
+  const summaryLines = wrapShareText(post.summary,  70, 3);
+  const title = titleLines.map((line, index) => '<tspan x="84" dy="' + (index ? 58 : 0) + '">' + escapeShareText(line) + '</tspan>').join("");
+  const summary = summaryLines.map((line, index) => '<tspan x="86" dy="' + (index ? 31 : 0) + '">' + escapeShareText(line) + '</tspan>').join("");
+  const titleY = 235;
+  const summaryY = titleY + titleLines.length * 58 + 34;
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0f2ff"/><stop offset="1" stop-color="#eaf5f5"/></linearGradient></defs><rect width="1200" height="630" fill="url(#bg)"/><rect x="48" y="48" width="1104" height="534" rx="30" fill="#ffffff" opacity=".76"/><text x="86" y="142" fill="#625bb7" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="5">ARTICLE PREVIEW</text><path d="M86 174h1028" stroke="#d9deee" stroke-width="2"/><text x="84" y="' + titleY + '" fill="#202943" font-family="Arial,sans-serif" font-size="48" font-weight="700">' + title + '</text><text x="86" y="' + summaryY + '" fill="#59647a" font-family="Arial,sans-serif" font-size="25">' + summary + '</text><text x="86" y="535" fill="#777e9a" font-family="Arial,sans-serif" font-size="20">Aman Adhikari · Technical article</text></svg>';
+}
+function extractShareImage(markdown, siteOrigin, slug) {
+  const htmlMatch = String(markdown || "").match(/<img\\b[^>]*?src\\s*=\\s*["']([^"']+)["']/i);
+  const markdownMatch = String(markdown || "").match(/!\\[[^\\]]*\\]\\((https?:\\/\\/[^)]+)\\)/i);
+  const raw = htmlMatch?.[1] || markdownMatch?.[1] || "";
+  if (!raw) return siteOrigin + "/blogs/share/" + slug + "/preview.svg";
+  try {
+    const resolved = new URL(raw, siteOrigin + "/blogs/");
+    return ["https:", "http:"].includes(resolved.protocol) ? resolved.href : siteOrigin + "/blogs/share/" + slug + "/preview.svg";
+  } catch { return siteOrigin + "/blogs/share/" + slug + "/preview.svg"; }
+}
+async function putShareFile(owner, repo, branch, token, path, content, message, skipExisting) {
+  const apiPath = `/repos/${owner}/${repo}/contents/${path}`;
+  const current = await githubFetch(apiPath + "?ref=" + encodeURIComponent(branch), token);
+  if (skipExisting && current.ok) return false;
+  if (!current.ok && current.status !== 404) throw new Error("Could not check share preview file " + path + ".");
+  const existing = current.ok ? await current.json() : null;
+  const response = await githubFetch(apiPath, token, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, content: base64Utf8(content), branch, ...(existing?.sha ? { sha: existing.sha } : {}) })
+  });
+  if (!response.ok) throw new Error("Could not save share preview file " + path + ".");
+  return true;
+}
+async function writeArticleSharePage(owner, repo, branch, token, post, markdown, siteOrigin, skipExisting = false) {
+  const slug = String(post.slug || "");
+  if (!/^[a-z0-9-]{1,70}$/.test(slug)) throw new Error("Invalid article identifier for share preview.");
+  const base = siteOrigin.replace(/\\/$/, "");
+  const shareUrl = base + "/blogs/share/" + slug + "/";
+  const articleUrl = base + "/blogs/post.html?slug=" + encodeURIComponent(slug);
+  const imageUrl = extractShareImage(markdown, base, slug);
+  const imageIsFallback = imageUrl.endsWith("/preview.svg");
+  if (imageIsFallback) {
+    await putShareFile(owner, repo, branch, token, `blogs/share/${slug}/preview.svg`, createSharePreviewSvg(post), "Create article share snapshot: " + post.title, skipExisting);
+  }
+  const title = escapeShareText(post.title);
+  const description = escapeShareText(post.summary);
+  const page = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + ' | Aman Adhikari</title><meta name="description" content="' + description + '"><link rel="canonical" href="' + articleUrl + '"><meta property="og:type" content="article"><meta property="og:title" content="' + title + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="' + shareUrl + '"><meta property="og:image" content="' + imageUrl + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + title + '"><meta name="twitter:description" content="' + description + '"><meta name="twitter:image" content="' + imageUrl + '"><meta http-equiv="refresh" content="0;url=' + articleUrl + '"></head><body><h1>' + title + '</h1><p>' + description + '</p><p>By Aman Adhikari</p><a href="' + articleUrl + '">Read the full article</a><script>location.replace(' + JSON.stringify(articleUrl) + ');</script></body></html>';
+  await putShareFile(owner, repo, branch, token, `blogs/share/${slug}/index.html`, page, "Create article share page: " + post.title, skipExisting);
+  return { shareUrl, imageUrl };
+}
+
 async function handle(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -273,6 +341,34 @@ async function handle(request, env) {
     return json({ ok: true, message: "This browser session has been cleared." }, 200, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, "", 0, "None") });
   }
 
+  if (path === "/api/share-pages" && request.method === "POST") {
+    const session = await getSession(request, env);
+    if (!session) return json({ error: "Please sign in again." }, 401, headers);
+    if (request.headers.get("X-CSRF-Token") !== session.csrf) return json({ error: "Invalid request token." }, 403, headers);
+    let body; try { body = await request.json(); } catch { return json({ error: "Invalid request." }, 400, headers); }
+    const slugs = Array.isArray(body.slugs) ? [...new Set(body.slugs.map(String))].slice(0, 30) : [];
+    if (!slugs.length || slugs.some(slug => !/^[a-z0-9-]{1,70}$/.test(slug))) return json({ error: "No valid article identifiers were provided." }, 400, headers);
+    const owner = env.GITHUB_REPO_OWNER, repo = env.GITHUB_REPO_NAME, branch = env.GITHUB_BRANCH || "redesign", token = session.token;
+    const originForShare = origin || env.SITE_ORIGIN || "https://amanadhikari.info.np";
+    const indexResponse = await githubFetch(`/repos/${owner}/${repo}/contents/blogs/posts/index.json?ref=${encodeURIComponent(branch)}`, token);
+    if (!indexResponse.ok) return json({ error: "Could not load published articles." }, 502, headers);
+    const indexFile = await indexResponse.json(); let posts;
+    try { posts = JSON.parse(decodeBase64Utf8(indexFile.content)); } catch { return json({ error: "Published article index is invalid." }, 502, headers); }
+    const generated = [];
+    for (const slug of slugs) {
+      const post = posts.find(item => item.slug === slug);
+      if (!post) continue;
+      const file = await githubFetch(`/repos/${owner}/${repo}/contents/blogs/${post.file}?ref=${encodeURIComponent(branch)}`, token);
+      if (!file.ok) continue;
+      const fileData = await file.json();
+      try {
+        const result = await writeArticleSharePage(owner, repo, branch, token, post, decodeBase64Utf8(fileData.content), originForShare, true);
+        generated.push({ slug, shareUrl: result.shareUrl });
+      } catch (error) { return json({ error: error.message || "Could not create article share preview." }, 502, headers); }
+    }
+    return json({ ok: true, generated }, 200, headers);
+  }
+
   if (path === "/api/posts" && request.method === "GET") {
     const session = await getSession(request, env);
     if (!session) return json({ error: "Please sign in again." }, 401, headers);
@@ -422,7 +518,9 @@ async function handle(request, env) {
     Object.assign(post,{title,summary,tags,readingTime:`${Math.max(1,Math.ceil(markdown.split(/\s+/).filter(Boolean).length/200))} min read`});
     const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Update blog index: ${title}`,content:base64Utf8(JSON.stringify(posts,null,2)+"\n"),sha:indexFile.sha,branch})});
     if(!update.ok)return json({error:"Article content saved, but its index update failed."},502,headers);
-    return json({ok:true,post,branch},200,headers);
+    let sharePreview = null;
+    try { sharePreview = await writeArticleSharePage(owner, repo, branch, token, post, markdown, origin || env.SITE_ORIGIN || "https://amanadhikari.info.np", false); } catch (error) { console.error("Share preview update failed:", error); }
+    return json({ok:true,post,branch,shareUrl:sharePreview?.shareUrl||null},200,headers);
   }
 
   if (path.startsWith("/api/posts/") && request.method === "DELETE") {
@@ -529,7 +627,9 @@ async function handle(request, env) {
     });
     const updated = await updateResponse.json();
     if (!updateResponse.ok) return json({ error: "The article file was saved, but updating the blog index failed. Please check GitHub before retrying." }, 502, headers);
-    return json({ ok: true, post, branch, commit: updated.commit?.sha || created.commit?.sha }, 201, headers);
+    let sharePreview = null;
+    try { sharePreview = await writeArticleSharePage(owner, repo, branch, token, post, markdown, origin || env.SITE_ORIGIN || "https://amanadhikari.info.np", false); } catch (error) { console.error("Share preview creation failed:", error); }
+    return json({ ok: true, post, branch, shareUrl: sharePreview?.shareUrl || null, commit: updated.commit?.sha || created.commit?.sha }, 201, headers);
   }
 
   return json({ error: "Not found." }, 404, headers);
