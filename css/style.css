@@ -889,3 +889,8 @@ a{transition:color .2s ease}
     radial-gradient(ellipse at 15% 82%,rgba(21,157,153,.11),transparent 36%),
     linear-gradient(118deg,#f0edff 0%,#edf4ff 52%,#eaf8f6 100%) !important;
 }
+
+/* Header brand mark */
+.brand{display:inline-flex;align-items:center;letter-spacing:0}
+.brand-logo{width:42px;height:42px;display:block;object-fit:cover;border-radius:10px}
+@media(max-width:680px){.brand-logo{width:38px;height:38px}}
