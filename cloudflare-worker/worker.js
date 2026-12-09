@@ -693,11 +693,18 @@ async function handle(request, env) {
     const session = await getSession(request, env);
     if (!session) return json({ error: "Please sign in again." }, 401, headers);
     if (request.headers.get("X-CSRF-Token") !== session.csrf) return json({ error: "Invalid request token." }, 403, headers);
+    const maxRequestBytes = 7_200_000;
+    const declaredLength = Number(request.headers.get("Content-Length") || 0);
+    if (declaredLength > maxRequestBytes) return json({ error: "Upload request is too large." }, 413, headers);
+    let rawBody;
+    try { rawBody = await request.text(); } catch { return json({ error: "Invalid upload request." }, 400, headers); }
+    if (new TextEncoder().encode(rawBody).byteLength > maxRequestBytes) return json({ error: "Upload request is too large." }, 413, headers);
     let body;
-    try { body = await request.json(); } catch { return json({ error: "Invalid upload request." }, 400, headers); }
+    try { body = JSON.parse(rawBody); } catch { return json({ error: "Invalid upload request." }, 400, headers); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid upload request." }, 400, headers);
     const title = String(body.title || "").trim();
     if (title.length < 4 || title.length > 120) return json({ error: "Enter an article title (4–120 characters) before uploading media." }, 400, headers);
-    const filename = String(body.filename || "").split(/[\\/]/).pop().replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 100);
+    const filename = String(body.filename || "").split(/[\\\\/]/).pop().replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 100);
     const mimeType = String(body.mimeType || "");
     const contentBase64 = String(body.contentBase64 || "");
     const isPdf = mimeType === "application/pdf" && filename.toLowerCase().endsWith(".pdf");
@@ -706,7 +713,25 @@ async function handle(request, env) {
     if (!filename || (!isPdf && !imageTypes[mimeType])) return json({ error: "Only JPG, PNG, WEBP, GIF images and PDF files are allowed." }, 400, headers);
     if (isPdf && contentBase64.length > Math.ceil(maxBytes * 4 / 3) + 8) return json({ error: "PDF files must be 5 MB or smaller." }, 413, headers);
     if (!isPdf && contentBase64.length > Math.ceil(maxBytes * 4 / 3) + 8) return json({ error: "Images must be 2 MB or smaller." }, 413, headers);
-    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(contentBase64)) return json({ error: "Invalid file encoding." }, 400, headers);
+    if (!contentBase64 || contentBase64.length % 4 !== 0 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(contentBase64)) return json({ error: "Invalid file encoding." }, 400, headers);
+    let fileBytes;
+    try {
+      const binary = atob(contentBase64);
+      fileBytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    } catch {
+      return json({ error: "Invalid file encoding." }, 400, headers);
+    }
+    if (!fileBytes.length || fileBytes.byteLength > maxBytes) return json({ error: isPdf ? "PDF files must be 5 MB or smaller." : "Images must be 2 MB or smaller." }, 413, headers);
+    const startsWith = (...signature) => signature.every((byte, index) => fileBytes[index] === byte);
+    const asciiAt = (value, offset = 0) => value.split("").every((char, index) => fileBytes[offset + index] === char.charCodeAt(0));
+    const signatureMatches = isPdf
+      ? asciiAt("%PDF-")
+      : mimeType === "image/jpeg" ? startsWith(0xFF, 0xD8, 0xFF)
+      : mimeType === "image/png" ? startsWith(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+      : mimeType === "image/gif" ? asciiAt("GIF87a") || asciiAt("GIF89a")
+      : mimeType === "image/webp" ? asciiAt("RIFF") && asciiAt("WEBP", 8)
+      : false;
+    if (!signatureMatches) return json({ error: "The file contents do not match the selected file type. Please choose a valid JPG, PNG, WEBP, GIF or PDF file." }, 400, headers);
     const slug = slugify(title) || "untitled";
     const extension = isPdf ? ".pdf" : imageTypes[mimeType];
     const safeName = filename.replace(/\.[^.]+$/, "").slice(0, 80) + extension;
