@@ -41,7 +41,6 @@
             <article class="overview-stat"><span class="overview-stat-icon">▤</span><div><p>Published articles</p><strong id="overviewPostCount">—</strong><small id="overviewPostUpdate">Loading blog activity…</small></div></article>
             <article class="overview-stat"><span class="overview-stat-icon">✉</span><div><p>Visitor messages</p><strong id="overviewMessageCount">—</strong><small id="overviewMessageUpdate">Loading inbox activity…</small></div></article>
           </div>
-          <p class="overview-footnote">Overview statistics update when the dashboard refreshes. Your live website remains unchanged while you work on the <code>redesign</code> branch.</p>
         </section>
         <section class="admin-view" id="view-editor" data-page="editor">
           
@@ -95,7 +94,7 @@
             <p class="media-help">Select one or more PDF files (up to 5 MB each). They will appear in a downloadable attachments section at the bottom of the published article.</p>
           </section>
           <div class="admin-actions">
-            <button class="button button-primary" id="publishButton" type="submit">Publish to redesign branch</button>
+            <button class="button button-primary" id="publishButton" type="submit">Publish article</button>
             <button class="button button-secondary" id="saveDraftButton" type="button">Save as draft</button>
             <button class="button button-secondary" id="cancelEditButton" type="button">Clear editor</button>
             
@@ -103,7 +102,7 @@
               </form></div>
         </section>
         <section class="admin-view" id="view-published" data-page="published">
-          <p class="view-description">Review, edit or remove articles from the redesign branch.</p>
+          <p class="view-description">Review, edit or remove your published articles.</p>
           <section class="management-panel"><div id="publishedList" class="managed-list"><p>Loading published articles…</p></div></section>
         </section>
         <section class="admin-view" id="view-drafts" data-page="drafts">
@@ -119,7 +118,6 @@
         </section>
       </div>
       <p class="admin-status" id="adminStatus" role="status" aria-live="polite"></p>
-      <p class="admin-footnote">Publishing, editing and deleting currently affect only the <code>redesign</code> branch. Your live website on <code>main</code> is unchanged.</p>
     </section>
   </section></main>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
