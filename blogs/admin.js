@@ -39,21 +39,9 @@ async function loadManagement(){
   try{await loadContactMessages();}catch(e){showStatus("Inbox: "+e.message,"error");}
 }
 async function loadSession(){try{const data=await api("/api/me",{method:"GET",headers:{}});csrfToken=data.csrf;loginPanel.hidden=true;dashboard.hidden=false;const u=data.user;document.getElementById("adminUser").innerHTML='<img src="'+String(u.avatar||"").replace(/"/g,"&quot;")+'" alt=""><span>Signed in as <strong>'+esc(u.name||u.login)+'</strong> (@'+esc(u.login)+')</span>';await loadManagement();}catch(error){csrfToken="";loginPanel.hidden=false;dashboard.hidden=true;if(error?.message)showStatus(error.message,"error");}}
-async function resetAdminSession(){
-  const button=document.getElementById("resetSessionButton");
-  if(button){button.disabled=true;button.textContent="Resetting…";}
-  try{
-    await api("/api/logout",{method:"POST",headers:{},body:"{}"});
-    csrfToken="";
-    form.reset();
-    loginPanel.hidden=false;
-    dashboard.hidden=true;
-    showStatus("This browser's admin session has been cleared. You can now sign in again.","success");
-  }catch(error){
-    showStatus("Could not contact the admin service. Please refresh and try again.","error");
-  }finally{
-    if(button){button.disabled=false;button.textContent="Reset / sign out";}
-  }
+function resetAdminSession(){
+  // Use a top-level navigation instead of cross-origin fetch so reset does not depend on CORS/preflight.
+  window.location.href=API_BASE+"/auth/logout";
 }
 document.getElementById("loginButton").addEventListener("click",()=>location.href=API_BASE+"/auth/login");
 document.getElementById("resetSessionButton").addEventListener("click",resetAdminSession);
