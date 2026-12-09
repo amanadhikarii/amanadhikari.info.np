@@ -54,7 +54,7 @@ async function loadManagement(){
   }catch(e){drafts.textContent="Could not load drafts.";}
   try{await loadContactMessages();}catch(e){showStatus("Inbox: "+e.message,"error");}
 }
-async function loadSession(){try{const data=await api("/api/me",{method:"GET",headers:{}});csrfToken=data.csrf;loginPanel.hidden=true;dashboard.hidden=false;const u=data.user;document.getElementById("adminUser").innerHTML='<img src="'+String(u.avatar||"").replace(/"/g,"&quot;")+'" alt=""><span>Signed in as <strong>'+esc(u.name||u.login)+'</strong> (@'+esc(u.login)+')</span>';await loadManagement();}catch(error){csrfToken="";loginPanel.hidden=false;dashboard.hidden=true;if(error?.message)showStatus(error.message,"error");}}
+async function loadSession(){try{const data=await api("/api/me",{method:"GET",headers:{}});document.body.classList.remove("is-auth-screen");csrfToken=data.csrf;loginPanel.hidden=true;dashboard.hidden=false;const u=data.user;document.getElementById("adminUser").innerHTML='<img src="'+String(u.avatar||"").replace(/"/g,"&quot;")+'" alt=""><span>Signed in as <strong>'+esc(u.name||u.login)+'</strong> (@'+esc(u.login)+')</span>';await loadManagement();}catch(error){csrfToken="";document.body.classList.add("is-auth-screen");loginPanel.hidden=false;dashboard.hidden=true;if(error?.message)showStatus(error.message,"error");}}
 function resetAdminSession(){
   // Use a top-level navigation instead of cross-origin fetch so reset does not depend on CORS/preflight.
   window.location.href=API_BASE+"/auth/logout";
