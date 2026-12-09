@@ -393,8 +393,8 @@ if(window.Quill){
     if(!caption||!caption.trim())return;
     const text="Figure "+number+". "+caption.trim();
     if(existing){const captionBlot=Quill.find(existing),captionIndex=quill.getIndex(captionBlot);quill.deleteText(captionIndex,existing.textContent.length+1,"user");quill.insertText(index+1,"\n"+text+"\n","user");quill.formatLine(index+2,text.length+1,"figureCaption",imageId,"user");}
-    else{quill.insertText(index+1,"\n"+text+"\n","user");quill.formatLine(index+2,text.length+1,"figureCaption",src,"user");}
-    const captionNode=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>p.getAttribute("data-for-image")===src);
+    else{quill.insertText(index+1,"\n"+text+"\n","user");quill.formatLine(index+2,text.length+1,"figureCaption",imageId,"user");}
+    const captionNode=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>p.getAttribute("data-for-image")===imageId||p.getAttribute("data-for-image")===src);
     if(captionNode){
       captionNode.setAttribute("data-image-id",imageId);
       captionNode.setAttribute("data-for-image",imageId);
