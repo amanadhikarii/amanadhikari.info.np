@@ -137,6 +137,10 @@ async function loadArticle() {
         const width = img.getAttribute("data-image-width") || img.style.width || "auto";
         figure.dataset.align = align;
         if (/^(25|40|60|80|100)%$/.test(width)) figure.style.width = width;
+        // The figure owns the saved width; the image fills that figure instead of
+        // applying the same percentage a second time inside the wrapper.
+        img.style.width = "100%";
+        img.style.float = "none";
         img.parentNode.insertBefore(figure, img);
         figure.appendChild(img);
         if (caption) {
