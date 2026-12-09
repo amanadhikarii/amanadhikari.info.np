@@ -172,7 +172,7 @@ form.addEventListener("submit",async e=>{
       try{await api("/api/drafts/"+encodeURIComponent(editingDraftSlug),{method:"DELETE",headers:{"X-CSRF-Token":csrfToken}});}
       catch(cleanupError){draftCleanupWarning=" The article is published, but its saved draft could not be removed. Refresh Drafts and delete the leftover draft manually.";}
     }
-    showStatus("Published “"+d.post.title+"” successfully.+draftCleanupWarning,draftCleanupWarning?"error":"success");
+    showStatus("Published “"+d.post.title+"” successfully."+draftCleanupWarning,draftCleanupWarning?"error":"success");
     form.reset();editingPostSlug="";editingDraftSlug="";
     if(wasEditingDraft){document.getElementById("draftEditorHost").hidden=true;document.getElementById("newArticleEditorHost").appendChild(form);form.hidden=false;showAdminView("drafts");}
     await loadManagement();
