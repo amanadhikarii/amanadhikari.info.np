@@ -82,7 +82,7 @@ const inlineImageFiles=document.getElementById("inlineImageFiles");
 async function readFileBase64(file){
   return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=()=>reject(new Error("Could not read "+file.name));reader.readAsDataURL(file);});
 }
-function blogAssetUrl(path){return new URL('/blogs/'+String(path||'').replace(/^\\//,''),window.location.origin).href;}
+function blogAssetUrl(path){return new URL('/blogs/'+String(path||''),window.location.origin).href;}
 async function uploadBlogAsset(file,title){
   const base64=await readFileBase64(file);
   return api("/api/upload",{method:"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify({title,filename:Date.now()+"-"+file.name,mimeType:file.type,contentBase64:base64})});
