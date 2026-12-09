@@ -39,7 +39,24 @@ async function loadManagement(){
   try{await loadContactMessages();}catch(e){showStatus("Inbox: "+e.message,"error");}
 }
 async function loadSession(){try{const data=await api("/api/me",{method:"GET",headers:{}});csrfToken=data.csrf;loginPanel.hidden=true;dashboard.hidden=false;const u=data.user;document.getElementById("adminUser").innerHTML='<img src="'+String(u.avatar||"").replace(/"/g,"&quot;")+'" alt=""><span>Signed in as <strong>'+esc(u.name||u.login)+'</strong> (@'+esc(u.login)+')</span>';await loadManagement();}catch{loginPanel.hidden=false;dashboard.hidden=true;}}
+async function resetAdminSession(){
+  const button=document.getElementById("resetSessionButton");
+  if(button){button.disabled=true;button.textContent="Resetting…";}
+  try{
+    await api("/api/logout",{method:"POST",headers:{},body:"{}"});
+    csrfToken="";
+    form.reset();
+    loginPanel.hidden=false;
+    dashboard.hidden=true;
+    showStatus("This browser's admin session has been cleared. You can now sign in again.","success");
+  }catch(error){
+    showStatus("Could not contact the admin service. Please refresh and try again.","error");
+  }finally{
+    if(button){button.disabled=false;button.textContent="Reset / sign out";}
+  }
+}
 document.getElementById("loginButton").addEventListener("click",()=>location.href=API_BASE+"/auth/login");
+document.getElementById("resetSessionButton").addEventListener("click",resetAdminSession);
 document.getElementById("publishedList").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-post]"),del=e.target.closest("[data-delete-post]");if(edit){try{const slug=edit.dataset.editPost,d=await api("/api/posts/"+encodeURIComponent(slug),{method:"GET",headers:{}});fillEditor({...d.post,markdown:d.markdown},"post",slug);showStatus("Editing published article: "+d.post.title);}catch(x){showStatus(x.message,"error");}}if(del){const slug=del.dataset.deletePost;if(!confirm("Delete this article from the redesign branch? This cannot be undone here."))return;try{await api("/api/posts/"+encodeURIComponent(slug),{method:"DELETE",headers:{"X-CSRF-Token":csrfToken}});showStatus("Article deleted from redesign branch.","success");await loadManagement();}catch(x){showStatus(x.message,"error");}}});
 document.getElementById("draftList").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-draft]");if(!edit)return;try{const slug=edit.dataset.editDraft,d=await api("/api/drafts/"+encodeURIComponent(slug),{method:"GET",headers:{}});fillEditor({...d.draft,markdown:d.markdown},"draft",slug);showStatus("Draft loaded. Publish it or save your changes as a draft.");}catch(x){showStatus(x.message,"error");}});
 const mediaFile=document.getElementById("mediaFile");
@@ -115,7 +132,7 @@ uploadMediaButton.addEventListener("click",uploadSelectedMedia);
 document.getElementById("saveDraftButton").addEventListener("click",async()=>{const b=document.getElementById("saveDraftButton");b.disabled=true;b.textContent="Saving…";try{const path=editingDraftSlug?"/api/drafts/"+encodeURIComponent(editingDraftSlug):"/api/drafts",d=await api(path,{method:editingDraftSlug?"PUT":"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify(payload())});editingDraftSlug=d.draft.slug;editingPostSlug="";showStatus("Draft saved to the redesign branch.","success");await loadManagement();}catch(x){showStatus(x.message,"error");}finally{b.disabled=false;b.textContent=editingDraftSlug?"Update saved draft":"Save as draft";}});
 form.addEventListener("submit",async e=>{e.preventDefault();const b=document.getElementById("publishButton");b.disabled=true;b.textContent="Saving…";try{const path=editingPostSlug?"/api/posts/"+encodeURIComponent(editingPostSlug):"/api/posts",d=await api(path,{method:editingPostSlug?"PUT":"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify(payload())});showStatus((editingPostSlug?"Updated ":"Published ")+"“"+d.post.title+"” on the "+d.branch+" branch. The live main site is unchanged.","success");form.reset();editingPostSlug="";editingDraftSlug="";await loadManagement();}catch(x){showStatus(x.message,"error");}finally{b.disabled=false;b.textContent="Publish to redesign branch";}});
 document.getElementById("cancelEditButton").addEventListener("click",()=>{form.reset();editingPostSlug="";editingDraftSlug="";document.getElementById("publishButton").textContent="Publish to redesign branch";document.getElementById("saveDraftButton").textContent="Save as draft";showStatus("Editor cleared.");});
-document.getElementById("logoutButton").addEventListener("click",async()=>{try{await api("/api/logout",{method:"POST",headers:{"X-CSRF-Token":csrfToken},body:"{}"});csrfToken="";form.reset();showStatus("You have signed out.");await loadSession();}catch(x){showStatus(x.message,"error");}});
+document.getElementById("logoutButton").addEventListener("click",resetAdminSession);
 
 /* Word-style rich text editor with image formats saved as durable HTML attributes. */
 if(window.Quill){
