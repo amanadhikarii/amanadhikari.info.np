@@ -68,7 +68,8 @@ function renderFeaturedArticle() {
 function renderArticles() {
   if (!blogList) return;
   const query = (searchInput?.value || '').trim().toLowerCase();
-  const sourceArticles = (!query && activeTag === 'All') ? articles.filter((article) => article.slug !== featuredSlug) : articles;\n  const filtered = sourceArticles.filter((article) => {
+  const sourceArticles = (!query && activeTag === 'All') ? articles.filter((article) => article.slug !== featuredSlug) : articles;
+  const filtered = sourceArticles.filter((article) => {
     const matchesTag = activeTag === 'All' || (article.tags || []).includes(activeTag);
     const searchable = [article.title, article.summary, ...(article.tags || [])].join(' ').toLowerCase();
     return matchesTag && searchable.includes(query);
