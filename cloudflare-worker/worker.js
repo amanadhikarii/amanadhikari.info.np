@@ -161,12 +161,29 @@ async function handle(request, env) {
 
   if (path === "/api/me" && request.method === "GET") {
     const session = await getSession(request, env);
-    if (!session) return json({ authenticated: false, error: "Your admin session has ended. Please sign in with GitHub." }, 401, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, "", 0, "None") });
-    // Keep the dashboard session alive for 30 days from the latest successful visit.
-    // GitHub API availability is checked when an action actually needs GitHub, not during page load.
-    const savedSession = { token: session.token, login: session.login, name: session.name, avatar: session.avatar, csrf: session.csrf };
+    const clearSession = async () => {
+      if (session?.id) await env.BLOG_SESSIONS.delete(`session:${session.id}`);
+      return json({ authenticated: false, error: "Your GitHub session is no longer valid. Please continue with GitHub again." }, 401, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, "", 0, "None") });
+    };
+    if (!session) return clearSession();
+
+    // Verify the saved OAuth token with GitHub and re-check the allowlisted account.
+    const profileResponse = await fetch("https://api.github.com/user", {
+      headers: {
+        "Authorization": `Bearer ${session.token}`,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "Aman-Blog-Admin"
+      }
+    });
+    if (!profileResponse.ok) return clearSession();
+    const profile = await profileResponse.json();
+    if (!profile.login || profile.login !== env.ALLOWED_GITHUB_LOGIN || profile.login !== session.login) return clearSession();
+
+    // Keep a valid dashboard session alive for 30 days from the latest verified visit.
+    const savedSession = { token: session.token, login: profile.login, name: profile.name || profile.login, avatar: profile.avatar_url || session.avatar || "", csrf: session.csrf };
     await env.BLOG_SESSIONS.put(`session:${session.id}`, JSON.stringify(savedSession), { expirationTtl: SESSION_TTL });
-    return json({ authenticated: true, user: { login: session.login, name: session.name, avatar: session.avatar }, csrf: session.csrf }, 200, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, session.id, SESSION_TTL, "None") });
+    return json({ authenticated: true, user: { login: profile.login, name: savedSession.name, avatar: savedSession.avatar }, csrf: session.csrf }, 200, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, session.id, SESSION_TTL, "None") });
   }
 
   // Private contact inbox: requires the authenticated GitHub admin session.
