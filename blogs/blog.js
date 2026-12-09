@@ -116,6 +116,64 @@ async function loadBlogList() {
   }
 }
 
+function renderArticleExtras(article, posts) {
+  const currentUrl = window.location.href;
+  const encodedUrl = encodeURIComponent(currentUrl);
+  const encodedTitle = encodeURIComponent(article.title || 'Article by Aman Adhikari');
+  const shareLinks = {
+    shareWhatsApp: 'https://wa.me/?text=' + encodedTitle + '%20' + encodedUrl,
+    shareLinkedIn: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodedUrl,
+    shareFacebook: 'https://www.facebook.com/sharer/sharer.php?u=' + encodedUrl
+  };
+  Object.entries(shareLinks).forEach(([id, url]) => {
+    const link = document.getElementById(id);
+    if (link) link.href = url;
+  });
+  const copyButton = document.getElementById('copyArticleLink');
+  const copyStatus = document.getElementById('copyLinkStatus');
+  copyButton?.addEventListener('click', async () => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(currentUrl);
+      } else {
+        const field = document.createElement('textarea');
+        field.value = currentUrl;
+        field.setAttribute('readonly', '');
+        field.style.position = 'absolute';
+        field.style.left = '-9999px';
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        if (!copied) throw new Error('Copy unavailable');
+      }
+      copyStatus.textContent = 'Article link copied.';
+    } catch {
+      copyStatus.textContent = 'Could not copy automatically. You can copy the page address from your browser.';
+    }
+  });
+
+  const currentTags = new Set(article.tags || []);
+  const related = posts
+    .filter((post) => post.slug !== article.slug)
+    .map((post) => ({ post, matches: (post.tags || []).filter((tag) => currentTags.has(tag)).length }))
+    .filter((item) => item.matches > 0)
+    .sort((a, b) => b.matches - a.matches || String(b.post.publishedAt || b.post.date).localeCompare(String(a.post.publishedAt || a.post.date)))
+    .slice(0, 3);
+  const section = document.getElementById('relatedSection');
+  const grid = document.getElementById('relatedArticles');
+  if (!section || !grid || !related.length) return;
+  grid.innerHTML = related.map(({ post }) => `
+    <article class="related-card">
+      <p class="related-date">${safeText(formatPublished(post))}</p>
+      <h3>${safeText(post.title || 'Untitled article')}</h3>
+      <p>${safeText(post.summary || '')}</p>
+      <div class="related-tags">${(post.tags || []).slice(0, 3).map((tag) => '<span>' + safeText(tag) + '</span>').join('')}</div>
+      <a href="post.html?slug=${encodeURIComponent(post.slug)}">Read article ↗</a>
+    </article>`).join('');
+  section.hidden = false;
+}
+
 async function loadArticle() {
   const articleContent = document.getElementById('articleContent');
   if (!articleContent) return;
@@ -183,6 +241,7 @@ async function loadArticle() {
     document.getElementById('articleDate').textContent = formatPublished(article);
     document.getElementById('articleReadingTime').textContent = article.readingTime || '5 min read';
     document.getElementById('articleTags').innerHTML = (article.tags || []).map((tag) => `<span>${safeText(tag)}</span>`).join('');
+    renderArticleExtras(article, posts);
     try {
       const viewData = await recordArticleView(article.slug);
       document.getElementById('articleViews').textContent = Number(viewData.views || 0).toLocaleString() + ' views';
