@@ -259,6 +259,8 @@ async function handle(request, env) {
       return json({ error: "Please provide a valid name, email address, and message (10–3,000 characters)." }, 400, headers);
     }
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const edgeLimit = await env.BLOG_API_LIMITER.limit({ key: "contact:" + ip });
+    if (!edgeLimit.success) return json({ error: "Too many requests. Please try again shortly." }, 429, { ...headers, "Retry-After": "60" });
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
     const rateHash = [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
     const now = Date.now();
@@ -290,6 +292,9 @@ async function handle(request, env) {
     if (!/^[a-z0-9-]{1,70}$/.test(slug)) return json({ error: "Invalid article identifier." }, 400, headers);
     const countKey = "blog-views:" + slug;
     if (request.method === "POST") {
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const edgeLimit = await env.BLOG_API_LIMITER.limit({ key: "views:" + ip + ":" + slug });
+      if (!edgeLimit.success) return json({ error: "Too many view updates. Please try again shortly." }, 429, { ...headers, "Retry-After": "60" });
       let body; try { body = await request.json(); } catch { return json({ error: "Invalid view request." }, 400, headers); }
       const visitorId = String(body.visitorId || "");
       if (visitorId.length < 20 || visitorId.length > 160) return json({ error: "Invalid visitor identifier." }, 400, headers);
@@ -693,6 +698,8 @@ async function handle(request, env) {
     const session = await getSession(request, env);
     if (!session) return json({ error: "Please sign in again." }, 401, headers);
     if (request.headers.get("X-CSRF-Token") !== session.csrf) return json({ error: "Invalid request token." }, 403, headers);
+    const edgeLimit = await env.BLOG_API_LIMITER.limit({ key: "upload:" + session.id });
+    if (!edgeLimit.success) return json({ error: "Upload rate limit reached. Please wait before trying again." }, 429, { ...headers, "Retry-After": "60" });
     const maxRequestBytes = 7_200_000;
     const declaredLength = Number(request.headers.get("Content-Length") || 0);
     if (declaredLength > maxRequestBytes) return json({ error: "Upload request is too large." }, 413, headers);
