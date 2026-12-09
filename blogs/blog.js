@@ -204,9 +204,10 @@ function setArticleSeo(article) {
   if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
   canonical.href = canonicalUrl.href;
   const image = document.querySelector("#articleContent img");
-  const imageUrl = image ? new URL(image.getAttribute("src"), window.location.href).href : "";
+  const imageUrl = image ? new URL(image.getAttribute("src"), window.location.href).href : new URL("share/" + encodeURIComponent(article.slug) + "/preview.png", window.location.href).href;
   if (imageUrl) {
     setMeta('meta[property="og:image"]', "property", "og:image", imageUrl);
+    setMeta('meta[property="og:image:alt"]', "property", "og:image:alt", article.title || "Article by Aman Adhikari");
     setMeta('meta[name="twitter:image"]', "name", "twitter:image", imageUrl);
   }
   const published = article.publishedAt || article.date;
