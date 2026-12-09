@@ -880,3 +880,12 @@ a{transition:color .2s ease}
   color:var(--muted);
   font-size:.9rem;
 }
+
+
+/* Soft networking and cybersecurity palette for the portfolio opening section */
+.hero{
+  background:
+    radial-gradient(ellipse at 78% 34%,rgba(105,87,216,.15),transparent 38%),
+    radial-gradient(ellipse at 15% 82%,rgba(21,157,153,.11),transparent 36%),
+    linear-gradient(118deg,#f0edff 0%,#edf4ff 52%,#eaf8f6 100%) !important;
+}
