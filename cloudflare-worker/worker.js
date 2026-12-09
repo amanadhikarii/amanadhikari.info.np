@@ -25,7 +25,19 @@ function cookie(name, value, maxAge, sameSite = "Lax") {
 function allowedOrigin(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowed = [...new Set(["https://amanadhikari.info.np", "https://amanadhikari-info-np.pages.dev", ...(env.ALLOWED_ORIGINS || "").split(",").map((x) => x.trim()).filter(Boolean)])];
-  return allowed.includes(origin) ? origin : "";
+  if (allowed.includes(origin)) return origin;
+
+  // Allow HTTPS preview deployments belonging to this Cloudflare Pages project.
+  try {
+    const parsed = new URL(origin);
+    const host = parsed.hostname.toLowerCase();
+    if (parsed.protocol === "https:" && !parsed.port && host.endsWith(".amanadhikari-info-np.pages.dev")) {
+      return origin;
+    }
+  } catch {
+    // Invalid Origin headers are rejected.
+  }
+  return "";
 }
 function corsHeaders(origin) {
   return origin ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "Content-Type, X-CSRF-Token", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Vary": "Origin" } : {};
