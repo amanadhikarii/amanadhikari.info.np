@@ -34,5 +34,17 @@
       "Testing"
     ],
     "file": "posts/shape-your-ideas-format-your-content-and-preview-before-publishing.md"
+  },
+  {
+    "slug": "article-workspace",
+    "title": "ARTICLE WORKSPACE",
+    "summary": "I'm a Computer Networking & IT Security graduate",
+    "date": "2026-12-09",
+    "publishedAt": "2026-12-09T07:08:13.061Z",
+    "readingTime": "1 min read",
+    "tags": [
+      "Networking"
+    ],
+    "file": "posts/article-workspace.md"
   }
 ]
