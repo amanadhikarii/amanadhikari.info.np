@@ -142,6 +142,41 @@ async function writeArticleSharePage(owner, repo, branch, token, post, markdown,
   return { shareUrl, imageUrl };
 }
 
+
+function xmlEscape(value) {
+  return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+async function updateSitemap(owner, repo, branch, token, posts, configuredOrigin) {
+  const site = new URL(configuredOrigin || "https://amanadhikari.info.np").origin;
+  const today = new Date().toISOString().slice(0, 10);
+  const entries = [
+    { loc: site + "/", changefreq: "monthly", priority: "1.0" },
+    { loc: site + "/blogs/", changefreq: "weekly", priority: "0.9" },
+    { loc: site + "/lab/", changefreq: "monthly", priority: "0.6" }
+  ];
+  for (const post of posts) {
+    if (!post || !/^[a-z0-9-]{1,70}$/.test(String(post.slug || ""))) continue;
+    entries.push({ loc: site + "/blogs/post.html?slug=" + encodeURIComponent(post.slug), changefreq: "monthly", priority: "0.7", lastmod: post.updatedAt || post.publishedAt || post.date || today });
+  }
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    entries.map(entry => '  <url><loc>' + xmlEscape(entry.loc) + '</loc>' +
+      (entry.lastmod ? '<lastmod>' + xmlEscape(String(entry.lastmod).slice(0, 10)) + '</lastmod>' : '') +
+      '<changefreq>' + entry.changefreq + '</changefreq><priority>' + entry.priority + '</priority></url>').join("\n") +
+    '\n</urlset>\n';
+  const path = "sitemap.xml";
+  const current = await githubFetch('/repos/' + owner + '/' + repo + '/contents/' + path + '?ref=' + encodeURIComponent(branch), token);
+  if (!current.ok && current.status !== 404) throw new Error("Could not check the sitemap file.");
+  const existing = current.ok ? await current.json() : null;
+  const response = await githubFetch('/repos/' + owner + '/' + repo + '/contents/' + path, token, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: "Update XML sitemap", content: base64Utf8(xml), branch, ...(existing?.sha ? { sha: existing.sha } : {}) })
+  });
+  if (!response.ok) throw new Error("Could not update the XML sitemap.");
+  return true;
+}
+
 async function handle(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -531,9 +566,10 @@ async function handle(request, env) {
     const oldFile=await old.json();
     const saved=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Edit blog: ${title}`,content:base64Utf8(markdown+"\n"),sha:oldFile.sha,branch})});
     if(!saved.ok)return json({error:"Could not update article content."},502,headers);
-    Object.assign(post,{title,summary,tags,readingTime:`${Math.max(1,Math.ceil(markdown.split(/\s+/).filter(Boolean).length/200))} min read`});
+    Object.assign(post,{title,summary,tags,updatedAt:new Date().toISOString(),readingTime:`${Math.max(1,Math.ceil(markdown.split(/\s+/).filter(Boolean).length/200))} min read`});
     const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Update blog index: ${title}`,content:base64Utf8(JSON.stringify(posts,null,2)+"\n"),sha:indexFile.sha,branch})});
     if(!update.ok)return json({error:"Article content saved, but its index update failed."},502,headers);
+    try { await updateSitemap(owner, repo, branch, token, posts, env.SITE_ORIGIN); } catch (error) { console.error("Sitemap update failed:", error); }
     let sharePreview = null;
     try { sharePreview = await writeArticleSharePage(owner, repo, branch, token, post, markdown, origin || env.SITE_ORIGIN || "https://amanadhikari.info.np", false); } catch (error) { console.error("Share preview update failed:", error); }
     return json({ok:true,post,branch,shareUrl:sharePreview?.shareUrl||null},200,headers);
@@ -558,6 +594,7 @@ async function handle(request, env) {
     const remaining=posts.filter(x=>x.slug!==slug);
     const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Remove blog from index: ${post.title}`,content:base64Utf8(JSON.stringify(remaining,null,2)+"\n"),sha:indexFile.sha,branch})});
     if(!update.ok)return json({error:"Article file deleted, but index update failed. Check GitHub before retrying."},502,headers);
+    try { await updateSitemap(owner, repo, branch, token, remaining, env.SITE_ORIGIN); } catch (error) { console.error("Sitemap update failed:", error); }
     return json({ok:true,slug,branch},200,headers);
   }
 
@@ -643,6 +680,7 @@ async function handle(request, env) {
     });
     const updated = await updateResponse.json();
     if (!updateResponse.ok) return json({ error: "The article file was saved, but updating the blog index failed. Please check GitHub before retrying." }, 502, headers);
+    try { await updateSitemap(owner, repo, branch, token, posts, env.SITE_ORIGIN); } catch (error) { console.error("Sitemap update failed:", error); }
     let sharePreview = null;
     try { sharePreview = await writeArticleSharePage(owner, repo, branch, token, post, markdown, origin || env.SITE_ORIGIN || "https://amanadhikari.info.np", false); } catch (error) { console.error("Share preview creation failed:", error); }
     return json({ ok: true, post, branch, shareUrl: sharePreview?.shareUrl || null, commit: updated.commit?.sha || created.commit?.sha }, 201, headers);
