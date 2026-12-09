@@ -120,6 +120,33 @@ async function loadArticle() {
     if (looksLikeRichHtml) {
       articleContent.innerHTML = window.DOMPurify ? DOMPurify.sanitize(markdown, { ADD_ATTR: ["data-image-width", "data-image-align", "data-figure", "style"] }) : articleContent.textContent = markdown;
       articleContent.querySelectorAll("[src], [href]").forEach(function(node) { ["src", "href"].forEach(function(attr) { const value = node.getAttribute(attr); if (value && (value.startsWith("assets/") || value.startsWith("./assets/"))) node.setAttribute(attr, "/blogs/" + (value.startsWith("./") ? value.slice(2) : value)); }); });
+      // Pair each optional figure caption with its image in a single floated figure.
+      // This keeps the caption attached when the image is left/right aligned and text wraps.
+      articleContent.querySelectorAll("img[data-image-align]").forEach(function(img) {
+        const src = img.getAttribute("src");
+        const caption = Array.from(articleContent.querySelectorAll("p.ql-figure-caption[data-for-image]"))
+          .find(function(node) { return node.getAttribute("data-for-image") === src; });
+        if (img.closest("figure.published-figure")) return;
+        const figure = document.createElement("figure");
+        figure.className = "published-figure";
+        const align = img.getAttribute("data-image-align") || "center";
+        const width = img.getAttribute("data-image-width") || img.style.width || "auto";
+        figure.dataset.align = align;
+        if (/^(25|40|60|80|100)%$/.test(width)) figure.style.width = width;
+        img.parentNode.insertBefore(figure, img);
+        figure.appendChild(img);
+        if (caption) {
+          figure.appendChild(caption);
+          caption.removeAttribute("data-for-image");
+          caption.removeAttribute("data-image-align");
+          caption.removeAttribute("data-image-width");
+          caption.removeAttribute("style");
+        }
+        const parent = figure.parentElement;
+        if (parent && parent.tagName === "P" && !parent.textContent.trim() && !parent.querySelector("img, a, strong, em, code")) {
+          parent.remove();
+        }
+      });
     } else if (window.marked) {
       marked.setOptions({ gfm: true, breaks: false });
       const rendered = marked.parse(markdown);
