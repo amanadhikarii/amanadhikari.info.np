@@ -60,7 +60,7 @@ function resetAdminSession(){
   // Use a top-level navigation instead of cross-origin fetch so reset does not depend on CORS/preflight.
   window.location.href=API_BASE+"/auth/logout";
 }
-document.getElementById("loginButton").addEventListener("click",()=>location.href=API_BASE+"/auth/login");
+document.getElementById("loginButton").addEventListener("click",()=>location.href=API_BASE+"/auth/login?return_to="+encodeURIComponent(location.origin));
 document.getElementById("resetSessionButton").addEventListener("click",resetAdminSession);
 document.getElementById("publishedList").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-post]"),del=e.target.closest("[data-delete-post]");if(edit){try{const slug=edit.dataset.editPost,d=await api("/api/posts/"+encodeURIComponent(slug),{method:"GET",headers:{}});fillEditor({...d.post,markdown:d.markdown},"post",slug);showStatus("Editing article: "+d.post.title);}catch(x){showStatus(x.message,"error");}}if(del){const slug=del.dataset.deletePost;if(!confirm("Delete this article? This action cannot be undone."))return;try{await api("/api/posts/"+encodeURIComponent(slug),{method:"DELETE",headers:{"X-CSRF-Token":csrfToken}});showStatus("Article deleted successfully.","success");await loadManagement();}catch(x){showStatus(x.message,"error");}}});
 document.getElementById("draftList").addEventListener("click",async e=>{
