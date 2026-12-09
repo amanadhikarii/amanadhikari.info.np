@@ -70,11 +70,17 @@ function escapeShareText(value) {
 function wrapShareText(value, maxChars, maxLines) {
   const words = String(value || "").split(/\s+/).filter(Boolean);
   const lines = []; let line = "";
-  for (const word of words) {
+  for (let index = 0; index < words.length; index++) {
+    const word = words[index];
     const next = line ? line + " " + word : word;
-    if (next.length > maxChars && line) { lines.push(line); line = word; }
-    else line = next;
-    if (lines.length === maxLines) break;
+    if (next.length > maxChars && line) {
+      lines.push(line);
+      line = word;
+      if (lines.length === maxLines - 1 && index < words.length - 1) {
+        lines.push(line.replace(/[.,;:]?$/, "…"));
+        return lines;
+      }
+    } else line = next;
   }
   if (line && lines.length < maxLines) lines.push(line);
   if (lines.length === maxLines && words.join(" ").length > lines.join(" ").length) lines[maxLines - 1] = lines[maxLines - 1].replace(/[.,;:]?$/, "…");
@@ -126,7 +132,7 @@ async function writeArticleSharePage(owner, repo, branch, token, post, markdown,
   }
   const title = escapeShareText(post.title);
   const description = escapeShareText(post.summary);
-  const page = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + ' | Aman Adhikari</title><meta name="description" content="' + description + '"><link rel="canonical" href="' + articleUrl + '"><meta property="og:type" content="article"><meta property="og:title" content="' + title + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="' + shareUrl + '"><meta property="og:image" content="' + imageUrl + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + title + '"><meta name="twitter:description" content="' + description + '"><meta name="twitter:image" content="' + imageUrl + '"><meta http-equiv="refresh" content="0;url=' + articleUrl + '"></head><body><h1>' + title + '</h1><p>' + description + '</p><p>By Aman Adhikari</p><a href="' + articleUrl + '">Read the full article</a><script>location.replace(' + JSON.stringify(articleUrl) + ');</script></body></html>';
+  const page = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + ' | Aman Adhikari</title><meta name="description" content="' + description + '"><link rel="canonical" href="' + articleUrl + '"><meta property="og:type" content="article"><meta property="og:title" content="' + title + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="' + shareUrl + '"><meta property="og:image" content="' + imageUrl + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + title + '"><meta name="twitter:description" content="' + description + '"><meta name="twitter:image" content="' + imageUrl + '"></head><body><h1>' + title + '</h1><p>' + description + '</p><p>By Aman Adhikari</p><a href="' + articleUrl + '">Read the full article</a><script>location.replace(' + JSON.stringify(articleUrl) + ');</script></body></html>';
   await putShareFile(owner, repo, branch, token, `blogs/share/${slug}/index.html`, page, "Create article share page: " + post.title, skipExisting);
   return { shareUrl, imageUrl };
 }
