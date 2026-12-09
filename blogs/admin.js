@@ -383,7 +383,18 @@ if(window.Quill){
   quill.root.addEventListener("click",event=>{const image=event.target.closest&&event.target.closest("img");if(image)image.draggable=true;});
 
 }
-loadSession();
+ // After a deliberate logout, show the sign-in screen without restoring any session.
+ // The user must explicitly press Continue with GitHub again.
+ const justLoggedOut = new URLSearchParams(window.location.search).get("reset") === "1";
+ if (justLoggedOut) {
+   csrfToken = "";
+   document.body.classList.add("is-auth-screen");
+   loginPanel.hidden = false;
+   dashboard.hidden = true;
+   history.replaceState(null, "", window.location.pathname);
+ } else {
+   loadSession();
+ }
 const messagesList=document.getElementById("contactMessagesList");
 if(messagesList){
   messagesList.addEventListener("click",async event=>{
