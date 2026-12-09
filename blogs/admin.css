@@ -351,3 +351,20 @@ body.is-auth-loading .admin-main>.admin-card:after{content:"Checking your sessio
 .overview-empty{margin:0;color:#9297a7;font-size:.78rem;line-height:1.6}
 @media(max-width:900px){.overview-panels{grid-template-columns:1fr}.overview-trend-panel{grid-row:auto}}
 @media(max-width:680px){.overview-panels{gap:10px}.overview-panel{padding:16px}.overview-bars{gap:5px}.overview-rank-item{grid-template-columns:24px minmax(0,1fr);}.overview-rank-item>b{grid-column:2}.overview-bar-column small{font-size:.6rem}}
+
+
+/* Clean, focused article-writing workspace */
+#view-editor{max-width:1120px}
+#postForm{display:grid;gap:10px;margin:0;padding:clamp(18px,2.5vw,30px);border:1px solid #e6e8f0;border-radius:16px;background:#fff;box-shadow:0 8px 28px rgba(34,38,74,.035)}
+#postForm .editor-heading{padding:0 0 18px;margin:0 0 4px;border-bottom:1px solid #edf0f5}
+#postForm .editor-heading .eyebrow{margin:0 0 7px;color:#7773c9;font-size:.66rem;font-weight:800;letter-spacing:.15em}
+#postForm .editor-heading h2{margin:0;color:#242840;font:800 1.45rem/1.2 var(--display);letter-spacing:-.04em}
+#postForm .editor-heading p:last-child{margin:7px 0 0;color:#7a8092;font-size:.82rem;line-height:1.6}
+#postForm>label{margin:7px 0 -4px;color:#454b61;font-size:.82rem;font-weight:750}
+#postForm #postTitle,#postForm #postSummary,#postForm #postTags{margin:0}
+#postForm #richToolbar{margin-top:2px}
+#postForm .editor-hint{margin:10px 0 0;color:#83899a;font-size:.76rem;line-height:1.6}
+#postForm .pdf-panel{margin-top:12px}
+#postForm .admin-actions{padding-top:16px;border-top:1px solid #edf0f5}
+#draftEditorHost[hidden]{display:none!important}
+@media(max-width:680px){#postForm{padding:16px;border-radius:12px}#postForm .editor-heading h2{font-size:1.25rem}}
