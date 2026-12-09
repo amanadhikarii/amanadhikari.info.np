@@ -82,6 +82,7 @@ const inlineImageFiles=document.getElementById("inlineImageFiles");
 async function readFileBase64(file){
   return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=()=>reject(new Error("Could not read "+file.name));reader.readAsDataURL(file);});
 }
+function blogAssetUrl(path){return new URL('/blogs/'+String(path||'').replace(/^\\//,''),window.location.origin).href;}
 async function uploadBlogAsset(file,title){
   const base64=await readFileBase64(file);
   return api("/api/upload",{method:"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify({title,filename:Date.now()+"-"+file.name,mimeType:file.type,contentBase64:base64})});
@@ -102,8 +103,8 @@ inlineImageFiles.addEventListener("change",async()=>{
       }
       const result=await uploadBlogAsset(file,title);
       const range=quill.getSelection(true);const index=range?range.index:quill.getLength()-1;
-      quill.insertEmbed(index,"image",result.path,"user");
-      const image=quill.root.querySelector('img[src="'+CSS.escape(result.path)+'"]');
+      const imageUrl=blogAssetUrl(result.path);quill.insertEmbed(index,"image",imageUrl,"user");
+      const image=quill.root.querySelector('img[src="'+CSS.escape(imageUrl)+'"]');
       if(image)image.setAttribute("alt",file.name.replace(/\.[^.]+$/,""));
       quill.setSelection(index+1,0,"silent");inserted++;
     }
@@ -134,7 +135,7 @@ async function uploadSelectedMedia(){
         index=quill.getLength()-1;
         if(index>0&&!quill.getText().endsWith("\n\n"))quill.insertText(index,"\n","user"),index++;
       }
-      quill.insertText(index,label,{link:result.path},"user");
+      quill.insertText(index,label,{link:blogAssetUrl(result.path)},"user");
       quill.insertText(index+label.length,"\n","user");
       inserted++;
     }
@@ -278,11 +279,10 @@ if(window.Quill){
     if(files.length){
       event.preventDefault();
       const title=document.getElementById("postTitle").value.trim();
-      if(title.length<4){showStatus("Enter the article title before adding pictures.","error");return;}
       let target=editorIndexAtPoint(event.clientX,event.clientY),added=0;
       for(const file of files){
         if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>2*1024*1024){showStatus(file.name+" skipped: use JPG, PNG, WEBP or GIF up to 2 MB.","error");continue;}
-        try{const result=await uploadBlogAsset(file,title);quill.insertEmbed(target,"image",result.path,"user");const image=quill.root.querySelectorAll("img")[Math.max(0,quill.root.querySelectorAll("img").length-1)];if(image)image.alt=file.name.replace(/\.[^.]+$/,"");target++;added++;}
+        try{const result=await uploadBlogAsset(file,title);quill.insertEmbed(target,"image",blogAssetUrl(result.path),"user");const image=quill.root.querySelectorAll("img")[Math.max(0,quill.root.querySelectorAll("img").length-1)];if(image)image.alt=file.name.replace(/\.[^.]+$/,"");target++;added++;}
         catch(error){showStatus(error.message,"error");}
       }
       if(added)showStatus(added+" image"+(added===1?"":"s")+" added by drag and drop.","success");
