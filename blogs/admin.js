@@ -38,7 +38,7 @@ async function loadManagement(){
   }catch(e){drafts.textContent="Could not load drafts.";showStatus("Saved drafts: "+e.message,"error");}
   try{await loadContactMessages();}catch(e){showStatus("Inbox: "+e.message,"error");}
 }
-async function loadSession(){try{const data=await api("/api/me",{method:"GET",headers:{}});csrfToken=data.csrf;loginPanel.hidden=true;dashboard.hidden=false;const u=data.user;document.getElementById("adminUser").innerHTML='<img src="'+String(u.avatar||"").replace(/"/g,"&quot;")+'" alt=""><span>Signed in as <strong>'+esc(u.name||u.login)+'</strong> (@'+esc(u.login)+')</span>';await loadManagement();}catch{loginPanel.hidden=false;dashboard.hidden=true;}}
+async function loadSession(){try{const data=await api("/api/me",{method:"GET",headers:{}});csrfToken=data.csrf;loginPanel.hidden=true;dashboard.hidden=false;const u=data.user;document.getElementById("adminUser").innerHTML='<img src="'+String(u.avatar||"").replace(/"/g,"&quot;")+'" alt=""><span>Signed in as <strong>'+esc(u.name||u.login)+'</strong> (@'+esc(u.login)+')</span>';await loadManagement();}catch(error){csrfToken="";loginPanel.hidden=false;dashboard.hidden=true;if(error?.message)showStatus(error.message,"error");}}
 async function resetAdminSession(){
   const button=document.getElementById("resetSessionButton");
   if(button){button.disabled=true;button.textContent="Resetting…";}
