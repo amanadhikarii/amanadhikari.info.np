@@ -151,3 +151,6 @@
 .article-content em{color:inherit}
 .article-content:after{content:"";display:block;clear:both}
 @media(max-width:680px){.article-content img[data-image-align="left"],.article-content img[data-image-align="right"]{float:none!important;display:block!important;width:auto!important;max-width:100%;margin:1.2rem auto!important}.article-content p:has(> img[data-image-align]){display:block}}
+
+/* Keep published figure captions directly beneath their associated image. */
+.blog-article-content p.ql-figure-caption,.blog-content p.ql-figure-caption,.post-content p.ql-figure-caption{display:block;clear:both;width:100%;box-sizing:border-box;margin:.35rem 0 1.25rem;text-align:center;color:#687086;font:italic .9rem/1.5 Georgia,"Times New Roman",serif;}
