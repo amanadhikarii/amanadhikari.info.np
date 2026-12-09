@@ -224,8 +224,10 @@ if(window.Quill){
   const quill=window.blogQuill;
   let selectedImage=null;
   const widthControl=document.getElementById("imageWidth");
+  const imageControls=document.getElementById("imageControls");
   function updateImageControls(){
-    if(!selectedImage)return;
+    if(!selectedImage){imageControls?.classList.remove("is-visible");return;}
+    imageControls?.classList.add("is-visible");
     const blot=Quill.find(selectedImage);
     if(!blot)return;
     const index=quill.getIndex(blot);
@@ -238,6 +240,7 @@ if(window.Quill){
     quill.root.querySelectorAll("img.is-selected-image").forEach(item=>item.classList.remove("is-selected-image"));
     selectedImage=image||null;
     if(selectedImage){selectedImage.classList.add("is-selected-image");updateImageControls();}
+    else{imageControls?.classList.remove("is-visible");}
   });
   widthControl.addEventListener("change",()=>{
     if(!selectedImage)return;
@@ -250,7 +253,7 @@ if(window.Quill){
     quill.formatText(quill.getIndex(blot),1,"imageAlign",button.dataset.imageAlign,"user");
   }));
   quill.on("text-change",()=>{document.getElementById("postMarkdown").value=quill.root.innerHTML;});
-  form.addEventListener("reset",()=>{quill.setText("");selectedImage=null;});
+  form.addEventListener("reset",()=>{quill.setText("");selectedImage=null;imageControls?.classList.remove("is-visible");});
 
   // Image controls: drag existing images to a new insertion point, or drop image files into the page.
   function editorIndexAtPoint(x,y){
