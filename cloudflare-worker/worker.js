@@ -122,7 +122,12 @@ async function handle(request, env) {
 
   if (path === "/auth/login" && request.method === "GET") {
     const state = randomToken();
-    await env.BLOG_SESSIONS.put(`state:${state}`, "1", { expirationTtl: STATE_TTL });
+    const requestedReturn = url.searchParams.get("return_to") || env.SITE_ORIGIN;
+    let returnOrigin;
+    try { returnOrigin = new URL(requestedReturn).origin; } catch { returnOrigin = ""; }
+    const allowedReturnOrigins = new Set(["https://amanadhikari.info.np", "https://amanadhikari-info-np.pages.dev", ...(env.ALLOWED_ORIGINS || "").split(",").map((x) => x.trim()).filter(Boolean)]);
+    if (!returnOrigin || !allowedReturnOrigins.has(returnOrigin)) return new Response("Invalid sign-in return address.", { status: 400 });
+    await env.BLOG_SESSIONS.put(`state:${state}`, returnOrigin, { expirationTtl: STATE_TTL });
     const callback = `${url.origin}/auth/callback`;
     const authorize = new URL("https://github.com/login/oauth/authorize");
     authorize.searchParams.set("client_id", env.GITHUB_CLIENT_ID);
@@ -135,7 +140,8 @@ async function handle(request, env) {
   if (path === "/auth/callback" && request.method === "GET") {
     const state = url.searchParams.get("state") || "";
     const stateCookie = cookies(request).aa_blog_oauth_state;
-    const validState = state && stateCookie && state === stateCookie && await env.BLOG_SESSIONS.get(`state:${state}`);
+    const returnOrigin = state ? await env.BLOG_SESSIONS.get(`state:${state}`) : null;
+    const validState = state && stateCookie && state === stateCookie && returnOrigin;
     if (!validState || url.searchParams.has("error")) return new Response("GitHub login could not be verified. Please try again.", { status: 400 });
     await env.BLOG_SESSIONS.delete(`state:${state}`);
     const code = url.searchParams.get("code");
@@ -153,7 +159,7 @@ async function handle(request, env) {
     const sessionId = randomToken();
     const csrf = randomToken();
     await env.BLOG_SESSIONS.put(`session:${sessionId}`, JSON.stringify({ token: tokenData.access_token, login: profile.login, name: profile.name || profile.login, avatar: profile.avatar_url || "", csrf }), { expirationTtl: SESSION_TTL });
-    const redirectHeaders = new Headers({ "Location": `${env.SITE_ORIGIN}/blogs/admin.html` });
+    const redirectHeaders = new Headers({ "Location": `${returnOrigin}/blogs/admin.html` });
     redirectHeaders.append("Set-Cookie", cookie(COOKIE_NAME, sessionId, SESSION_TTL, "None"));
     redirectHeaders.append("Set-Cookie", cookie("aa_blog_oauth_state", "", 0));
     return new Response(null, { status: 302, headers: redirectHeaders });
