@@ -60,6 +60,13 @@ async function getSession(request, env) {
   if (!raw) return null;
   try { return { id, ...JSON.parse(raw) }; } catch { return null; }
 }
+
+async function consumeKvLimit(env, key, limit, ttlSeconds) {
+  const current = Number(await env.BLOG_SESSIONS.get(key) || "0");
+  if (!Number.isSafeInteger(current) || current >= limit) return false;
+  await env.BLOG_SESSIONS.put(key, String(current + 1), { expirationTtl: ttlSeconds });
+  return true;
+}
 function slugify(value) {
   return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
 }
@@ -219,8 +226,18 @@ async function handle(request, env) {
 
   // Public contact form submission. Messages are stored in the private KV namespace.
   if (path === "/api/contact" && request.method === "POST") {
-    let body;
-    try { body = await request.json(); } catch { return json({ error: "Invalid message request." }, 400, headers); }
+    const declaredLength = Number(request.headers.get("Content-Length") || "0");
+    if (declaredLength > 8192) return json({ error: "Message request is too large." }, 413, headers);
+    if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) {
+      return json({ error: "Please submit the message as JSON." }, 415, headers);
+    }
+    let rawBody, body;
+    try {
+      rawBody = await request.text();
+      if (new TextEncoder().encode(rawBody).byteLength > 8192) return json({ error: "Message request is too large." }, 413, headers);
+      body = JSON.parse(rawBody);
+    } catch { return json({ error: "Invalid message request." }, 400, headers); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid message request." }, 400, headers);
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
     const message = String(body.message || "").trim();
@@ -232,9 +249,24 @@ async function handle(request, env) {
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
     const rateHash = [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
-    const rateKey = "contact-rate:" + rateHash;
-    if (await env.BLOG_SESSIONS.get(rateKey)) return json({ error: "Please wait a little before sending another message." }, 429, headers);
-    await env.BLOG_SESSIONS.put(rateKey, "1", { expirationTtl: 60 });
+    const now = Date.now();
+    const minuteBucket = Math.floor(now / 60000);
+    const hourBucket = Math.floor(now / 3600000);
+    const dayBucket = new Date(now).toISOString().slice(0, 10);
+    const minuteTtl = Math.max(1, Math.ceil((minuteBucket + 1) * 60000 - now) / 1000);
+    const hourTtl = Math.max(1, Math.ceil((hourBucket + 1) * 3600000 - now) / 1000);
+    const dayEnd = Date.parse(dayBucket + "T00:00:00.000Z") + 86400000;
+    const dayTtl = Math.max(1, Math.ceil((dayEnd - now) / 1000));
+    const prefix = "contact-limit:" + rateHash + ":";
+    if (!(await consumeKvLimit(env, prefix + "minute:" + minuteBucket, 1, minuteTtl))) {
+      return json({ error: "Please wait a little before sending another message." }, 429, headers);
+    }
+    if (!(await consumeKvLimit(env, prefix + "hour:" + hourBucket, 3, hourTtl))) {
+      return json({ error: "You've reached the contact form limit. Please try again later." }, 429, headers);
+    }
+    if (!(await consumeKvLimit(env, prefix + "day:" + dayBucket, 5, dayTtl))) {
+      return json({ error: "The daily contact form limit has been reached. Please try again tomorrow." }, 429, headers);
+    }
     const id = randomToken(12);
     const record = { id, name, email, message, read: false, createdAt: new Date().toISOString() };
     await env.BLOG_SESSIONS.put("contact:" + id, JSON.stringify(record));
