@@ -21,7 +21,7 @@ function fillEditor(data,kind,slug){
   const editorTitle=document.querySelector("#postForm .editor-heading h2");if(editorTitle)editorTitle.textContent=kind==="draft"?"Edit saved draft":"Write a new article";
   document.getElementById("publishButton").textContent=editingPostSlug?"Save article changes":"Publish article";
   document.getElementById("saveDraftButton").textContent=editingDraftSlug?"Update saved draft":"Save as draft";
-  showAdminView(kind==="draft"?"drafts":"editor");
+  showAdminView("editor");
 }
 async function loadContactMessages(){
   const list=document.getElementById("contactMessagesList");
@@ -61,7 +61,7 @@ async function loadOverviewAnalytics(posts,drafts,messages){
     const monthViews=days.filter(day=>day.date.startsWith(monthPrefix)).reduce((sum,day)=>sum+Number(day.views||0),0);
     const monthNode=document.getElementById("overviewMonthViews");if(monthNode)monthNode.textContent=monthViews.toLocaleString();
     if(chart){
-      if(summaryData){
+      if(!summary.summaryError){
         const lastSeven=days.slice(-7),max=Math.max(1,...lastSeven.map(day=>Number(day.views||0)));
         chart.innerHTML='<div class="overview-bars">'+lastSeven.map(day=>{const value=Number(day.views||0),height=Math.max(value?8:3,Math.round(value/max*100));return '<div class="overview-bar-column"><strong>'+value.toLocaleString()+'</strong><span class="overview-bar-track"><i style="height:'+height+'%"></i></span><small>'+new Date(day.date+"T00:00:00Z").toLocaleDateString(undefined,{weekday:"short",timeZone:"UTC"})+'</small></div>';}).join("")+'</div><p class="overview-chart-note">Daily tracking begins after the updated Worker is deployed; older daily totals cannot be reconstructed.</p>';
       }else{chart.innerHTML='<p class="overview-empty">Daily trend data will appear after the updated Worker is deployed.</p>';}
@@ -491,10 +491,16 @@ function showAdminView(name){
   window.scrollTo({top:0,behavior:"smooth"});
   if(name==="messages")loadContactMessages();
 }
+function editorHasContent(){
+  const richText=window.blogQuill?window.blogQuill.getText().trim():"";
+  return !!(document.getElementById("postTitle").value.trim()||
+    document.getElementById("postSummary").value.trim()||
+    document.getElementById("postTags").value.trim()||richText);
+}
 function openNewArticleWorkspace(){
-  if(editingDraftSlug&&!confirm("Leave this draft editor? Save your changes first, or they will be discarded."))return;
-  if(editingDraftSlug){form.reset();editingDraftSlug="";}
-  if(editingPostSlug){form.reset();editingPostSlug="";}
+  if(editorHasContent()&&!confirm("Start a new article? Unsaved editor content will be cleared. Save it as a draft first if you want to keep it."))return;
+  form.reset();
+  editingDraftSlug="";editingPostSlug="";
   document.getElementById("draftEditorHost").hidden=true;
   document.getElementById("newArticleEditorHost").appendChild(form);
   form.hidden=false;
