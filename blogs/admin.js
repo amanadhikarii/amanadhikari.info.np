@@ -348,7 +348,14 @@ if(window.Quill){
         quill.formatLine(to+2,captionText.length+1,"figureCaption",src,"user");
       }
       const moved=Array.from(quill.root.querySelectorAll("img")).find(img=>Quill.find(img)&&quill.getIndex(Quill.find(img))===to);
-      if(moved){moved.alt=alt;if(formats.imageWidth)quill.formatText(to,1,"imageWidth",formats.imageWidth,"user");if(formats.imageAlign)quill.formatText(to,1,"imageAlign",formats.imageAlign,"user");selectedImage=moved;updateImageControls();}
+      if(moved){
+        moved.alt=alt;
+        if(formats.imageWidth)quill.formatText(to,1,"imageWidth",formats.imageWidth,"user");
+        if(formats.imageAlign)quill.formatText(to,1,"imageAlign",formats.imageAlign,"user");
+        selectedImage=moved;
+        syncFigureCaption(moved);
+        updateImageControls();
+      }
       showStatus(captionNode?"Image and its caption moved together.":"Image moved to its new position.","success");
     }
   });
