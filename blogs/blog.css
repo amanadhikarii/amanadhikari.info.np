@@ -154,3 +154,9 @@
 
 /* Keep published figure captions directly beneath their associated image. */
 .blog-article-content p.ql-figure-caption,.blog-content p.ql-figure-caption,.post-content p.ql-figure-caption{display:block;clear:both;width:100%;box-sizing:border-box;margin:.35rem 0 1.25rem;text-align:center;color:#687086;font:italic .9rem/1.5 Georgia,"Times New Roman",serif;}
+
+/* Published captions follow the same float, clear and width as their related image. */
+.article-content p.ql-figure-caption[data-image-align="left"]{float:left;clear:left;display:block;box-sizing:border-box;margin:.2rem 1.35rem 1rem 0;text-align:center;}
+.article-content p.ql-figure-caption[data-image-align="right"]{float:right;clear:right;display:block;box-sizing:border-box;margin:.2rem 0 1rem 1.35rem;text-align:center;}
+.article-content p.ql-figure-caption[data-image-align="center"],.article-content p.ql-figure-caption:not([data-image-align]){float:none;clear:both;width:100%;margin:.25rem auto 1.2rem;text-align:center;}
+@media(max-width:680px){.article-content p.ql-figure-caption[data-image-align="left"],.article-content p.ql-figure-caption[data-image-align="right"]{float:none!important;clear:both!important;width:100%!important;margin:.25rem auto 1rem!important;}}
