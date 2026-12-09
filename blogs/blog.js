@@ -106,7 +106,8 @@ async function loadBlogList() {
     const response = await fetch(manifestUrl);
     if (!response.ok) throw new Error('Could not load the article list.');
     articles = await response.json();
-    articles.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    articles.sort((a, b) => String(b.publishedAt || b.date).localeCompare(String(a.publishedAt || a.date)));
+    renderFeaturedArticle();
     renderFilters();
     renderArticles();
   } catch (error) {
