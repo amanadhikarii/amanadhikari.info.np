@@ -41,6 +41,24 @@
     <article class="article-layout">
       <div class="article-content" id="articleContent">Loading content…</div>
       <div class="article-tags tag-list" id="articleTags"></div>
+      <section class="post-share" aria-label="Share this article">
+        <div><p class="eyebrow">PASS IT ON</p><h2>Found this useful?</h2><p>Share this article with your network.</p></div>
+        <div class="share-actions">
+          <a id="shareWhatsApp" class="share-button" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a id="shareLinkedIn" class="share-button" href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a id="shareFacebook" class="share-button" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+          <button id="copyArticleLink" class="share-button share-copy" type="button">Copy link</button>
+        </div>
+        <p id="copyLinkStatus" class="copy-link-status" aria-live="polite"></p>
+      </section>
+      <section class="author-bio" aria-label="About the author">
+        <img src="../assets/profile.jpg" alt="Aman Adhikari" loading="lazy">
+        <div><p class="eyebrow">ABOUT THE AUTHOR</p><h2>Aman Adhikari</h2><p>Networking and cybersecurity enthusiast documenting practical learning, technical explorations and lessons from the lab.</p><a href="../index.html#contact">Connect with Aman ↗</a></div>
+      </section>
+      <section class="related-section" id="relatedSection" aria-labelledby="relatedHeading" hidden>
+        <div class="related-heading"><div><p class="eyebrow">KEEP EXPLORING</p><h2 id="relatedHeading">Related articles</h2></div><a href="index.html">All articles ↗</a></div>
+        <div class="related-grid" id="relatedArticles"></div>
+      </section>
       <a class="article-back" href="index.html">← Back to all articles</a>
     </article>
   </main>
