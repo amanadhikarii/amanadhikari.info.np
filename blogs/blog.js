@@ -46,15 +46,29 @@ const tagFilters = document.getElementById('tagFilters');
 const emptyMessage = document.getElementById('blogEmpty');
 let articles = [];
 let activeTag = 'All';
+let featuredSlug = '';
 
 function safeText(value) {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
 
+function renderFeaturedArticle() {
+  const wrap = document.getElementById('featuredWrap');
+  if (!wrap || !articles.length) return;
+  const article = articles[0];
+  featuredSlug = article.slug;
+  document.getElementById('featuredTitle').textContent = article.title || 'Featured article';
+  document.getElementById('featuredSummary').textContent = article.summary || '';
+  document.getElementById('featuredDate').textContent = formatPublished(article);
+  document.getElementById('featuredReadingTime').textContent = article.readingTime || '5 min read';
+  document.getElementById('featuredLink').href = 'post.html?slug=' + encodeURIComponent(article.slug);
+  wrap.hidden = false;
+}
+
 function renderArticles() {
   if (!blogList) return;
   const query = (searchInput?.value || '').trim().toLowerCase();
-  const filtered = articles.filter((article) => {
+  const sourceArticles = (!query && activeTag === 'All') ? articles.filter((article) => article.slug !== featuredSlug) : articles;\n  const filtered = sourceArticles.filter((article) => {
     const matchesTag = activeTag === 'All' || (article.tags || []).includes(activeTag);
     const searchable = [article.title, article.summary, ...(article.tags || [])].join(' ').toLowerCase();
     return matchesTag && searchable.includes(query);
