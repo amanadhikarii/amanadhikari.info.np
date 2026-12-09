@@ -250,7 +250,7 @@ if(window.Quill){
     if(!image)return;
     const src=image.getAttribute("src");
     const imageId=image.getAttribute("data-image-id");
-    const caption=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>(imageId&&p.getAttribute("data-image-id")===imageId)||p.getAttribute("data-for-image")===src);
+    const caption=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>(imageId&&(p.getAttribute("data-for-image")===imageId||p.getAttribute("data-image-id")===imageId))||p.getAttribute("data-for-image")===src);
     if(!caption)return;
     const align=image.getAttribute("data-image-align")||"center";
     const width=image.getAttribute("data-image-width")||"100%";
@@ -339,7 +339,7 @@ if(window.Quill){
       const src=sourceImage.getAttribute("src"),alt=sourceImage.getAttribute("alt")||"";
       let to=editorIndexAtPoint(event.clientX,event.clientY);
       const imageId=sourceImage.getAttribute("data-image-id");
-      const captionNode=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>(imageId&&p.getAttribute("data-image-id")===imageId)||p.getAttribute("data-for-image")===src);
+      const captionNode=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>(imageId&&(p.getAttribute("data-for-image")===imageId||p.getAttribute("data-image-id")===imageId))||p.getAttribute("data-for-image")===src);
       let captionText="";
       if(captionNode){
         const captionBlot=Quill.find(captionNode),captionIndex=quill.getIndex(captionBlot);
@@ -352,13 +352,14 @@ if(window.Quill){
       quill.insertEmbed(to,"image",src,"user");
       if(captionNode&&captionText){
         quill.insertText(to+1,"\\n"+captionText+"\n","user");
-        quill.formatLine(to+2,captionText.length+1,"figureCaption",src,"user");
+        quill.formatLine(to+2,captionText.length+1,"figureCaption",imageId||src,"user");
       }
       const moved=Array.from(quill.root.querySelectorAll("img")).find(img=>Quill.find(img)&&quill.getIndex(Quill.find(img))===to);
       if(moved){
         moved.alt=alt;
         if(formats.imageWidth)quill.formatText(to,1,"imageWidth",formats.imageWidth,"user");
         if(formats.imageAlign)quill.formatText(to,1,"imageAlign",formats.imageAlign,"user");
+        if(formats.imageId)quill.formatText(to,1,"imageId",formats.imageId,"user");
         selectedImage=moved;
         syncFigureCaption(moved);
         updateImageControls();
@@ -391,12 +392,12 @@ if(window.Quill){
     const caption=prompt("Enter the figure caption:",existing?.textContent.replace(/^Figure \\d+\\.\\s*/, "")||"");
     if(!caption||!caption.trim())return;
     const text="Figure "+number+". "+caption.trim();
-    if(existing){const captionBlot=Quill.find(existing),captionIndex=quill.getIndex(captionBlot);quill.deleteText(captionIndex,existing.textContent.length+1,"user");quill.insertText(index+1,"\n"+text+"\n","user");quill.formatLine(index+2,text.length+1,"figureCaption",src,"user");}
+    if(existing){const captionBlot=Quill.find(existing),captionIndex=quill.getIndex(captionBlot);quill.deleteText(captionIndex,existing.textContent.length+1,"user");quill.insertText(index+1,"\n"+text+"\n","user");quill.formatLine(index+2,text.length+1,"figureCaption",imageId,"user");}
     else{quill.insertText(index+1,"\n"+text+"\n","user");quill.formatLine(index+2,text.length+1,"figureCaption",src,"user");}
     const captionNode=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>p.getAttribute("data-for-image")===src);
     if(captionNode){
       captionNode.setAttribute("data-image-id",imageId);
-      captionNode.setAttribute("data-for-image",src);
+      captionNode.setAttribute("data-for-image",imageId);
       captionNode.setAttribute("data-image-align",selectedImage.getAttribute("data-image-align")||"center");
       captionNode.setAttribute("data-image-width",selectedImage.getAttribute("data-image-width")||"100%");
     }
