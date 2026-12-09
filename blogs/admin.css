@@ -202,6 +202,6 @@
 
 /* Image captions share the image's float lane and width, so wrapping text treats them as one figure. */
 .word-editor .ql-editor p.ql-figure-caption[data-image-align="left"],
-.word-editor .ql-editor p.ql-figure-caption[data-image-align="right"]{clear:inherit!important;float:inherit;display:block;box-sizing:border-box;margin:.2rem 1.2rem 1rem 0!important;text-align:center;}
+.word-editor .ql-editor p.ql-figure-caption[data-image-align="right"]{display:block;box-sizing:border-box;margin:.2rem 1.2rem 1rem 0!important;text-align:center;}
 .word-editor .ql-editor p.ql-figure-caption[data-image-align="right"]{margin:.2rem 0 1rem 1.2rem!important;}
 .word-editor .ql-editor p.ql-figure-caption[data-image-align="center"]{float:none!important;clear:both!important;width:100%!important;margin:.25rem auto 1.2rem!important;}
