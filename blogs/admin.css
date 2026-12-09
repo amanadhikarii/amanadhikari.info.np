@@ -313,3 +313,8 @@ body.is-auth-screen .admin-status{width:min(440px,100%);margin:12px auto 0;color
 .view-description,.editor-intro{margin:0 0 18px;color:#697089;font-size:.9rem;line-height:1.6}
 #view-published>.view-description,#view-drafts>.view-description,#view-messages>.view-description{max-width:720px;margin:2px 0 20px}
 #view-editor>.editor-intro{margin:0 0 18px}
+
+/* Avoid flashing the sign-in screen while the existing session is checked. */
+body.is-auth-loading .admin-main>.admin-card>#loginPanel,body.is-auth-loading .admin-main>.admin-card>#dashboard{display:none!important}
+body.is-auth-loading .admin-main>.admin-card{min-height:220px;display:grid;place-items:center}
+body.is-auth-loading .admin-main>.admin-card:after{content:"Checking your session…";color:#73798e;font-size:.9rem;font-weight:600;letter-spacing:.01em}
