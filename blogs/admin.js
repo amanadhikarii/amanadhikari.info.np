@@ -313,11 +313,24 @@ if(window.Quill){
       const blot=Quill.find(sourceImage),formats=blot.formats?blot.formats():{};
       const src=sourceImage.getAttribute("src"),alt=sourceImage.getAttribute("alt")||"";
       let to=editorIndexAtPoint(event.clientX,event.clientY);
+      const captionNode=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>p.getAttribute("data-for-image")===src);
+      let captionText="";
+      if(captionNode){
+        const captionBlot=Quill.find(captionNode),captionIndex=quill.getIndex(captionBlot);
+        captionText=captionNode.textContent||"";
+        const captionLength=captionText.length+1;
+        if(captionIndex<to)to-=captionLength;
+        quill.deleteText(captionIndex,captionLength,"user");
+      }
       quill.deleteText(from,1,"user");if(to>from)to--;
       quill.insertEmbed(to,"image",src,"user");
+      if(captionNode&&captionText){
+        quill.insertText(to+1,captionText+"\\n","user");
+        quill.formatLine(to+1,captionText.length+1,"figureCaption",src,"user");
+      }
       const moved=Array.from(quill.root.querySelectorAll("img")).find(img=>Quill.find(img)&&quill.getIndex(Quill.find(img))===to);
       if(moved){moved.alt=alt;if(formats.imageWidth)quill.formatText(to,1,"imageWidth",formats.imageWidth,"user");if(formats.imageAlign)quill.formatText(to,1,"imageAlign",formats.imageAlign,"user");selectedImage=moved;updateImageControls();}
-      showStatus("Image moved to its new position.","success");
+      showStatus(captionNode?"Image and its caption moved together.":"Image moved to its new position.","success");
     }
   });
   quill.root.querySelectorAll("img").forEach(img=>img.draggable=true);
