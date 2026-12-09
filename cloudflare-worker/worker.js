@@ -297,6 +297,24 @@ async function handle(request, env) {
       const visitorHash = [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
       const visitorKey = "blog-viewer:" + slug + ":" + visitorHash;
       if (!(await env.BLOG_SESSIONS.get(visitorKey))) {
+        // Add per-IP limits so a caller cannot inflate counts by rotating visitor IDs.
+        // Existing browser deduplication remains in place for 24 hours.
+        const ip = request.headers.get("CF-Connecting-IP") || "";
+        if (ip) {
+          const ipDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+          const ipHash = [...new Uint8Array(ipDigest)].map(x => x.toString(16).padStart(2, "0")).join("");
+          const now = Date.now();
+          const hourBucket = Math.floor(now / 3600000);
+          const dayBucket = new Date(now).toISOString().slice(0, 10);
+          const hourTtl = Math.max(60, Math.ceil((3600000 - (now % 3600000)) / 1000));
+          const dayTtl = Math.max(60, Math.ceil((86400000 - (now % 86400000)) / 1000));
+          const ipPrefix = "blog-view-ip:" + slug + ":" + ipHash + ":";
+          const withinHour = await consumeKvLimit(env, ipPrefix + "hour:" + hourBucket, 30, hourTtl);
+          const withinDay = withinHour && await consumeKvLimit(env, ipPrefix + "day:" + dayBucket, 100, dayTtl);
+          if (!withinHour || !withinDay) {
+            return json({ slug, views: Number(await env.BLOG_SESSIONS.get(countKey) || 0), counted: false }, 200, headers);
+          }
+        }
         const views = Number(await env.BLOG_SESSIONS.get(countKey) || 0) + 1;
         await env.BLOG_SESSIONS.put(visitorKey, "1", { expirationTtl: 86400 });
         await env.BLOG_SESSIONS.put(countKey, String(views));
