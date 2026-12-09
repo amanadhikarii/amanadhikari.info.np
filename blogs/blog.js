@@ -175,6 +175,63 @@ function renderArticleExtras(article, posts) {
   section.hidden = false;
 }
 
+
+function setArticleSeo(article) {
+  const title = (article.title || "Article") + " | Aman Adhikari";
+  const description = String(article.summary || "Technical article by Aman Adhikari.").replace(/\s+/g, " ").trim().slice(0, 300);
+  const canonicalUrl = new URL(window.location.href);
+  canonicalUrl.hash = "";
+  const setMeta = (selector, attribute, key, value) => {
+    let node = document.head.querySelector(selector);
+    if (!node) {
+      node = document.createElement("meta");
+      node.setAttribute(attribute, key);
+      document.head.appendChild(node);
+    }
+    if (value) node.setAttribute("content", value);
+  };
+  document.title = title;
+  setMeta('meta[name="description"]', "name", "description", description);
+  setMeta('meta[name="author"]', "name", "author", "Aman Adhikari");
+  setMeta('meta[property="og:type"]', "property", "og:type", "article");
+  setMeta('meta[property="og:title"]', "property", "og:title", title);
+  setMeta('meta[property="og:description"]', "property", "og:description", description);
+  setMeta('meta[property="og:url"]', "property", "og:url", canonicalUrl.href);
+  setMeta('meta[name="twitter:card"]', "name", "twitter:card", "summary_large_image");
+  setMeta('meta[name="twitter:title"]', "name", "twitter:title", title);
+  setMeta('meta[name="twitter:description"]', "name", "twitter:description", description);
+  let canonical = document.head.querySelector('link[rel="canonical"]');
+  if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
+  canonical.href = canonicalUrl.href;
+  const image = document.querySelector("#articleContent img");
+  const imageUrl = image ? new URL(image.getAttribute("src"), window.location.href).href : "";
+  if (imageUrl) {
+    setMeta('meta[property="og:image"]', "property", "og:image", imageUrl);
+    setMeta('meta[name="twitter:image"]', "name", "twitter:image", imageUrl);
+  }
+  const published = article.publishedAt || article.date;
+  const modified = article.updatedAt || published;
+  if (published) setMeta('meta[property="article:published_time"]', "property", "article:published_time", new Date(published).toISOString());
+  if (modified) setMeta('meta[property="article:modified_time"]', "property", "article:modified_time", new Date(modified).toISOString());
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": article.title || "Article by Aman Adhikari",
+    "description": description,
+    "datePublished": published ? new Date(published).toISOString() : undefined,
+    "dateModified": modified ? new Date(modified).toISOString() : undefined,
+    "author": { "@type": "Person", "name": "Aman Adhikari", "url": window.location.origin + "/" },
+    "publisher": { "@type": "Person", "name": "Aman Adhikari", "url": window.location.origin + "/" },
+    "mainEntityOfPage": canonicalUrl.href,
+    "url": canonicalUrl.href,
+    "keywords": Array.isArray(article.tags) ? article.tags.join(", ") : undefined,
+    ...(imageUrl ? { "image": [imageUrl] } : {})
+  };
+  let structured = document.getElementById("articleStructuredData");
+  if (!structured) { structured = document.createElement("script"); structured.id = "articleStructuredData"; structured.type = "application/ld+json"; document.head.appendChild(structured); }
+  structured.textContent = JSON.stringify(schema);
+}
+
 async function loadArticle() {
   const articleContent = document.getElementById('articleContent');
   if (!articleContent) return;
@@ -236,7 +293,7 @@ async function loadArticle() {
     } else {
       articleContent.textContent = markdown;
     }
-    document.title = article.title + ' | Aman Adhikari';
+    setArticleSeo(article);
     document.getElementById('articleTitle').textContent = article.title;
     document.getElementById('articleSummary').textContent = article.summary;
     document.getElementById('articleDate').textContent = formatPublished(article);
