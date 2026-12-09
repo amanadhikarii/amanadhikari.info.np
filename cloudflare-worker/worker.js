@@ -280,7 +280,8 @@ async function handle(request, env) {
     if (!slug) return json({ error: "Use a title containing letters or numbers." }, 400, headers);
     const filePath = `blogs/drafts/${slug}.md`;
     const existing = await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}`, session.token);
-    if (existing.status !== 404) return json({ error: "A draft with this title already exists." }, 409, headers);
+    if (existing.ok) return json({ error: "A draft with this title already exists." }, 409, headers);
+    if (existing.status !== 404) return json({ error: "GitHub could not verify whether this draft exists. Please check repository access and try again." }, 502, headers);
     const saved = await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`, session.token, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({message:`Save draft: ${title}`,content:base64Utf8(markdown+"\n"),branch}) });
     if (!saved.ok) return json({ error: "Could not save draft content." }, 502, headers);
     const indexPath="blogs/drafts/index.json";
