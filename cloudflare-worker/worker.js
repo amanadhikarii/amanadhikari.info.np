@@ -161,7 +161,18 @@ async function handle(request, env) {
 
   if (path === "/api/me" && request.method === "GET") {
     const session = await getSession(request, env);
-    if (!session) return json({ authenticated: false }, 401, headers);
+    if (!session) return json({ authenticated: false, error: "No active admin session. Please sign in with GitHub." }, 401, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, "", 0, "None") });
+    // Validate the stored OAuth token before presenting the dashboard as signed in.
+    const identity = await githubFetch("/user", session.token);
+    if (!identity.ok) {
+      await env.BLOG_SESSIONS.delete(`session:${session.id}`);
+      return json({ authenticated: false, error: "Your GitHub session has expired or was revoked. Please sign in again." }, 401, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, "", 0, "None") });
+    }
+    const profile = await identity.json();
+    if (profile.login !== env.ALLOWED_GITHUB_LOGIN) {
+      await env.BLOG_SESSIONS.delete(`session:${session.id}`);
+      return json({ authenticated: false, error: "This GitHub account is not authorized for this dashboard." }, 403, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, "", 0, "None") });
+    }
     return json({ authenticated: true, user: { login: session.login, name: session.name, avatar: session.avatar }, csrf: session.csrf }, 200, headers);
   }
 
@@ -200,11 +211,11 @@ async function handle(request, env) {
   }
 
   if (path === "/api/logout" && request.method === "POST") {
+    // Logging out only invalidates the session identified by this browser's own cookie.
+    // It must remain available even when the session/CSRF token is damaged.
     const session = await getSession(request, env);
-    if (!session) return json({ ok: true }, 200, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, "", 0, "None") });
-    if (request.headers.get("X-CSRF-Token") !== session.csrf) return json({ error: "Invalid request token." }, 403, headers);
-    await env.BLOG_SESSIONS.delete(`session:${session.id}`);
-    return json({ ok: true }, 200, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, "", 0) });
+    if (session) await env.BLOG_SESSIONS.delete(`session:${session.id}`);
+    return json({ ok: true, message: "This browser session has been cleared." }, 200, { ...headers, "Set-Cookie": cookie(COOKIE_NAME, "", 0, "None") });
   }
 
   if (path === "/api/posts" && request.method === "GET") {
