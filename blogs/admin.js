@@ -83,6 +83,7 @@ async function loadManagement(){
   try{
     const result=await api("/api/posts",{method:"GET",headers:{}});
     p=result.posts||[];
+    if(p.length)api("/api/share-pages",{method:"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify({slugs:p.map(x=>x.slug)})}).catch(()=>{});
     const postCount=document.getElementById("overviewPostCount"),postUpdate=document.getElementById("overviewPostUpdate");
     if(postCount)postCount.textContent=String(p.length);
     if(postUpdate){const latest=p.map(x=>x.date).filter(Boolean).sort().reverse()[0];postUpdate.textContent=latest?"Latest post · "+latest:"No articles published yet";}
