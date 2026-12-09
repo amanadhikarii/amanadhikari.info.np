@@ -17,6 +17,7 @@ function fillEditor(data,kind,slug){
   if(window.blogQuill){const source=String(data.markdown||"");const html=source.trim().startsWith("<")?source:(window.marked?marked.parse(source):source);window.blogQuill.clipboard.dangerouslyPasteHTML(html);}
   editingPostSlug=kind==="post"?slug:"";
   editingDraftSlug=kind==="draft"?slug:"";
+  const editorTitle=document.querySelector("#postForm .editor-heading h2");if(editorTitle)editorTitle.textContent=kind==="draft"?"Edit saved draft":"Write a new article";
   document.getElementById("publishButton").textContent=editingPostSlug?"Save article changes":"Publish to redesign branch";
   document.getElementById("saveDraftButton").textContent=editingDraftSlug?"Update saved draft":"Save as draft";
   showAdminView(kind==="draft"?"drafts":"editor");
@@ -152,7 +153,7 @@ document.getElementById("saveDraftButton").addEventListener("click",async()=>{
     const d=await api(path,{method:wasEditingDraft?"PUT":"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify(payload())});
     editingPostSlug="";
     if(wasEditingDraft){editingDraftSlug=d.draft.slug;showStatus("Draft changes saved.","success");}
-    else{form.reset();editingDraftSlug="";showStatus("New draft saved. Your new-article editor is ready for another article.","success");}
+    else{form.reset();editingDraftSlug="";}
     await loadManagement();
   }catch(x){showStatus(x.message,"error");}
   finally{b.disabled=false;b.textContent=editingDraftSlug?"Update saved draft":"Save as draft";}
@@ -282,6 +283,7 @@ function openNewArticleWorkspace(){
   form.hidden=false;
   document.getElementById("publishButton").textContent="Publish to redesign branch";
   document.getElementById("saveDraftButton").textContent="Save as draft";
+  const editorTitle=document.querySelector("#postForm .editor-heading h2");if(editorTitle)editorTitle.textContent="Write a new article";
   showAdminView("editor");
 }
 document.querySelectorAll("[data-nav-view]").forEach(link=>link.addEventListener("click",event=>{
