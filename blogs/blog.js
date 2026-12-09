@@ -114,7 +114,12 @@ async function loadArticle() {
     const markdownResponse = await fetch(article.file);
     if (!markdownResponse.ok) throw new Error('Could not load this article.');
     const markdown = await markdownResponse.text();
-    if (window.marked) {
+    // The visual editor stores rich HTML in the article file. Render that HTML directly
+    // (sanitized) so image alignment, wrapping, captions and formatting survive publishing.
+    const looksLikeRichHtml = /<(p|h[1-6]|ul|ol|blockquote|pre|img|figure|table|div)\\b/i.test(markdown);
+    if (looksLikeRichHtml) {
+      articleContent.innerHTML = window.DOMPurify ? DOMPurify.sanitize(markdown, { ADD_ATTR: ["data-image-width", "data-image-align", "data-figure", "style", "contenteditable"] }) : markdown;
+    } else if (window.marked) {
       marked.setOptions({ gfm: true, breaks: false });
       const rendered = marked.parse(markdown);
       articleContent.innerHTML = window.DOMPurify ? DOMPurify.sanitize(rendered) : rendered;
