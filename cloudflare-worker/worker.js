@@ -68,7 +68,7 @@ function escapeShareText(value) {
   return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 function wrapShareText(value, maxChars, maxLines) {
-  const words = String(value || "").split(/\\s+/).filter(Boolean);
+  const words = String(value || "").split(/\s+/).filter(Boolean);
   const lines = []; let line = "";
   for (const word of words) {
     const next = line ? line + " " + word : word;
@@ -90,8 +90,8 @@ function createSharePreviewSvg(post) {
   return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0f2ff"/><stop offset="1" stop-color="#eaf5f5"/></linearGradient></defs><rect width="1200" height="630" fill="url(#bg)"/><rect x="48" y="48" width="1104" height="534" rx="30" fill="#ffffff" opacity=".76"/><text x="86" y="142" fill="#625bb7" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="5">ARTICLE PREVIEW</text><path d="M86 174h1028" stroke="#d9deee" stroke-width="2"/><text x="84" y="' + titleY + '" fill="#202943" font-family="Arial,sans-serif" font-size="48" font-weight="700">' + title + '</text><text x="86" y="' + summaryY + '" fill="#59647a" font-family="Arial,sans-serif" font-size="25">' + summary + '</text><text x="86" y="535" fill="#777e9a" font-family="Arial,sans-serif" font-size="20">Aman Adhikari · Technical article</text></svg>';
 }
 function extractShareImage(markdown, siteOrigin, slug) {
-  const htmlMatch = String(markdown || "").match(/<img\\b[^>]*?src\\s*=\\s*["']([^"']+)["']/i);
-  const markdownMatch = String(markdown || "").match(/!\\[[^\\]]*\\]\\((https?:\\/\\/[^)]+)\\)/i);
+  const htmlMatch = String(markdown || "").match(/<img\b[^>]*?src\s*=\s*["']([^"']+)["']/i);
+  const markdownMatch = String(markdown || "").match(/!\[[^\]]*\]\((https?:\/\/[^)]+)\)/i);
   const raw = htmlMatch?.[1] || markdownMatch?.[1] || "";
   if (!raw) return siteOrigin + "/blogs/share/" + slug + "/preview.svg";
   try {
@@ -116,7 +116,7 @@ async function putShareFile(owner, repo, branch, token, path, content, message, 
 async function writeArticleSharePage(owner, repo, branch, token, post, markdown, siteOrigin, skipExisting = false) {
   const slug = String(post.slug || "");
   if (!/^[a-z0-9-]{1,70}$/.test(slug)) throw new Error("Invalid article identifier for share preview.");
-  const base = siteOrigin.replace(/\\/$/, "");
+  const base = siteOrigin.replace(/\/$/, "");
   const shareUrl = base + "/blogs/share/" + slug + "/";
   const articleUrl = base + "/blogs/post.html?slug=" + encodeURIComponent(slug);
   const imageUrl = extractShareImage(markdown, base, slug);
