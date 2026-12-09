@@ -10,5 +10,17 @@
       "Testing"
     ],
     "file": "posts/welcome-to-my-blog.md"
+  },
+  {
+    "slug": "understanding-computer-networking-a-beginner-s-guide",
+    "title": "Understanding Computer Networking: A Beginner's Guide",
+    "summary": "An introduction to computer networking, covering how devices communicate, the role of network protocols, and the fundamentals of building connected systems.",
+    "date": "2026-12-09",
+    "publishedAt": "2026-12-09T05:21:10.978Z",
+    "readingTime": "2 min read",
+    "tags": [
+      "Testing"
+    ],
+    "file": "posts/understanding-computer-networking-a-beginner-s-guide.md"
   }
 ]
