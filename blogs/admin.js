@@ -203,8 +203,10 @@ if(window.Quill){
       const formats=super.formats(node)||{};
       const width=node.getAttribute("data-image-width")||node.style.width;
       const align=node.getAttribute("data-image-align");
+      const imageId=node.getAttribute("data-image-id");
       if(width)formats.imageWidth=width;
       if(align)formats.imageAlign=align;
+      if(imageId)formats.imageId=imageId;
       return formats;
     }
     format(name,value){
@@ -214,6 +216,9 @@ if(window.Quill){
       }else if(name==="imageAlign"){
         if(value){this.domNode.setAttribute("data-image-align",value);this.domNode.style.float=value==="center"?"none":value;}
         else{this.domNode.removeAttribute("data-image-align");this.domNode.style.removeProperty("float");}
+      }else if(name==="imageId"){
+        if(value)this.domNode.setAttribute("data-image-id",value);
+        else this.domNode.removeAttribute("data-image-id");
       }else{super.format(name,value);}
     }
   }
@@ -244,7 +249,8 @@ if(window.Quill){
   function syncFigureCaption(image){
     if(!image)return;
     const src=image.getAttribute("src");
-    const caption=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>p.getAttribute("data-for-image")===src);
+    const imageId=image.getAttribute("data-image-id");
+    const caption=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>(imageId&&p.getAttribute("data-image-id")===imageId)||p.getAttribute("data-for-image")===src);
     if(!caption)return;
     const align=image.getAttribute("data-image-align")||"center";
     const width=image.getAttribute("data-image-width")||"100%";
@@ -332,7 +338,8 @@ if(window.Quill){
       const blot=Quill.find(sourceImage),formats=blot.formats?blot.formats():{};
       const src=sourceImage.getAttribute("src"),alt=sourceImage.getAttribute("alt")||"";
       let to=editorIndexAtPoint(event.clientX,event.clientY);
-      const captionNode=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>p.getAttribute("data-for-image")===src);
+      const imageId=sourceImage.getAttribute("data-image-id");
+      const captionNode=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>(imageId&&p.getAttribute("data-image-id")===imageId)||p.getAttribute("data-for-image")===src);
       let captionText="";
       if(captionNode){
         const captionBlot=Quill.find(captionNode),captionIndex=quill.getIndex(captionBlot);
@@ -378,7 +385,9 @@ if(window.Quill){
     const number=images.indexOf(selectedImage)+1;
     const blot=Quill.find(selectedImage);if(!blot)return;
     const index=quill.getIndex(blot),src=selectedImage.getAttribute("src");
-    const existing=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>p.getAttribute("data-for-image")===src);
+    let imageId=selectedImage.getAttribute("data-image-id");
+    if(!imageId){imageId=(crypto.randomUUID?crypto.randomUUID():"fig-"+Date.now()+"-"+Math.random().toString(36).slice(2));quill.formatText(index,1,"imageId",imageId,"user");}
+    const existing=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>(p.getAttribute("data-image-id")===imageId)||p.getAttribute("data-for-image")===src);
     const caption=prompt("Enter the figure caption:",existing?.textContent.replace(/^Figure \\d+\\.\\s*/, "")||"");
     if(!caption||!caption.trim())return;
     const text="Figure "+number+". "+caption.trim();
@@ -386,6 +395,8 @@ if(window.Quill){
     else{quill.insertText(index+1,"\n"+text+"\n","user");quill.formatLine(index+2,text.length+1,"figureCaption",src,"user");}
     const captionNode=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>p.getAttribute("data-for-image")===src);
     if(captionNode){
+      captionNode.setAttribute("data-image-id",imageId);
+      captionNode.setAttribute("data-for-image",src);
       captionNode.setAttribute("data-image-align",selectedImage.getAttribute("data-image-align")||"center");
       captionNode.setAttribute("data-image-width",selectedImage.getAttribute("data-image-width")||"100%");
     }
