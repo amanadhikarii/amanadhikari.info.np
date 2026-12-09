@@ -210,6 +210,18 @@ async function handle(request, env) {
     return json({ ok: true }, 200, headers);
   }
 
+  if (path === "/auth/logout" && request.method === "GET") {
+    // Browser navigation clears the HttpOnly cookie reliably, even if CORS or CSRF is broken.
+    const session = await getSession(request, env);
+    if (session) await env.BLOG_SESSIONS.delete(`session:${session.id}`);
+    const destination = new URL("/blogs/admin.html?reset=1", env.SITE_ORIGIN);
+    return new Response(null, { status: 302, headers: {
+      "Location": destination.toString(),
+      "Set-Cookie": cookie(COOKIE_NAME, "", 0, "None"),
+      "Cache-Control": "no-store"
+    }});
+  }
+
   if (path === "/api/logout" && request.method === "POST") {
     // Logging out only invalidates the session identified by this browser's own cookie.
     // It must remain available even when the session/CSRF token is damaged.
