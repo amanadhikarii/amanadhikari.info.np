@@ -118,7 +118,8 @@ async function loadBlogList() {
 
 function renderArticleExtras(article, posts) {
   const currentUrl = window.location.href;
-  const encodedUrl = encodeURIComponent(currentUrl);
+  const shareUrl = new URL('share/' + encodeURIComponent(article.slug) + '/', window.location.href).href;
+  const encodedUrl = encodeURIComponent(shareUrl);
   const encodedTitle = encodeURIComponent(article.title || 'Article by Aman Adhikari');
   const shareLinks = {
     shareWhatsApp: 'https://wa.me/?text=' + encodedTitle + '%20' + encodedUrl,
@@ -134,10 +135,10 @@ function renderArticleExtras(article, posts) {
   copyButton?.addEventListener('click', async () => {
     try {
       if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(currentUrl);
+        await navigator.clipboard.writeText(shareUrl);
       } else {
         const field = document.createElement('textarea');
-        field.value = currentUrl;
+        field.value = shareUrl;
         field.setAttribute('readonly', '');
         field.style.position = 'absolute';
         field.style.left = '-9999px';
