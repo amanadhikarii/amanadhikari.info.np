@@ -77,13 +77,68 @@ async function loadOverviewAnalytics(posts,drafts,messages){
   }
   renderOverviewActivity(posts,drafts,messages);
 }
+function wrapPreviewCanvasText(context, text, maxWidth, maxLines) {
+  const words = String(text || "").split(/\\s+/).filter(Boolean);
+  const lines = []; let line = "";
+  for (const word of words) {
+    const next = line ? line + " " + word : word;
+    if (context.measureText(next).width > maxWidth && line) {
+      lines.push(line); line = word;
+      if (lines.length === maxLines - 1) {
+        if (words.length > lines.join(" ").split(/\\s+/).length + 1) line += "…";
+        lines.push(line); return lines;
+      }
+    } else line = next;
+  }
+  if (line && lines.length < maxLines) lines.push(line);
+  return lines;
+}
+function createArticlePreviewPng(post) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200; canvas.height = 630;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Preview image could not be created.");
+  const gradient = context.createLinearGradient(0, 0, 1200, 630);
+  gradient.addColorStop(0, "#f0f2ff"); gradient.addColorStop(1, "#eaf5f5");
+  context.fillStyle = gradient; context.fillRect(0, 0, 1200, 630);
+  context.fillStyle = "rgba(255,255,255,.82)";
+  context.beginPath(); context.roundRect(48, 48, 1104, 534, 30); context.fill();
+  context.fillStyle = "#625bb7"; context.font = "700 22px Arial"; context.letterSpacing = "5px";
+  context.fillText("ARTICLE PREVIEW", 86, 142);
+  context.strokeStyle = "#d9deee"; context.lineWidth = 2; context.beginPath(); context.moveTo(86, 174); context.lineTo(1114, 174); context.stroke();
+  context.fillStyle = "#202943"; context.font = "700 48px Arial"; context.letterSpacing = "0px";
+  const titleLines = wrapPreviewCanvasText(context, post.title || "Article", 1010, 3);
+  titleLines.forEach((line, index) => context.fillText(line, 84, 235 + index * 58));
+  context.fillStyle = "#59647a"; context.font = "25px Arial";
+  const summaryLines = wrapPreviewCanvasText(context, post.summary || "", 1010, 3);
+  const summaryY = 235 + titleLines.length * 58 + 34;
+  summaryLines.forEach((line, index) => context.fillText(line, 86, summaryY + index * 34));
+  context.fillStyle = "#777e9a"; context.font = "20px Arial";
+  context.fillText("By Aman Adhikari", 86, 535);
+  return canvas.toDataURL("image/png").split(",")[1];
+}
+async function syncArticleSharePreviews(posts) {
+  const slugs = posts.map(post => post.slug).filter(Boolean);
+  if (!slugs.length) return;
+  const previews = [];
+  for (const post of posts) {
+    try {
+      const detail = await api("/api/posts/" + encodeURIComponent(post.slug), { method: "GET", headers: {} });
+      const markdown = String(detail.markdown || "");
+      const hasImage = /<img\\b[^>]*?src\\s*=|!\\[[^\\]]*\\]\\(/i.test(markdown);
+      if (!hasImage) previews.push({ slug: post.slug, contentBase64: createArticlePreviewPng(post) });
+    } catch {}
+  }
+  await api("/api/share-pages", { method: "POST", headers: { "X-CSRF-Token": csrfToken }, body: JSON.stringify({ slugs, previews }) });
+}
+
 async function loadManagement(){
   const published=document.getElementById("publishedList"),drafts=document.getElementById("draftList");
   let p=[],d=[];
   try{
     const result=await api("/api/posts",{method:"GET",headers:{}});
     p=result.posts||[];
-    if(p.length)api("/api/share-pages",{method:"POST",headers:{"X-CSRF-Token":csrfToken},body:JSON.stringify({slugs:p.map(x=>x.slug)})}).catch(()=>{});
+    if(p.length)syncArticleSharePreviews(p).catch(()=>{});
     const postCount=document.getElementById("overviewPostCount"),postUpdate=document.getElementById("overviewPostUpdate");
     if(postCount)postCount.textContent=String(p.length);
     if(postUpdate){const latest=p.map(x=>x.date).filter(Boolean).sort().reverse()[0];postUpdate.textContent=latest?"Latest post · "+latest:"No articles published yet";}
