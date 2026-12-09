@@ -234,6 +234,21 @@ if(window.Quill){
   let selectedImage=null;
   const widthControl=document.getElementById("imageWidth");
   const imageControls=document.getElementById("imageControls");
+  function syncFigureCaption(image){
+    if(!image)return;
+    const src=image.getAttribute("src");
+    const caption=Array.from(quill.root.querySelectorAll("p.ql-figure-caption")).find(p=>p.getAttribute("data-for-image")===src);
+    if(!caption)return;
+    const align=image.getAttribute("data-image-align")||"center";
+    const width=image.getAttribute("data-image-width")||"100%";
+    caption.setAttribute("data-image-align",align);
+    caption.setAttribute("data-image-width",width);
+    caption.style.width=width;
+    caption.style.float=align==="left"?"left":align==="right"?"right":"none";
+    caption.style.clear=align==="left"?"left":align==="right"?"right":"both";
+    caption.style.display=align==="center"?"block":"block";
+    caption.style.textAlign="center";
+  }
   function updateImageControls(){
     if(!selectedImage){imageControls?.classList.remove("is-visible");return;}
     imageControls?.classList.add("is-visible");
@@ -255,11 +270,13 @@ if(window.Quill){
     if(!selectedImage)return;
     const blot=Quill.find(selectedImage);if(!blot)return;
     quill.formatText(quill.getIndex(blot),1,"imageWidth",widthControl.value,"user");
+    syncFigureCaption(selectedImage);
   });
   document.querySelectorAll("[data-image-align]").forEach(button=>button.addEventListener("click",()=>{
     if(!selectedImage)return;
     const blot=Quill.find(selectedImage);if(!blot)return;
     quill.formatText(quill.getIndex(blot),1,"imageAlign",button.dataset.imageAlign,"user");
+    syncFigureCaption(selectedImage);
   }));
   quill.on("text-change",()=>{document.getElementById("postMarkdown").value=quill.root.innerHTML;});
   form.addEventListener("reset",()=>{quill.setText("");selectedImage=null;imageControls?.classList.remove("is-visible");});
@@ -359,6 +376,7 @@ if(window.Quill){
       captionNode.setAttribute("data-image-width",selectedImage.getAttribute("data-image-width")||"100%");
     }
     selectedImage.title=text;
+    syncFigureCaption(selectedImage);
     showStatus("Figure "+number+" caption saved beneath its image and aligned with it.","success");
   });
   quill.root.addEventListener("click",event=>{const image=event.target.closest&&event.target.closest("img");if(image)image.draggable=true;});
