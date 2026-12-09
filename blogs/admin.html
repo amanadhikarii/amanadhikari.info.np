@@ -37,9 +37,27 @@
         <section class="admin-view is-active" id="view-overview" data-page="overview">
           <div class="admin-user" id="adminUser"></div>
           <div class="view-heading"><p class="eyebrow">YOUR WORKSPACE</p><h2>Welcome back</h2><p>Choose a section from the sidebar to manage your blog.</p></div>
-          <div class="overview-stats" aria-label="Blog and inbox summary">
+          <div class="overview-stats" aria-label="Blog performance statistics">
             <article class="overview-stat"><span class="overview-stat-icon">▤</span><div><p>Published articles</p><strong id="overviewPostCount">—</strong><small id="overviewPostUpdate">Loading blog activity…</small></div></article>
+            <article class="overview-stat"><span class="overview-stat-icon">◉</span><div><p>Total article views</p><strong id="overviewTotalViews">—</strong><small>Lifetime views across published articles</small></div></article>
             <article class="overview-stat"><span class="overview-stat-icon">✉</span><div><p>Visitor messages</p><strong id="overviewMessageCount">—</strong><small id="overviewMessageUpdate">Loading inbox activity…</small></div></article>
+            <article class="overview-stat"><span class="overview-stat-icon">✎</span><div><p>Saved drafts</p><strong id="overviewDraftCount">—</strong><small>Articles not yet published</small></div></article>
+            <article class="overview-stat"><span class="overview-stat-icon">▥</span><div><p>Views this month</p><strong id="overviewMonthViews">—</strong><small>Tracked since analytics activation</small></div></article>
+            <article class="overview-stat"><span class="overview-stat-icon">⌁</span><div><p>Average views</p><strong id="overviewAverageViews">—</strong><small>Lifetime views per published article</small></div></article>
+          </div>
+          <div class="overview-panels">
+            <section class="overview-panel overview-trend-panel">
+              <div class="overview-panel-heading"><div><h3>Views over the last 7 days</h3><p>Daily article views recorded by your blog.</p></div><span class="overview-period">7 DAYS</span></div>
+              <div id="overviewViewsChart" class="overview-chart" aria-label="Daily views over the last seven days"><p class="overview-empty">Loading analytics…</p></div>
+            </section>
+            <section class="overview-panel">
+              <div class="overview-panel-heading"><div><h3>Most viewed articles</h3><p>Your top-performing published posts.</p></div></div>
+              <div id="overviewTopArticles" class="overview-ranked-list"><p class="overview-empty">Loading article views…</p></div>
+            </section>
+            <section class="overview-panel overview-activity-panel">
+              <div class="overview-panel-heading"><div><h3>Recent activity</h3><p>Latest publishing, draft and inbox activity.</p></div></div>
+              <div id="overviewRecentActivity" class="overview-activity-list"><p class="overview-empty">Loading recent activity…</p></div>
+            </section>
           </div>
         </section>
         <section class="admin-view" id="view-editor" data-page="editor">
