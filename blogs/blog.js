@@ -122,7 +122,7 @@ async function loadArticle() {
       articleContent.querySelectorAll("[src], [href]").forEach(function(node) { ["src", "href"].forEach(function(attr) { const value = node.getAttribute(attr); if (value && (value.startsWith("assets/") || value.startsWith("./assets/"))) node.setAttribute(attr, "/blogs/" + (value.startsWith("./") ? value.slice(2) : value)); }); });
       // Pair each optional figure caption with its image in a single floated figure.
       // This keeps the caption attached when the image is left/right aligned and text wraps.
-      articleContent.querySelectorAll("img[data-image-align]").forEach(function(img) {
+      articleContent.querySelectorAll("img").forEach(function(img) {
         const src = img.getAttribute("src");
         const imageId = img.getAttribute("data-image-id");
         const caption = Array.from(articleContent.querySelectorAll("p.ql-figure-caption[data-for-image], p.ql-figure-caption[data-image-id]"))
@@ -130,7 +130,7 @@ async function loadArticle() {
             const key = node.getAttribute("data-for-image") || node.getAttribute("data-image-id");
             return (imageId && key === imageId) || key === src;
           });
-        if (img.closest("figure.published-figure")) return;
+        if (img.closest("figure.published-figure") || (!caption && !img.hasAttribute("data-image-align"))) return;
         const figure = document.createElement("figure");
         figure.className = "published-figure";
         const align = img.getAttribute("data-image-align") || "center";
