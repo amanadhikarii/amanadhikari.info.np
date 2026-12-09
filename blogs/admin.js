@@ -21,17 +21,22 @@ async function loadContactMessages(){
 }
 async function loadManagement(){
   const published=document.getElementById("publishedList"),drafts=document.getElementById("draftList");
+  let p=[],d=[];
   try{
-    const results=await Promise.all([api("/api/posts",{method:"GET",headers:{}}),api("/api/drafts",{method:"GET",headers:{}})]);
-    const p=results[0].posts,d=results[1].drafts;
+    const result=await api("/api/posts",{method:"GET",headers:{}});
+    p=result.posts||[];
     const postCount=document.getElementById("overviewPostCount");
     const postUpdate=document.getElementById("overviewPostUpdate");
     if(postCount)postCount.textContent=String(p.length);
     if(postUpdate){const latest=p.map(x=>x.date).filter(Boolean).sort().reverse()[0];postUpdate.textContent=latest?"Latest post · "+latest:"No articles published yet";}
     published.innerHTML=p.length?p.map(x=>'<div class="managed-item"><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.date||"")+'</small></div><div class="managed-actions"><button type="button" data-edit-post="'+esc(x.slug)+'">Edit</button><button type="button" class="danger" data-delete-post="'+esc(x.slug)+'">Delete</button></div></div>').join(""):"<p>No published articles yet.</p>";
+  }catch(e){published.textContent="Could not load articles.";showStatus("Published articles: "+e.message,"error");}
+  try{
+    const result=await api("/api/drafts",{method:"GET",headers:{}});
+    d=result.drafts||[];
     drafts.innerHTML=d.length?d.map(x=>'<div class="managed-item"><div><strong>'+esc(x.title)+'</strong><small>Draft · '+esc((x.updatedAt||"").slice(0,10))+'</small></div><div class="managed-actions"><button type="button" data-edit-draft="'+esc(x.slug)+'">Continue editing</button></div></div>').join(""):"<p>No saved drafts yet.</p>";
-    await loadContactMessages();
-  }catch(e){published.textContent="Could not load articles.";drafts.textContent="Could not load drafts.";showStatus(e.message,"error");}
+  }catch(e){drafts.textContent="Could not load drafts.";showStatus("Saved drafts: "+e.message,"error");}
+  try{await loadContactMessages();}catch(e){showStatus("Inbox: "+e.message,"error");}
 }
 async function loadSession(){try{const data=await api("/api/me",{method:"GET",headers:{}});csrfToken=data.csrf;loginPanel.hidden=true;dashboard.hidden=false;const u=data.user;document.getElementById("adminUser").innerHTML='<img src="'+String(u.avatar||"").replace(/"/g,"&quot;")+'" alt=""><span>Signed in as <strong>'+esc(u.name||u.login)+'</strong> (@'+esc(u.login)+')</span>';await loadManagement();}catch{loginPanel.hidden=false;dashboard.hidden=true;}}
 document.getElementById("loginButton").addEventListener("click",()=>location.href=API_BASE+"/auth/login");
