@@ -113,9 +113,36 @@ async function handle(request, env) {
         const views = Number(await env.BLOG_SESSIONS.get(countKey) || 0) + 1;
         await env.BLOG_SESSIONS.put(visitorKey, "1", { expirationTtl: 86400 });
         await env.BLOG_SESSIONS.put(countKey, String(views));
+        const day = new Date().toISOString().slice(0, 10);
+        const dailyKey = "blog-views-daily:" + day + ":" + slug;
+        const dailyViews = Number(await env.BLOG_SESSIONS.get(dailyKey) || 0) + 1;
+        await env.BLOG_SESSIONS.put(dailyKey, String(dailyViews), { expirationTtl: 34560000 });
       }
     }
     return json({ slug, views: Number(await env.BLOG_SESSIONS.get(countKey) || 0) }, 200, headers);
+  }
+
+  if (path === "/api/views-summary" && request.method === "GET") {
+    const session = await getSession(request, env);
+    if (!session) return json({ error: "Please sign in again." }, 401, headers);
+    const today = new Date();
+    const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - 29));
+    const keys = await env.BLOG_SESSIONS.list({ prefix: "blog-views-daily:", limit: 1000 });
+    const totals = new Map();
+    for (const key of keys.keys) {
+      const match = key.name.match(/^blog-views-daily:(\\d{4}-\\d{2}-\\d{2}):[a-z0-9-]{1,70}$/);
+      if (!match) continue;
+      const date = match[1];
+      if (date < start.toISOString().slice(0, 10)) continue;
+      const value = Number(await env.BLOG_SESSIONS.get(key.name) || 0);
+      totals.set(date, (totals.get(date) || 0) + value);
+    }
+    const days = [];
+    for (let offset = 0; offset < 30; offset++) {
+      const date = new Date(start.getTime() + offset * 86400000).toISOString().slice(0, 10);
+      days.push({ date, views: totals.get(date) || 0 });
+    }
+    return json({ days, trackedSince: days.find(day => day.views > 0)?.date || null }, 200, headers);
   }
 
   if (path === "/health" && request.method === "GET") return json({ ok: true, service: "aman-blog-admin-api" });
