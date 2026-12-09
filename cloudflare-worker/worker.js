@@ -404,6 +404,7 @@ async function handle(request, env) {
     let body;
     try { body = await request.json(); } catch { return json({ error: "Invalid upload request." }, 400, headers); }
     const title = String(body.title || "").trim();
+    if (title.length < 4 || title.length > 120) return json({ error: "Enter an article title (4–120 characters) before uploading media." }, 400, headers);
     const filename = String(body.filename || "").split(/[\\/]/).pop().replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 100);
     const mimeType = String(body.mimeType || "");
     const contentBase64 = String(body.contentBase64 || "");
