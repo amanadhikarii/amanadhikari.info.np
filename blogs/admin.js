@@ -78,14 +78,14 @@ async function loadOverviewAnalytics(posts,drafts,messages){
   renderOverviewActivity(posts,drafts,messages);
 }
 function wrapPreviewCanvasText(context, text, maxWidth, maxLines) {
-  const words = String(text || "").split(/\\s+/).filter(Boolean);
+  const words = String(text || "").split(/\s+/).filter(Boolean);
   const lines = []; let line = "";
   for (const word of words) {
     const next = line ? line + " " + word : word;
     if (context.measureText(next).width > maxWidth && line) {
       lines.push(line); line = word;
       if (lines.length === maxLines - 1) {
-        if (words.length > lines.join(" ").split(/\\s+/).length + 1) line += "…";
+        if (words.length > lines.join(" ").split(/\s+/).length + 1) line += "…";
         lines.push(line); return lines;
       }
     } else line = next;
@@ -125,7 +125,7 @@ async function syncArticleSharePreviews(posts) {
     try {
       const detail = await api("/api/posts/" + encodeURIComponent(post.slug), { method: "GET", headers: {} });
       const markdown = String(detail.markdown || "");
-      const hasImage = /<img\\b[^>]*?src\\s*=|!\\[[^\\]]*\\]\\(/i.test(markdown);
+      const hasImage = /<img\b[^>]*?src\s*=|!\[[^\]]*\]\(/i.test(markdown);
       if (!hasImage) previews.push({ slug: post.slug, contentBase64: createArticlePreviewPng(post) });
     } catch {}
   }
