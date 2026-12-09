@@ -258,6 +258,31 @@ async function handle(request, env) {
   }
 
 
+  if (path.startsWith("/api/drafts/") && request.method === "DELETE") {
+    const session=await getSession(request,env);
+    if(!session)return json({error:"Please sign in again."},401,headers);
+    if(request.headers.get("X-CSRF-Token")!==session.csrf)return json({error:"Invalid request token."},403,headers);
+    const slug=decodeURIComponent(path.slice("/api/drafts/".length));
+    if(!/^[a-z0-9-]{1,70}$/.test(slug))return json({error:"Invalid draft identifier."},400,headers);
+    const owner=env.GITHUB_REPO_OWNER,repo=env.GITHUB_REPO_NAME,branch=env.GITHUB_BRANCH||"redesign",token=session.token,indexPath="blogs/drafts/index.json";
+    const idx=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}?ref=${encodeURIComponent(branch)}`,token);
+    if(!idx.ok)return json({error:"Could not load draft index."},502,headers);
+    const indexFile=await idx.json();let drafts;
+    try{drafts=JSON.parse(decodeBase64Utf8(indexFile.content));}catch{return json({error:"Draft index is invalid."},502,headers);}
+    const draft=drafts.find(x=>x.slug===slug);
+    if(!draft)return json({error:"Draft not found."},404,headers);
+    const filePath=`blogs/${draft.file}`;
+    const file=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}`,token);
+    if(!file.ok)return json({error:"Could not read draft file before deletion."},502,headers);
+    const fileData=await file.json();
+    const removed=drafts.filter(x=>x.slug!==slug);
+    const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Remove draft: ${draft.title}`,content:base64Utf8(JSON.stringify(removed,null,2)+"\\n"),sha:indexFile.sha,branch})});
+    if(!update.ok)return json({error:"Could not update draft index."},502,headers);
+    const deleted=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`,token,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Delete draft: ${draft.title}`,sha:fileData.sha,branch})});
+    if(!deleted.ok)return json({error:"Draft was removed from the list, but its content file could not be deleted."},502,headers);
+    return json({ok:true,slug,branch},200,headers);
+  }
+
   if (path.startsWith("/api/drafts/") && request.method === "GET") {
     const session=await getSession(request,env);if(!session)return json({error:"Please sign in again."},401,headers);
     const slug=decodeURIComponent(path.slice("/api/drafts/".length));if(!/^[a-z0-9-]{1,70}$/.test(slug))return json({error:"Invalid draft identifier."},400,headers);
