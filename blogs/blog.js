@@ -119,7 +119,7 @@ async function loadArticle() {
     const looksLikeRichHtml = /<(p|h[1-6]|ul|ol|blockquote|pre|img|figure|table|div)\b/i.test(markdown);
     if (looksLikeRichHtml) {
       articleContent.innerHTML = window.DOMPurify ? DOMPurify.sanitize(markdown, { ADD_ATTR: ["data-image-width", "data-image-align", "data-figure", "style", "contenteditable"] }) : markdown;
-      articleContent.querySelectorAll("[src], [href]").forEach(function(node) { ["src", "href"].forEach(function(attr) { const value = node.getAttribute(attr); if (value && /^(\\.\\/)?assets\\//.test(value)) node.setAttribute(attr, "/blogs/" + value.replace(/^\\.\\//, "")); }); });
+      articleContent.querySelectorAll("[src], [href]").forEach(function(node) { ["src", "href"].forEach(function(attr) { const value = node.getAttribute(attr); if (value && (value.startsWith("assets/") || value.startsWith("./assets/"))) node.setAttribute(attr, "/blogs/" + (value.startsWith("./") ? value.slice(2) : value)); }); });
     } else if (window.marked) {
       marked.setOptions({ gfm: true, breaks: false });
       const rendered = marked.parse(markdown);
