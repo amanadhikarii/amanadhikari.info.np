@@ -276,7 +276,7 @@ async function handle(request, env) {
     if(!file.ok)return json({error:"Could not read draft file before deletion."},502,headers);
     const fileData=await file.json();
     const removed=drafts.filter(x=>x.slug!==slug);
-    const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Remove draft: ${draft.title}`,content:base64Utf8(JSON.stringify(removed,null,2)+"\\n"),sha:indexFile.sha,branch})});
+    const update=await githubFetch(`/repos/${owner}/${repo}/contents/${indexPath}`,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Remove draft: ${draft.title}`,content:base64Utf8(JSON.stringify(removed,null,2)+"\n"),sha:indexFile.sha,branch})});
     if(!update.ok)return json({error:"Could not update draft index."},502,headers);
     const deleted=await githubFetch(`/repos/${owner}/${repo}/contents/${filePath}`,token,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Delete draft: ${draft.title}`,sha:fileData.sha,branch})});
     if(!deleted.ok)return json({error:"Draft was removed from the list, but its content file could not be deleted."},502,headers);
