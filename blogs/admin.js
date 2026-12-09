@@ -91,7 +91,6 @@ inlineImageFiles.addEventListener("change",async()=>{
   const files=Array.from(inlineImageFiles.files||[]);
   if(!files.length)return;
   const title=document.getElementById("postTitle").value.trim();
-  if(title.length<4){showStatus("Enter the article title before adding pictures.","error");inlineImageFiles.value="";return;}
   const quill=window.blogQuill;
   if(!quill){showStatus("The article editor is still loading. Please try again.","error");inlineImageFiles.value="";return;}
   const button=document.getElementById("insertImageButton");
@@ -116,7 +115,6 @@ async function uploadSelectedMedia(){
   const files=Array.from(mediaFile.files||[]);
   if(!files.length)return showStatus("Choose one or more PDF files first.","error");
   const title=document.getElementById("postTitle").value.trim();
-  if(title.length<4)return showStatus("Enter the article title before uploading PDFs.","error");
   const quill=window.blogQuill;
   if(!quill)return showStatus("The article editor is still loading. Please try again.","error");
   const button=uploadMediaButton;button.disabled=true;button.textContent="Uploading PDFs…";
