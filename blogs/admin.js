@@ -52,7 +52,7 @@ async function loadOverviewAnalytics(posts,drafts,messages){
   try{
     const [viewResults,summary]=await Promise.all([
       Promise.all(posts.map(async post=>{try{const result=await api("/api/views/"+encodeURIComponent(post.slug),{method:"GET",headers:{}});return {...post,views:Number(result.views||0)};}catch{return {...post,views:0};}})),
-      api("/api/views-summary",{method:"GET",headers:{}})
+      api("/api/views-summary",{method:"GET",headers:{}}).catch(error=>({summaryError:error}))
     ]);
     const total=viewResults.reduce((sum,post)=>sum+post.views,0);
     const totalNode=document.getElementById("overviewTotalViews");if(totalNode)totalNode.textContent=total.toLocaleString();
@@ -61,17 +61,19 @@ async function loadOverviewAnalytics(posts,drafts,messages){
     const monthViews=days.filter(day=>day.date.startsWith(monthPrefix)).reduce((sum,day)=>sum+Number(day.views||0),0);
     const monthNode=document.getElementById("overviewMonthViews");if(monthNode)monthNode.textContent=monthViews.toLocaleString();
     if(chart){
-      const lastSeven=days.slice(-7),max=Math.max(1,...lastSeven.map(day=>Number(day.views||0)));
-      chart.innerHTML='<div class="overview-bars">'+lastSeven.map(day=>{const value=Number(day.views||0),height=Math.max(value?8:3,Math.round(value/max*100));return '<div class="overview-bar-column"><strong>'+value.toLocaleString()+'</strong><span class="overview-bar-track"><i style="height:'+height+'%"></i></span><small>'+new Date(day.date+"T00:00:00Z").toLocaleDateString(undefined,{weekday:"short",timeZone:"UTC"})+'</small></div>';}).join("")+'</div><p class="overview-chart-note">'+(summary.trackedSince?"Daily tracking started "+new Date(summary.trackedSince+"T00:00:00Z").toLocaleDateString():"Daily tracking begins when the updated Worker is deployed.")+'</p>';
+      if(summaryData){
+        const lastSeven=days.slice(-7),max=Math.max(1,...lastSeven.map(day=>Number(day.views||0)));
+        chart.innerHTML='<div class="overview-bars">'+lastSeven.map(day=>{const value=Number(day.views||0),height=Math.max(value?8:3,Math.round(value/max*100));return '<div class="overview-bar-column"><strong>'+value.toLocaleString()+'</strong><span class="overview-bar-track"><i style="height:'+height+'%"></i></span><small>'+new Date(day.date+"T00:00:00Z").toLocaleDateString(undefined,{weekday:"short",timeZone:"UTC"})+'</small></div>';}).join("")+'</div><p class="overview-chart-note">Daily tracking begins after the updated Worker is deployed; older daily totals cannot be reconstructed.</p>';
+      }else{chart.innerHTML='<p class="overview-empty">Daily trend data will appear after the updated Worker is deployed.</p>';}
     }
     if(top){
       const ranked=viewResults.sort((a,b)=>b.views-a.views).slice(0,5);
       top.innerHTML=ranked.length?ranked.map((post,index)=>'<div class="overview-rank-item"><span class="overview-rank-number">'+(index+1)+'</span><div><strong>'+esc(post.title)+'</strong><small>'+esc(post.date||"Published")+'</small></div><b>'+post.views.toLocaleString()+' views</b></div>').join(""):'<p class="overview-empty">Publish an article to see its performance here.</p>';
     }
   }catch(error){
-    if(chart)chart.innerHTML='<p class="overview-empty">View analytics are temporarily unavailable. '+esc(error.message)+'</p>';
+    if(chart)chart.innerHTML='<p class="overview-empty">Daily trend data will appear after the updated Worker is deployed.</p>';
     if(top)top.innerHTML='<p class="overview-empty">Article rankings are temporarily unavailable.</p>';
-    showStatus("Analytics: "+error.message,"error");
+    showStatus("Article view counts: "+error.message,"error");
   }
   renderOverviewActivity(posts,drafts,messages);
 }
