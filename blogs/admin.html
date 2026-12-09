@@ -28,7 +28,7 @@
         </section>
         <section class="admin-view" id="view-editor" data-page="editor">
           <div class="view-heading"><p class="eyebrow">CONTENT STUDIO</p><h2>Write an article</h2><p>Create a new post or edit an existing article.</p></div>
-                  <form id="postForm"><div id="editor" class="admin-section-anchor"></div><div class="editor-heading"><div><p class="eyebrow">CONTENT STUDIO</p><h2>Write your article</h2><p>Shape your ideas, format your content and preview before publishing.</p></div><span class="editor-status">EDITOR</span></div>
+                  <div id="newArticleEditorHost"><form id="postForm"><div id="editor" class="admin-section-anchor"></div><div class="editor-heading"><div><p class="eyebrow">CONTENT STUDIO</p><h2>Write your article</h2><p>Shape your ideas, format your content and preview before publishing.</p></div><span class="editor-status">EDITOR</span></div>
           <label for="postTitle">Article title</label>
           <input id="postTitle" name="title" maxlength="120" required placeholder="e.g. Understanding VLANs">
           <label for="postSummary">Short summary</label>
@@ -75,7 +75,7 @@
             <button class="button button-secondary" id="cancelEditButton" type="button">Clear editor</button>
             
           </div>
-       
+              </form></div>
         </section>
         <section class="admin-view" id="view-published" data-page="published">
           <div class="view-heading"><p class="eyebrow">YOUR CONTENT</p><h2>Published posts</h2><p>Review, edit or remove articles from the redesign branch.</p></div>
@@ -83,7 +83,7 @@
         </section>
         <section class="admin-view" id="view-drafts" data-page="drafts">
           <div class="view-heading"><p class="eyebrow">IN PROGRESS</p><h2>Saved drafts</h2><p>Continue working on articles that are not published yet.</p></div>
-          <section class="management-panel"><div id="draftList" class="managed-list"><p>Loading drafts…</p></div></section>
+          <section class="management-panel"><div id="draftList" class="managed-list"><p>Loading drafts…</p></div></section><div id="draftEditorHost" hidden></div>
         </section>
         <section class="admin-view" id="view-messages" data-page="messages">
           <div class="view-heading"><p class="eyebrow">READER COMMUNICATION</p><h2>Contact inbox</h2><p>Messages sent through the contact form on your portfolio website.</p></div>
